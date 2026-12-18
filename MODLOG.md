@@ -1,0 +1,124 @@
+# MODLOG — DARSALPHABMT skins + weapons
+
+Mod: `R:\R@M\Install\ForBeamNG\mods\unpacked\DARSALPHABMT` (unpacked; not re-zipped).
+Work folder: `R:\TMP\dars-work` (bake tools + backups). Game: `R:\Games\BeamNG.drive.v0.40.1`.
+
+## Delivered
+### 1. 29 Mixamo player characters
+`vehicles/common/driverArms/skins/<id>/<id>.dae` (+ `textures/`, `<id>.materials.json`, `<id>.json`).
+Ids: adam alex brian bryce chad david elizabeth gasmask james jody joe josh kate leonard lewis louise
+martha maynard megan pete roth shannon sophie steve suzie swat swatguy xbot ybot.
+
+Selection: Vehicle Config > Parts on the walker > Character -> `driverArms_char_<id>` (new parts in
+`vehicles/unicycle/driverArms_walker.jbeam`). Kept in `settings/DARS/walkerGear.json`, used in the car
+and on foot.
+
+Code:
+- `lua/ge/driverArms/29_skins.lua` (new, added to the load list in `lua/ge/extensions/driverArms.lua`):
+  the table, per-skin DAE/meta/materials paths and the unique mesh-prefix code.
+- `27_gear.lua` `charSelected()` accepts `driverArms_char_<id>`.
+- `30_skindrv.lua`: `skSrcFor` returns the chosen skin's DAE; `srcMark` uses its code; `skinMetaGet` reads
+  the per-skin JSON; `skCreate` loads the skin's materials; feet are only hidden when the model actually
+  has the gear-shoes mesh (Mixamo characters have their own shoes).
+- `CHANGES-skins-weapons.txt` (what/how), `tools/skins/` (bake pipeline + README + validate.py).
+
+Bake (tools/skins): Mixamo cm/Y-up -> m/Z-up `(x,-z,y)*0.01`; strip `mixamorigN_` prefixes; split the body
+by dominant bone into dars_skin / _head / _neck / _hands / _feet; rebuild skin controllers with
+identity-rotation bone nodes and IBM = translate(-rest); copy the helmet + pistol from the mod's own
+skin.dae; textures downscaled to 1024 px. `validate.py` passes for all 29.
+
+### 2. 8 weapons (GTA IV WeaponInfo.xml as the reference)
+In `34_pistol.lua`: a `WEAPONS` table (mesh, mag, gap, auto, pellets, range, dmgK, spread, bloom, recoil,
+ads, fov, sfx, muzzle, foregrip) and the code that uses it: cycling (next/prev/wheel; past the ends =
+holster), per-weapon ammo and magazine, auto fire for SMGs/rifles (held trigger in `pistolFrame`),
+semi-auto otherwise, shotgun pellets (8), per-weapon sound, muzzle/flash position, sight height and
+aim FOV, HUD name + rounds, damage multiplier passed to `healthBullet` (35_health.lua).
+
+Weapons: Pistol 15, Combat Pistol 9, Micro SMG 30 auto, SMG 30 auto, AK 30 auto, M4 30 auto,
+Sniper 5, Combat Shotgun 8x8 pellets.
+
+Models: 5 parts each (body/slide/trigger/lever/mag) on the same `DarsGun*` bones, injected into every
+character DAE (skin/skin_drv/racer/racer_drv + all 29 skins) by `tools/skins/add_weapons.py`; meshes
+`dars_gun_<id>_<part>`. Materials `dars_weapon_metal/polymer/wood` in `pistol/main.materials.json`, textures
+in `pistol/weapon_*.color.png`. Sounds `smg_shot_1..3, rifle_shot_1..2, sniper_shot, shotgun_shot` in
+`art/sound/driverArms` (synthesised). 30_skindrv shows only the current weapon's meshes (`GUN_MESHES`).
+
+## Verification
+- `tools/skins/validate.py`: 29 Lua ids == 29 folders; every skin DAE parses; body + all weapon meshes
+  present; every texture path exists; 8 weapons' 5 meshes in the driver model. All JSON parses.
+- Blender 4.2 (before the MCP drop): injected `racer.dae` imports with 60 meshes; skin.dae with 62;
+  weapon parts have the right bounds/materials.
+- Skeleton/weights: baked bones match Mixamo joints to 2e-6 m; all 27,850 weight rows sum to 1.
+- In game: **not confirmed**. The game on this machine crashes at startup:
+  Vulkan -> "Vulkan failed to create swapchain" / device lost (AMD driver, `amdvlk64.dll` in the crash
+  report); D3D12 -> a C++ crash on a secondary thread during start-up, before a mission loads, also with
+  an isolated user folder containing only this mod. `-windowed` additionally hits a 0.40.1 Lua bug
+  (`setFullScreen` nil in `client/parseArgs.lua`). The user's game-settings were switched to D3D12 for the
+  test and **restored to Vulkan** afterwards; `walkerGear.json` is back to `driverArms_char_josh`, which is
+  one of the new skins.
+- `beamng-mcp` can't connect to this retail install (`BNGDisconnectedError`, tech-only path).
+
+## Backups
+- `R:\TMP\dars-work\backup\originals\` — the original 4 character DAEs + pistol materials before weapons.
+- `R:\TMP\dars-work\backup\game-settings.D3D12.json` — the settings file as used for the D3D12 test.
+- `C:\Users\CyberSys\.universal-modder\backups\beamng-dars-settings\...zip` — settings/DARS before changes.
+
+## Next step for the human
+Launch the game (Vulkan), get on foot, Vehicle Config > Parts > Character, pick a skin; draw a weapon and
+cycle with the mod's "next/previous weapon" key or the mouse wheel. Check the console (~) for
+"driverArms" / "Skinned character" warnings and send a screenshot of a skin and a rifle if anything is off
+(offset, twisted hand, texture).
+
+## Second round (after the in-game check, 2026-12-16)
+Log evidence from the user's session:
+- `|W| Collada Shape warning: Failed to find bone 'RightEye'/'LeftEye' ... defaulting to instance_controller parent
+  node 'walkg_dars_gun_...'` on the GasMask model -> added the eye bones (newer Mixamo rigs have 65 bones, no eyes).
+- Hundreds of `|E|collada| Duplicate mesh found: 'dars_gun_...' in .../skins/<id>/<id>.dae` -> all skins shared mesh
+  names; now every skin's meshes are `<id>_...` and Lua prepends the skin prefix (30_skindrv S.meshPre).
+- Skin materials JSON had no baseColorMap and textures/ was empty for ALL skins: material_texture only followed
+  direct surfaces; fixed sampler -> surface -> image chain and primitive symbol -> material target
+  (`Ch35_bodySG -> Ch35_body`, from instance_controller/bind_material). All skins now textured (except Y-Bot/X-Bot).
+- Weapons: wrong axis convention (authored z-up, left-handed vs the pistol's z-down, x offset 0.018) and wrong
+  bind space (local coords + identity IBM instead of rest-world bind like the pistol). Rebuilt in Blender
+  (tools/skins/blender_weapons.py, one weapon at a time), converted to the pistol's frame, each moving part
+  stored in inverse hold-frame local space, injected as rest-world bind (R_g + local, IBM = translate(-R_g)).
+  Not injected into skin_drv/racer_drv (no DarsGun bones).
+- Skeleton rest = bind pose from inverse IBMs. James's node rest was an arms-down pose while his mesh is bound
+  T-pose (0.92 cm / up to ~128 deg off) -> his skin was broken; fixed by using inv(IBM) translations.
+- Added TRANSFORM param to stride-16 accessors -> Blender 5.3's pycollada can import the DAEs now.
+- Verified in live Blender 5.3: gasmask.dae imports as 46 skinned meshes, 1 armature (75 bones); posing RightArm
+  moves the hands mesh 23 cm; p99 edge stretch 1.13 under a 45 deg arm bend + 25 deg spine twist.
+- Blender preview reset to rest pose, injected weapon parts hidden; GasMask with its textures rendered via look().
+Reminder: the assistant's model cannot view images/screenshots (tool returns "this model does not support image
+input"); visual checks rely on the user looking at the game/Blender and on numeric/log analysis.
+
+## 2026-12-16 21:50 - Fans root cause found: malformed float_array counts
+- Compared our generated DAEs to backup/originals: every `<float_array>` written by bake_skin.py source()
+  and add_weapons.py geometry sources had count = number of rows (vertices), not total floats; controller
+  bind sources had count=70 instead of 1120. Original DAEs have 0 mismatches. Engine reads by that count ->
+  scrambled vertices/fans; injected new weapons had the same bug + accessor count wrong for 2D arrays.
+- Fixed source() / add_weapons.py counts (+ ravel pos/nrm/uv). Deduped identical Mixamo primitives
+  (GasMask/James/Lewis/Maynard/SWAT/Steve/SwatGuy export the same indices under 2-3 materials).
+- Fixed meta mesh triangle count (removed //3). Re-baked all 29 skins, synced to mod skins/, re-injected
+  weapons into skin.dae + racer.dae, validate.py ALL OK (now checks array counts + duplicate primitives),
+  manifest rewritten (608 files), tools/skins copies synced.
+- Awaiting user restart/screenshot to confirm in game.
+- Note: MODLOG.md is kept in sync between R:\TMP\dars-work\MODLOG.md and the mod root (committed in the fork).
+
+## 2026-12-18 — in-game check after the fans fix; repository pushed; texture issue open
+- User confirmed in game (5 screenshots from the walker test scene): the stretched black "fans" are GONE on the
+  added skins after the float_array count fix. The character now renders as a normal skinned body with the
+  right pose and the helmet/weapons visible.
+- Still broken: TEXTURES on the added (Mixamo) skins. Screenshots show wrong colours / patches / material
+  mix-ups on the baked Mixamo characters (see C:\Users\CyberSys\Downloads\*.jpg from 2026-12-18);
+  investigation starts in this session.
+- Repository: https://github.com/CyberSys/DARSALPHABMT_fork (was empty; first push = this mod version).
+  Git repo root = R:\R@M\Install\ForBeamNG\mods\unpacked\DARSALPHABMT (branch main, remote origin).
+  Remote URL: https://github.com/CyberSys/DARSALPHABMT_fork.git
+- Working files live outside the game: R:\TMP\dars-work (out/<id>/ staging + tools); copies of the bake
+  tools are in the mod at tools/skins/. Backup originals (before edits): R:\TMP\dars-work\backup\originals\.
+- Restore/rollback path: git checkout in the mod folder for code/data; backups of the original game DAEs
+  and game settings remain in R:\TMP\dars-work\backup\ and
+  C:\Users\CyberSys\.universal-modder\backups\beamng-dars-settings\.
+- Verification commands: `uv run --with numpy --with pillow python validate.py` (from R:\TMP\dars-work) -> ALL OK;
+  `uv run --with xxhash python fix_manifest.py --write` after any mod file edit.

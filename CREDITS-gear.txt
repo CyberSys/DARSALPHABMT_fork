@@ -1,0 +1,16 @@
+driverArms - the walker's gear: third-party models (Creative Commons Attribution 4.0,
+http://creativecommons.org/licenses/by/4.0/)
+
+Changed for driverArms: each model scaled and placed on the walking character, cut into one piece per
+foot bone, textures resized and recoloured (red / blue / black / grey).
+
+- Sneakers - by Arntorius
+  https://sketchfab.com/3d-models/arnt-shoes-ulv-whussuphaterz-28cb4f34566143289ce367ce31dcb90b
+- Low poly cap - by DanlyVostok
+  https://sketchfab.com/3d-models/low-poly-game-ready-simple-cap-88df93aa1149433888937a72748eeda0
+  (recoloured black)
+
+- Pistol (the on-foot pistol, its parts' and the hands' reload / shot motion) - by dan741vlasov
+  https://sketchfab.com/3d-models/pistol-43-tactical-fps-animations-1a4c9d15818a4522aedbeb70919a17da
+  Changed: cut into its moving parts (body, slide, barrel, release, magazines), rescaled to the character's hand,
+  renamed generically, its hands' motion turned into the character's hand / gun targets (tools/pistol).

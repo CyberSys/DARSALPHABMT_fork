@@ -1,0 +1,410 @@
+{
+  "unicycle_driverArms": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Driver (driverArms)"
+    },
+    "slotType": "unicycle_meshes",
+    "slots": [
+      [
+        "type",
+        "default",
+        "description"
+      ],
+      [
+        "driverArms_char",
+        "driverArms_char_driver",
+        "Character",
+        {
+          "coreSlot": true
+        }
+      ]
+    ],
+    "flexbodies": [
+      [
+        "mesh",
+        "[group]:"
+      ]
+    ],
+    "beams": [
+      [
+        "id1:",
+        "id2:"
+      ],
+      {
+        "beamPrecompression": 1,
+        "beamType": "|NORMAL",
+        "beamLongBound": 1.0,
+        "beamShortBound": 1.0
+      },
+      {
+        "beamSpring": 0,
+        "beamDamp": 0,
+        "beamDeform": "FLT_MAX",
+        "beamStrength": "FLT_MAX"
+      },
+      {
+        "tag": "driverArmsSpinLock"
+      },
+      [
+        "b1",
+        "ib4"
+      ],
+      [
+        "b1",
+        "ib7"
+      ],
+      [
+        "b7",
+        "ib10"
+      ],
+      [
+        "b7",
+        "ib1"
+      ],
+      [
+        "b9",
+        "ib11"
+      ],
+      [
+        "b9",
+        "ib0"
+      ],
+      [
+        "b15",
+        "ib4"
+      ],
+      [
+        "b15",
+        "ib7"
+      ],
+      {
+        "tag": ""
+      }
+    ]
+  },
+  "driverArms_feet_shoes": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Shoes",
+      "value": 0
+    },
+    "slotType": "driverArms_feet"
+  },
+  "driverArms_head_cap": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Cap (black)",
+      "value": 0
+    },
+    "slotType": "driverArms_head"
+  },
+  "driverArms_head_capback": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Cap backward (black)",
+      "value": 0
+    },
+    "slotType": "driverArms_head"
+  },
+  "driverArms_top_shirt": {
+    "information": {
+      "authors": "driverArms",
+      "name": "T-shirt",
+      "value": 0
+    },
+    "slotType": "driverArms_top"
+  },
+  "driverArms_bottom_shorts": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Cargo shorts",
+      "value": 0
+    },
+    "slotType": "driverArms_bottom"
+  },
+  "driverArms_char_driver": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Driver (paint 1 shirt, paint 2 shorts, paint 3 shoes)",
+      "value": 0
+    },
+    "slotType": "driverArms_char",
+    "slots": [
+      [
+        "type",
+        "default",
+        "description"
+      ],
+      [
+        "driverArms_feet",
+        "driverArms_feet_shoes",
+        "Feet",
+        {
+          "coreSlot": true
+        }
+      ],
+      [
+        "driverArms_head",
+        "driverArms_head_cap",
+        "Head"
+      ],
+      [
+        "driverArms_top",
+        "driverArms_top_shirt",
+        "Top",
+        {
+          "coreSlot": true
+        }
+      ],
+      [
+        "driverArms_bottom",
+        "driverArms_bottom_shorts",
+        "Bottoms",
+        {
+          "coreSlot": true
+        }
+      ]
+    ]
+  },
+  "driverArms_char_racer": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Racer (paint 1 suit, paint 2 gloves and shoes, paint 3 helmet)",
+      "value": 0
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_adam": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Adam (Mixamo)",
+      "value": 0
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_alex": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Alex (Mixamo)",
+      "value": 1
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_brian": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Brian (Mixamo)",
+      "value": 2
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_bryce": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Bryce (Mixamo)",
+      "value": 3
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_chad": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Chad (Mixamo)",
+      "value": 4
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_david": {
+    "information": {
+      "authors": "driverArms",
+      "name": "David (Mixamo)",
+      "value": 5
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_elizabeth": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Elizabeth (Mixamo)",
+      "value": 6
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_gasmask": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Gas Mask (Mixamo)",
+      "value": 7
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_james": {
+    "information": {
+      "authors": "driverArms",
+      "name": "James (Mixamo)",
+      "value": 8
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_jody": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Jody (Mixamo)",
+      "value": 9
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_joe": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Joe (Mixamo)",
+      "value": 10
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_josh": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Josh (Mixamo)",
+      "value": 11
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_kate": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Kate (Mixamo)",
+      "value": 12
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_leonard": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Leonard (Mixamo)",
+      "value": 13
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_lewis": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Lewis (Mixamo)",
+      "value": 14
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_louise": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Louise (Mixamo)",
+      "value": 15
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_martha": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Martha (Mixamo)",
+      "value": 16
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_maynard": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Maynard (Mixamo)",
+      "value": 17
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_megan": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Megan (Mixamo)",
+      "value": 18
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_pete": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Pete (Mixamo)",
+      "value": 19
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_roth": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Roth (Mixamo)",
+      "value": 20
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_shannon": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Shannon (Mixamo)",
+      "value": 21
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_sophie": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Sophie (Mixamo)",
+      "value": 22
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_steve": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Steve (Mixamo)",
+      "value": 23
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_suzie": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Suzie (Mixamo)",
+      "value": 24
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_swat": {
+    "information": {
+      "authors": "driverArms",
+      "name": "SWAT (Mixamo)",
+      "value": 25
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_swatguy": {
+    "information": {
+      "authors": "driverArms",
+      "name": "SWAT Guy (Mixamo)",
+      "value": 26
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_xbot": {
+    "information": {
+      "authors": "driverArms",
+      "name": "X Bot (Mixamo)",
+      "value": 27
+    },
+    "slotType": "driverArms_char"
+  },
+  "driverArms_char_ybot": {
+    "information": {
+      "authors": "driverArms",
+      "name": "Y Bot (Mixamo)",
+      "value": 28
+    },
+    "slotType": "driverArms_char"
+  }
+}

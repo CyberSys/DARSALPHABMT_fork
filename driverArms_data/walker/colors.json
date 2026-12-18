@@ -1,0 +1,10 @@
+{
+ "note": "The clothes' colours (sRGB): your character's (Vehicle Config > Parts on the walker) and the AI / traffic drivers' (the AI Drivers tab). tools/dress_colors.py makes the shoes' textures from these.",
+ "order": ["red", "blue", "green", "yellow", "orange", "purple", "brown", "navy", "white", "grey", "darkgrey", "black"],
+ "names": {"red": "Red", "blue": "Blue", "green": "Green", "yellow": "Yellow", "orange": "Orange", "purple": "Purple", "brown": "Brown", "navy": "Navy", "white": "White", "grey": "Grey", "darkgrey": "Dark grey", "black": "Black"},
+ "colors": {
+  "red": [170, 28, 28], "blue": [30, 70, 165], "green": [35, 115, 45], "yellow": [225, 190, 35],
+  "orange": [220, 105, 25], "purple": [95, 45, 135], "brown": [95, 60, 35], "navy": [24, 34, 72],
+  "white": [220, 220, 220], "grey": [128, 128, 128], "darkgrey": [58, 58, 62], "black": [24, 24, 26]
+ }
+}

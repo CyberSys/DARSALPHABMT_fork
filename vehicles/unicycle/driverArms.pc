@@ -1,0 +1,7 @@
+{
+"model":"unicycle",
+"format":2,
+"parts":{
+    "unicycle_meshes":"unicycle_driverArms"
+},
+}

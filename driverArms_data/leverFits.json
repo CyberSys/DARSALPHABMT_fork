@@ -1,0 +1,15 @@
+{
+  "bx_parkingbrake": {
+    "label": "BX regular handbrake (left-hand drive) - BadmanTru's fit",
+    "values": {
+      "hbGripFwd": 0.3226,
+      "hbGripSide": -0.006,
+      "hbGripUp": 0.0097,
+      "hbWristPitch": -38,
+      "hbWristRoll": 59,
+      "hbWristYaw": -27.4861,
+      "gripHb": 0.35
+    },
+    "hand": { "hb|R|h|up": -0.0103, "hb|R|h|side": 0.0468 }
+  }
+}

@@ -1,0 +1,636 @@
+{
+ "bones": [
+  {
+   "name": "Hips",
+   "parent": null,
+   "rest": [
+    -0.0002,
+    0.006758,
+    0.997885
+   ]
+  },
+  {
+   "name": "Spine",
+   "parent": "Hips",
+   "rest": [
+    -0.001129,
+    0.025317,
+    1.092379
+   ]
+  },
+  {
+   "name": "Spine1",
+   "parent": "Spine",
+   "rest": [
+    -0.00242,
+    0.036579,
+    1.204506
+   ]
+  },
+  {
+   "name": "Spine2",
+   "parent": "Spine1",
+   "rest": [
+    -0.002941,
+    0.042282,
+    1.337184
+   ]
+  },
+  {
+   "name": "Neck",
+   "parent": "Spine2",
+   "rest": [
+    -0.000206,
+    0.024334,
+    1.485389
+   ]
+  },
+  {
+   "name": "Head",
+   "parent": "Neck",
+   "rest": [
+    0.004765,
+    -0.006743,
+    1.59146
+   ]
+  },
+  {
+   "name": "HeadTop_End",
+   "parent": "Head",
+   "rest": [
+    0.005499,
+    -0.058399,
+    1.774259
+   ]
+  },
+  {
+   "name": "RightEye",
+   "parent": "Head",
+   "rest": [
+    -0.024421,
+    -0.085264,
+    1.670071
+   ]
+  },
+  {
+   "name": "LeftEye",
+   "parent": "Head",
+   "rest": [
+    0.0338,
+    -0.086712,
+    1.671313
+   ]
+  },
+  {
+   "name": "LeftShoulder",
+   "parent": "Spine2",
+   "rest": [
+    0.058867,
+    0.029504,
+    1.427336
+   ]
+  },
+  {
+   "name": "LeftArm",
+   "parent": "LeftShoulder",
+   "rest": [
+    0.184166,
+    0.048848,
+    1.43103
+   ]
+  },
+  {
+   "name": "LeftForeArm",
+   "parent": "LeftArm",
+   "rest": [
+    0.500426,
+    0.048848,
+    1.43103
+   ]
+  },
+  {
+   "name": "LeftHand",
+   "parent": "LeftForeArm",
+   "rest": [
+    0.728942,
+    0.048848,
+    1.431029
+   ]
+  },
+  {
+   "name": "LeftHandMiddle1",
+   "parent": "LeftHand",
+   "rest": [
+    0.861319,
+    0.048848,
+    1.431029
+   ]
+  },
+  {
+   "name": "LeftHandMiddle2",
+   "parent": "LeftHandMiddle1",
+   "rest": [
+    0.894392,
+    0.048848,
+    1.431029
+   ]
+  },
+  {
+   "name": "LeftHandMiddle3",
+   "parent": "LeftHandMiddle2",
+   "rest": [
+    0.92695,
+    0.048848,
+    1.431029
+   ]
+  },
+  {
+   "name": "LeftHandMiddle4",
+   "parent": "LeftHandMiddle3",
+   "rest": [
+    0.962222,
+    0.048848,
+    1.431029
+   ]
+  },
+  {
+   "name": "LeftHandThumb1",
+   "parent": "LeftHand",
+   "rest": [
+    0.782014,
+    0.019606,
+    1.415325
+   ]
+  },
+  {
+   "name": "LeftHandThumb2",
+   "parent": "LeftHandThumb1",
+   "rest": [
+    0.823497,
+    -0.004345,
+    1.391374
+   ]
+  },
+  {
+   "name": "LeftHandThumb3",
+   "parent": "LeftHandThumb2",
+   "rest": [
+    0.856595,
+    -0.023454,
+    1.372265
+   ]
+  },
+  {
+   "name": "LeftHandThumb4",
+   "parent": "LeftHandThumb3",
+   "rest": [
+    0.87801,
+    -0.035818,
+    1.359901
+   ]
+  },
+  {
+   "name": "LeftHandIndex1",
+   "parent": "LeftHand",
+   "rest": [
+    0.864877,
+    0.024266,
+    1.42886
+   ]
+  },
+  {
+   "name": "LeftHandIndex2",
+   "parent": "LeftHandIndex1",
+   "rest": [
+    0.898576,
+    0.024266,
+    1.42886
+   ]
+  },
+  {
+   "name": "LeftHandIndex3",
+   "parent": "LeftHandIndex2",
+   "rest": [
+    0.929567,
+    0.024266,
+    1.42886
+   ]
+  },
+  {
+   "name": "LeftHandIndex4",
+   "parent": "LeftHandIndex3",
+   "rest": [
+    0.961026,
+    0.024266,
+    1.42886
+   ]
+  },
+  {
+   "name": "LeftHandRing1",
+   "parent": "LeftHand",
+   "rest": [
+    0.850534,
+    0.069083,
+    1.431408
+   ]
+  },
+  {
+   "name": "LeftHandRing2",
+   "parent": "LeftHandRing1",
+   "rest": [
+    0.88064,
+    0.069083,
+    1.431407
+   ]
+  },
+  {
+   "name": "LeftHandRing3",
+   "parent": "LeftHandRing2",
+   "rest": [
+    0.910983,
+    0.069083,
+    1.431407
+   ]
+  },
+  {
+   "name": "LeftHandRing4",
+   "parent": "LeftHandRing3",
+   "rest": [
+    0.944563,
+    0.069083,
+    1.431407
+   ]
+  },
+  {
+   "name": "LeftHandPinky1",
+   "parent": "LeftHand",
+   "rest": [
+    0.833461,
+    0.090744,
+    1.428925
+   ]
+  },
+  {
+   "name": "LeftHandPinky2",
+   "parent": "LeftHandPinky1",
+   "rest": [
+    0.86465,
+    0.090744,
+    1.428925
+   ]
+  },
+  {
+   "name": "LeftHandPinky3",
+   "parent": "LeftHandPinky2",
+   "rest": [
+    0.884446,
+    0.090744,
+    1.428925
+   ]
+  },
+  {
+   "name": "LeftHandPinky4",
+   "parent": "LeftHandPinky3",
+   "rest": [
+    0.910991,
+    0.090744,
+    1.428925
+   ]
+  },
+  {
+   "name": "RightShoulder",
+   "parent": "Spine2",
+   "rest": [
+    -0.063237,
+    0.031877,
+    1.428865
+   ]
+  },
+  {
+   "name": "RightArm",
+   "parent": "RightShoulder",
+   "rest": [
+    -0.188891,
+    0.057751,
+    1.431065
+   ]
+  },
+  {
+   "name": "RightForeArm",
+   "parent": "RightArm",
+   "rest": [
+    -0.505082,
+    0.057752,
+    1.431065
+   ]
+  },
+  {
+   "name": "RightHand",
+   "parent": "RightForeArm",
+   "rest": [
+    -0.733585,
+    0.057752,
+    1.431065
+   ]
+  },
+  {
+   "name": "RightHandMiddle1",
+   "parent": "RightHand",
+   "rest": [
+    -0.857951,
+    0.057752,
+    1.431065
+   ]
+  },
+  {
+   "name": "RightHandMiddle2",
+   "parent": "RightHandMiddle1",
+   "rest": [
+    -0.887342,
+    0.057751,
+    1.431065
+   ]
+  },
+  {
+   "name": "RightHandMiddle3",
+   "parent": "RightHandMiddle2",
+   "rest": [
+    -0.922073,
+    0.057751,
+    1.431065
+   ]
+  },
+  {
+   "name": "RightHandMiddle4",
+   "parent": "RightHandMiddle3",
+   "rest": [
+    -0.957667,
+    0.057751,
+    1.431065
+   ]
+  },
+  {
+   "name": "RightHandThumb1",
+   "parent": "RightHand",
+   "rest": [
+    -0.778921,
+    0.028375,
+    1.412313
+   ]
+  },
+  {
+   "name": "RightHandThumb2",
+   "parent": "RightHandThumb1",
+   "rest": [
+    -0.81717,
+    0.006292,
+    1.39023
+   ]
+  },
+  {
+   "name": "RightHandThumb3",
+   "parent": "RightHandThumb2",
+   "rest": [
+    -0.84886,
+    -0.012005,
+    1.371934
+   ]
+  },
+  {
+   "name": "RightHandThumb4",
+   "parent": "RightHandThumb3",
+   "rest": [
+    -0.871549,
+    -0.025104,
+    1.358835
+   ]
+  },
+  {
+   "name": "RightHandIndex1",
+   "parent": "RightHand",
+   "rest": [
+    -0.860516,
+    0.033386,
+    1.428458
+   ]
+  },
+  {
+   "name": "RightHandIndex2",
+   "parent": "RightHandIndex1",
+   "rest": [
+    -0.894354,
+    0.033387,
+    1.428458
+   ]
+  },
+  {
+   "name": "RightHandIndex3",
+   "parent": "RightHandIndex2",
+   "rest": [
+    -0.929731,
+    0.033386,
+    1.428458
+   ]
+  },
+  {
+   "name": "RightHandIndex4",
+   "parent": "RightHandIndex3",
+   "rest": [
+    -0.95608,
+    0.033386,
+    1.428458
+   ]
+  },
+  {
+   "name": "RightHandRing1",
+   "parent": "RightHand",
+   "rest": [
+    -0.848512,
+    0.07676,
+    1.431071
+   ]
+  },
+  {
+   "name": "RightHandRing2",
+   "parent": "RightHandRing1",
+   "rest": [
+    -0.881231,
+    0.07676,
+    1.431071
+   ]
+  },
+  {
+   "name": "RightHandRing3",
+   "parent": "RightHandRing2",
+   "rest": [
+    -0.913845,
+    0.07676,
+    1.431071
+   ]
+  },
+  {
+   "name": "RightHandRing4",
+   "parent": "RightHandRing3",
+   "rest": [
+    -0.942555,
+    0.07676,
+    1.431071
+   ]
+  },
+  {
+   "name": "RightHandPinky1",
+   "parent": "RightHand",
+   "rest": [
+    -0.833731,
+    0.098504,
+    1.42869
+   ]
+  },
+  {
+   "name": "RightHandPinky2",
+   "parent": "RightHandPinky1",
+   "rest": [
+    -0.862071,
+    0.098504,
+    1.42869
+   ]
+  },
+  {
+   "name": "RightHandPinky3",
+   "parent": "RightHandPinky2",
+   "rest": [
+    -0.880033,
+    0.098504,
+    1.42869
+   ]
+  },
+  {
+   "name": "RightHandPinky4",
+   "parent": "RightHandPinky3",
+   "rest": [
+    -0.910428,
+    0.098504,
+    1.42869
+   ]
+  },
+  {
+   "name": "LeftUpLeg",
+   "parent": "Hips",
+   "rest": [
+    0.088185,
+    -0.005943,
+    0.931857
+   ]
+  },
+  {
+   "name": "LeftLeg",
+   "parent": "LeftUpLeg",
+   "rest": [
+    0.086246,
+    0.001265,
+    0.525193
+   ]
+  },
+  {
+   "name": "LeftFoot",
+   "parent": "LeftLeg",
+   "rest": [
+    0.088397,
+    0.025811,
+    0.117653
+   ]
+  },
+  {
+   "name": "LeftToeBase",
+   "parent": "LeftFoot",
+   "rest": [
+    0.101243,
+    -0.090087,
+    0.015572
+   ]
+  },
+  {
+   "name": "LeftToe_End",
+   "parent": "LeftToeBase",
+   "rest": [
+    0.099671,
+    -0.181029,
+    0.016767
+   ]
+  },
+  {
+   "name": "RightUpLeg",
+   "parent": "Hips",
+   "rest": [
+    -0.088184,
+    0.005993,
+    0.929122
+   ]
+  },
+  {
+   "name": "RightLeg",
+   "parent": "RightUpLeg",
+   "rest": [
+    -0.085563,
+    0.001209,
+    0.524459
+   ]
+  },
+  {
+   "name": "RightFoot",
+   "parent": "RightLeg",
+   "rest": [
+    -0.088397,
+    0.025817,
+    0.117652
+   ]
+  },
+  {
+   "name": "RightToeBase",
+   "parent": "RightFoot",
+   "rest": [
+    -0.103444,
+    -0.092597,
+    0.015112
+   ]
+  },
+  {
+   "name": "RightToe_End",
+   "parent": "RightToeBase",
+   "rest": [
+    -0.116476,
+    -0.185689,
+    0.016184
+   ]
+  },
+  {
+   "name": "DarsHelmet",
+   "parent": "Head",
+   "rest": [
+    0.004765,
+    -0.006743,
+    1.59146
+   ]
+  },
+  {
+   "name": "LeftForeArmTwist",
+   "parent": "LeftForeArm",
+   "rest": [
+    0.728942,
+    0.048848,
+    1.431029
+   ]
+  },
+  {
+   "name": "RightForeArmTwist",
+   "parent": "RightForeArm",
+   "rest": [
+    -0.733585,
+    0.057752,
+    1.431065
+   ]
+  }
+ ],
+ "from": "skin.dae",
+ "arms": "the steering animation's arm proportions (exact_bake.py)"
+}

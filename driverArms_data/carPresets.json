@@ -1,0 +1,97 @@
+{
+  "autobello": {
+    "label": "autobello (built-in)",
+    "from": "autobello manual LHD",
+    "values": {
+      "acBodyFwd": 0.136,
+      "acBodyUp": 0.062,
+      "camOffsetUp": -0.104,
+      "drvHeadDown": 27,
+      "drvHunch": 50,
+      "drvNeck": -11,
+      "footPitchL": -25,
+      "footYawL": -9.5,
+      "hbLetGoAfter": 2.6,
+      "hipFwd": -0.078,
+      "kneeBendR": 2,
+      "kneeOutL": -9,
+      "kneeOutR": -26,
+      "seatFwd": 0.058,
+      "seatLean": 0.078,
+      "torsoRecline": 36,
+      "wheelRadius": 0.188
+    }
+  },
+  "fullsize": {
+    "label": "fullsize (built-in)",
+    "from": "fullsize manual LHD",
+    "values": {
+      "acBodyFwd": -0.035,
+      "acBodyUp": 0.102,
+      "drvHunch": 40,
+      "footPitchL": -35.5,
+      "footPitchR": -2.5,
+      "footYawL": -6.5,
+      "footYawR": -0.5,
+      "hipFwd": -0.2,
+      "rimOffset": 0.081,
+      "seatFwd": -0.3,
+      "seatLean": 0.2,
+      "torsoRecline": 11,
+      "wheelRadius": 0.179
+    }
+  },
+  "pigeon": {
+    "label": "pigeon (built-in)",
+    "from": "pigeon manual RHD",
+    "values": {
+      "acBodyUp": 0.08,
+      "camGAmount": 1,
+      "camLeanAmount": 0.95,
+      "camOffsetFwd": -0.166,
+      "camOffsetUp": -0.044,
+      "footPitchL": -9.5,
+      "footPitchR": 41,
+      "kneeBendR": 3,
+      "kneeOutL": -5,
+      "kneeOutR": -23.5,
+      "reachLong": 1.44
+    }
+  },
+  "wigeon": {
+    "label": "wigeon (built-in)",
+    "from": "wigeon manual RHD",
+    "values": {
+      "acBodyFwd": -0.076,
+      "drvHunch": 40,
+      "drvSlump": 20,
+      "footPitchL": -6,
+      "footPitchR": 10,
+      "hbWristPitch": -31,
+      "hbWristRoll": 92,
+      "hbWristYaw": -1,
+      "seatFwd": -0.076,
+      "shiftGrabFrame": 39,
+      "torsoRecline": 3,
+      "wheelRadius": 0.155
+    }
+  },
+  "fr04": {
+    "label": "fr04 (built-in)",
+    "from": "fr04 setup",
+    "values": {
+      "acBodyFwd": -0.0412,
+      "acBodyUp": -0.0002,
+      "seatFwd": -0.0412,
+      "torsoRecline": 26.6,
+      "footPitchL": -27.45,
+      "footPitchR": -26.51,
+      "footSlideSideL": -0.1055,
+      "footSlideUpR": -0.0048,
+      "footYawL": 2.14,
+      "handsUp": -12,
+      "helmetSkinFwd": 0.0383,
+      "paddleForce": true
+    }
+  }
+}

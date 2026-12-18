@@ -1,0 +1,1281 @@
+{
+ "format": 1,
+ "source": "walkerbot",
+ "bones": [
+  {
+   "name": "Hips",
+   "parent": null,
+   "head": [
+    -0.0002,
+    0.0068,
+    0.9979
+   ]
+  },
+  {
+   "name": "Spine",
+   "parent": "Hips",
+   "head": [
+    -0.0011,
+    0.0253,
+    1.0924
+   ]
+  },
+  {
+   "name": "Spine1",
+   "parent": "Spine",
+   "head": [
+    -0.0024,
+    0.0366,
+    1.2045
+   ]
+  },
+  {
+   "name": "Spine2",
+   "parent": "Spine1",
+   "head": [
+    -0.0029,
+    0.0423,
+    1.3372
+   ]
+  },
+  {
+   "name": "Neck",
+   "parent": "Spine2",
+   "head": [
+    -0.0002,
+    0.0243,
+    1.4854
+   ]
+  },
+  {
+   "name": "Head",
+   "parent": "Neck",
+   "head": [
+    0.0048,
+    -0.0067,
+    1.5915
+   ]
+  },
+  {
+   "name": "LeftShoulder",
+   "parent": "Spine2",
+   "head": [
+    0.0589,
+    0.0295,
+    1.4273
+   ]
+  },
+  {
+   "name": "LeftArm",
+   "parent": "LeftShoulder",
+   "head": [
+    0.1842,
+    0.0488,
+    1.431
+   ]
+  },
+  {
+   "name": "LeftForeArm",
+   "parent": "LeftArm",
+   "head": [
+    0.4472,
+    0.0488,
+    1.431
+   ]
+  },
+  {
+   "name": "LeftHand",
+   "parent": "LeftForeArm",
+   "head": [
+    0.699,
+    0.0488,
+    1.431
+   ]
+  },
+  {
+   "name": "RightShoulder",
+   "parent": "Spine2",
+   "head": [
+    -0.0632,
+    0.0319,
+    1.4289
+   ]
+  },
+  {
+   "name": "RightArm",
+   "parent": "RightShoulder",
+   "head": [
+    -0.1889,
+    0.0578,
+    1.4311
+   ]
+  },
+  {
+   "name": "RightForeArm",
+   "parent": "RightArm",
+   "head": [
+    -0.4553,
+    0.0578,
+    1.4311
+   ]
+  },
+  {
+   "name": "RightHand",
+   "parent": "RightForeArm",
+   "head": [
+    -0.6954,
+    0.0578,
+    1.4311
+   ]
+  },
+  {
+   "name": "LeftUpLeg",
+   "parent": "Hips",
+   "head": [
+    0.0882,
+    -0.0059,
+    0.9319
+   ]
+  },
+  {
+   "name": "LeftLeg",
+   "parent": "LeftUpLeg",
+   "head": [
+    0.0862,
+    0.0013,
+    0.5252
+   ]
+  },
+  {
+   "name": "LeftFoot",
+   "parent": "LeftLeg",
+   "head": [
+    0.0884,
+    0.0258,
+    0.1177
+   ]
+  },
+  {
+   "name": "LeftToeBase",
+   "parent": "LeftFoot",
+   "head": [
+    0.1012,
+    -0.0901,
+    0.0156
+   ]
+  },
+  {
+   "name": "RightUpLeg",
+   "parent": "Hips",
+   "head": [
+    -0.0882,
+    0.006,
+    0.9291
+   ]
+  },
+  {
+   "name": "RightLeg",
+   "parent": "RightUpLeg",
+   "head": [
+    -0.0856,
+    0.0012,
+    0.5245
+   ]
+  },
+  {
+   "name": "RightFoot",
+   "parent": "RightLeg",
+   "head": [
+    -0.0884,
+    0.0258,
+    0.1177
+   ]
+  },
+  {
+   "name": "RightToeBase",
+   "parent": "RightFoot",
+   "head": [
+    -0.1034,
+    -0.0926,
+    0.0151
+   ]
+  },
+  {
+   "name": "LeftHandMiddle1",
+   "parent": "LeftHand",
+   "head": [
+    0.8314,
+    0.0488,
+    1.431
+   ]
+  },
+  {
+   "name": "LeftHandMiddle2",
+   "parent": "LeftHandMiddle1",
+   "head": [
+    0.8644,
+    0.0488,
+    1.431
+   ]
+  },
+  {
+   "name": "RightHandMiddle1",
+   "parent": "RightHand",
+   "head": [
+    -0.8198,
+    0.0578,
+    1.4311
+   ]
+  },
+  {
+   "name": "RightHandMiddle2",
+   "parent": "RightHandMiddle1",
+   "head": [
+    -0.8492,
+    0.0578,
+    1.4311
+   ]
+  },
+  {
+   "name": "LeftHandThumb1",
+   "parent": "LeftHand",
+   "head": [
+    0.7521,
+    0.0196,
+    1.4153
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandThumb2",
+   "parent": "LeftHandThumb1",
+   "head": [
+    0.7935,
+    -0.0043,
+    1.3914
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandThumb3",
+   "parent": "LeftHandThumb2",
+   "head": [
+    0.8266,
+    -0.0235,
+    1.3723
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandIndex1",
+   "parent": "LeftHand",
+   "head": [
+    0.8349,
+    0.0243,
+    1.4289
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandIndex2",
+   "parent": "LeftHandIndex1",
+   "head": [
+    0.8686,
+    0.0243,
+    1.4289
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandIndex3",
+   "parent": "LeftHandIndex2",
+   "head": [
+    0.8996,
+    0.0243,
+    1.4289
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandMiddle3",
+   "parent": "LeftHandMiddle2",
+   "head": [
+    0.897,
+    0.0488,
+    1.431
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandRing1",
+   "parent": "LeftHand",
+   "head": [
+    0.8206,
+    0.0691,
+    1.4314
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandRing2",
+   "parent": "LeftHandRing1",
+   "head": [
+    0.8507,
+    0.0691,
+    1.4314
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandRing3",
+   "parent": "LeftHandRing2",
+   "head": [
+    0.881,
+    0.0691,
+    1.4314
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandPinky1",
+   "parent": "LeftHand",
+   "head": [
+    0.8035,
+    0.0907,
+    1.4289
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandPinky2",
+   "parent": "LeftHandPinky1",
+   "head": [
+    0.8347,
+    0.0907,
+    1.4289
+   ],
+   "proc": true
+  },
+  {
+   "name": "LeftHandPinky3",
+   "parent": "LeftHandPinky2",
+   "head": [
+    0.8545,
+    0.0907,
+    1.4289
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandThumb1",
+   "parent": "RightHand",
+   "head": [
+    -0.7407,
+    0.0284,
+    1.4123
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandThumb2",
+   "parent": "RightHandThumb1",
+   "head": [
+    -0.779,
+    0.0063,
+    1.3902
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandThumb3",
+   "parent": "RightHandThumb2",
+   "head": [
+    -0.8107,
+    -0.012,
+    1.3719
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandIndex1",
+   "parent": "RightHand",
+   "head": [
+    -0.8223,
+    0.0334,
+    1.4285
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandIndex2",
+   "parent": "RightHandIndex1",
+   "head": [
+    -0.8562,
+    0.0334,
+    1.4285
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandIndex3",
+   "parent": "RightHandIndex2",
+   "head": [
+    -0.8915,
+    0.0334,
+    1.4285
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandMiddle3",
+   "parent": "RightHandMiddle2",
+   "head": [
+    -0.8839,
+    0.0578,
+    1.4311
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandRing1",
+   "parent": "RightHand",
+   "head": [
+    -0.8103,
+    0.0768,
+    1.4311
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandRing2",
+   "parent": "RightHandRing1",
+   "head": [
+    -0.843,
+    0.0768,
+    1.4311
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandRing3",
+   "parent": "RightHandRing2",
+   "head": [
+    -0.8757,
+    0.0768,
+    1.4311
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandPinky1",
+   "parent": "RightHand",
+   "head": [
+    -0.7955,
+    0.0985,
+    1.4287
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandPinky2",
+   "parent": "RightHandPinky1",
+   "head": [
+    -0.8239,
+    0.0985,
+    1.4287
+   ],
+   "proc": true
+  },
+  {
+   "name": "RightHandPinky3",
+   "parent": "RightHandPinky2",
+   "head": [
+    -0.8418,
+    0.0985,
+    1.4287
+   ],
+   "proc": true
+  }
+ ],
+ "leg": 0.8136,
+ "pieces": [
+  {
+   "file": "vehicles/common/driverArms/walker_bot/Hips.dae",
+   "mesh": "da_walkerbot_Hips_mesh",
+   "tris": 2012,
+   "frame": "Hips",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/Spine1.dae",
+   "mesh": "da_walkerbot_Spine1_mesh",
+   "tris": 2022,
+   "frame": "Spine1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/Spine2.dae",
+   "mesh": "da_walkerbot_Spine2_mesh",
+   "tris": 3840,
+   "frame": "Spine2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/Neck.dae",
+   "mesh": "da_walkerbot_Neck_mesh",
+   "tris": 760,
+   "frame": "Neck",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/Head.dae",
+   "mesh": "da_walkerbot_Head_mesh",
+   "tris": 1610,
+   "frame": "Head",
+   "head": true
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftArm.dae",
+   "mesh": "da_walkerbot_LeftArm_mesh",
+   "tris": 1932,
+   "frame": "LeftArm",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftForeArm.dae",
+   "mesh": "da_walkerbot_LeftForeArm_mesh",
+   "tris": 2094,
+   "frame": "LeftForeArm",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHand.dae",
+   "mesh": "da_walkerbot_LeftHand_mesh",
+   "tris": 1400,
+   "frame": "LeftHand",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightArm.dae",
+   "mesh": "da_walkerbot_RightArm_mesh",
+   "tris": 1932,
+   "frame": "RightArm",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightForeArm.dae",
+   "mesh": "da_walkerbot_RightForeArm_mesh",
+   "tris": 2094,
+   "frame": "RightForeArm",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHand.dae",
+   "mesh": "da_walkerbot_RightHand_mesh",
+   "tris": 1400,
+   "frame": "RightHand",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftUpLeg.dae",
+   "mesh": "da_walkerbot_LeftUpLeg_mesh",
+   "tris": 2356,
+   "frame": "LeftUpLeg",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftLeg.dae",
+   "mesh": "da_walkerbot_LeftLeg_mesh",
+   "tris": 2396,
+   "frame": "LeftLeg",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftFoot.dae",
+   "mesh": "da_walkerbot_LeftFoot_mesh",
+   "tris": 2848,
+   "frame": "LeftFoot",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftToeBase.dae",
+   "mesh": "da_walkerbot_LeftToeBase_mesh",
+   "tris": 612,
+   "frame": "LeftToeBase",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightUpLeg.dae",
+   "mesh": "da_walkerbot_RightUpLeg_mesh",
+   "tris": 2356,
+   "frame": "RightUpLeg",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightLeg.dae",
+   "mesh": "da_walkerbot_RightLeg_mesh",
+   "tris": 2396,
+   "frame": "RightLeg",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightFoot.dae",
+   "mesh": "da_walkerbot_RightFoot_mesh",
+   "tris": 2848,
+   "frame": "RightFoot",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightToeBase.dae",
+   "mesh": "da_walkerbot_RightToeBase_mesh",
+   "tris": 612,
+   "frame": "RightToeBase",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandMiddle1.dae",
+   "mesh": "da_walkerbot_LeftHandMiddle1_mesh",
+   "tris": 604,
+   "frame": "LeftHandMiddle1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandMiddle2.dae",
+   "mesh": "da_walkerbot_LeftHandMiddle2_mesh",
+   "tris": 604,
+   "frame": "LeftHandMiddle2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandMiddle1.dae",
+   "mesh": "da_walkerbot_RightHandMiddle1_mesh",
+   "tris": 604,
+   "frame": "RightHandMiddle1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandMiddle2.dae",
+   "mesh": "da_walkerbot_RightHandMiddle2_mesh",
+   "tris": 604,
+   "frame": "RightHandMiddle2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandThumb1.dae",
+   "mesh": "da_walkerbot_LeftHandThumb1_mesh",
+   "tris": 604,
+   "frame": "LeftHandThumb1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandThumb2.dae",
+   "mesh": "da_walkerbot_LeftHandThumb2_mesh",
+   "tris": 604,
+   "frame": "LeftHandThumb2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandThumb3.dae",
+   "mesh": "da_walkerbot_LeftHandThumb3_mesh",
+   "tris": 604,
+   "frame": "LeftHandThumb3",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandIndex1.dae",
+   "mesh": "da_walkerbot_LeftHandIndex1_mesh",
+   "tris": 604,
+   "frame": "LeftHandIndex1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandIndex2.dae",
+   "mesh": "da_walkerbot_LeftHandIndex2_mesh",
+   "tris": 604,
+   "frame": "LeftHandIndex2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandIndex3.dae",
+   "mesh": "da_walkerbot_LeftHandIndex3_mesh",
+   "tris": 564,
+   "frame": "LeftHandIndex3",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandMiddle3.dae",
+   "mesh": "da_walkerbot_LeftHandMiddle3_mesh",
+   "tris": 564,
+   "frame": "LeftHandMiddle3",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandRing1.dae",
+   "mesh": "da_walkerbot_LeftHandRing1_mesh",
+   "tris": 604,
+   "frame": "LeftHandRing1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandRing2.dae",
+   "mesh": "da_walkerbot_LeftHandRing2_mesh",
+   "tris": 604,
+   "frame": "LeftHandRing2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandRing3.dae",
+   "mesh": "da_walkerbot_LeftHandRing3_mesh",
+   "tris": 564,
+   "frame": "LeftHandRing3",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandPinky1.dae",
+   "mesh": "da_walkerbot_LeftHandPinky1_mesh",
+   "tris": 604,
+   "frame": "LeftHandPinky1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandPinky2.dae",
+   "mesh": "da_walkerbot_LeftHandPinky2_mesh",
+   "tris": 604,
+   "frame": "LeftHandPinky2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/LeftHandPinky3.dae",
+   "mesh": "da_walkerbot_LeftHandPinky3_mesh",
+   "tris": 564,
+   "frame": "LeftHandPinky3",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandThumb1.dae",
+   "mesh": "da_walkerbot_RightHandThumb1_mesh",
+   "tris": 604,
+   "frame": "RightHandThumb1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandThumb2.dae",
+   "mesh": "da_walkerbot_RightHandThumb2_mesh",
+   "tris": 604,
+   "frame": "RightHandThumb2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandThumb3.dae",
+   "mesh": "da_walkerbot_RightHandThumb3_mesh",
+   "tris": 604,
+   "frame": "RightHandThumb3",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandIndex1.dae",
+   "mesh": "da_walkerbot_RightHandIndex1_mesh",
+   "tris": 604,
+   "frame": "RightHandIndex1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandIndex2.dae",
+   "mesh": "da_walkerbot_RightHandIndex2_mesh",
+   "tris": 604,
+   "frame": "RightHandIndex2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandIndex3.dae",
+   "mesh": "da_walkerbot_RightHandIndex3_mesh",
+   "tris": 564,
+   "frame": "RightHandIndex3",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandMiddle3.dae",
+   "mesh": "da_walkerbot_RightHandMiddle3_mesh",
+   "tris": 564,
+   "frame": "RightHandMiddle3",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandRing1.dae",
+   "mesh": "da_walkerbot_RightHandRing1_mesh",
+   "tris": 604,
+   "frame": "RightHandRing1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandRing2.dae",
+   "mesh": "da_walkerbot_RightHandRing2_mesh",
+   "tris": 604,
+   "frame": "RightHandRing2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandRing3.dae",
+   "mesh": "da_walkerbot_RightHandRing3_mesh",
+   "tris": 564,
+   "frame": "RightHandRing3",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandPinky1.dae",
+   "mesh": "da_walkerbot_RightHandPinky1_mesh",
+   "tris": 604,
+   "frame": "RightHandPinky1",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandPinky2.dae",
+   "mesh": "da_walkerbot_RightHandPinky2_mesh",
+   "tris": 604,
+   "frame": "RightHandPinky2",
+   "head": false
+  },
+  {
+   "file": "vehicles/common/driverArms/walker_bot/RightHandPinky3.dae",
+   "mesh": "da_walkerbot_RightHandPinky3_mesh",
+   "tris": 564,
+   "frame": "RightHandPinky3",
+   "head": false
+  }
+ ],
+ "materials": "/vehicles/common/driverArms/walker_bot/main.materials.json",
+ "probes": {
+  "Hips": [
+   [
+    0.1691,
+    -0.0181,
+    0.012
+   ],
+   [
+    -0.1691,
+    -0.0181,
+    0.012
+   ],
+   [
+    -0.0,
+    0.1605,
+    0.0198
+   ],
+   [
+    -0.0,
+    -0.1407,
+    -0.0057
+   ],
+   [
+    -0.0,
+    -0.0003,
+    0.1915
+   ],
+   [
+    -0.0,
+    -0.018,
+    -0.1549
+   ],
+   [
+    0.0892,
+    0.0645,
+    0.133
+   ],
+   [
+    0.0699,
+    0.1294,
+    -0.0753
+   ],
+   [
+    0.0892,
+    -0.0651,
+    0.133
+   ],
+   [
+    0.042,
+    -0.1185,
+    -0.0913
+   ],
+   [
+    -0.0892,
+    0.0645,
+    0.133
+   ],
+   [
+    -0.07,
+    0.1294,
+    -0.0753
+   ],
+   [
+    -0.0648,
+    -0.0895,
+    0.133
+   ],
+   [
+    -0.0421,
+    -0.1185,
+    -0.0913
+   ]
+  ],
+  "Spine1": [
+   [
+    0.136,
+    -0.0193,
+    -0.0203
+   ],
+   [
+    -0.1361,
+    -0.0193,
+    -0.0203
+   ],
+   [
+    -0.0,
+    0.0975,
+    -0.0932
+   ],
+   [
+    0.0072,
+    -0.171,
+    -0.0442
+   ],
+   [
+    -0.0,
+    -0.0417,
+    0.2094
+   ],
+   [
+    -0.0,
+    -0.1545,
+    -0.1363
+   ],
+   [
+    0.0586,
+    0.0378,
+    0.1511
+   ],
+   [
+    0.075,
+    0.066,
+    -0.083
+   ],
+   [
+    0.0807,
+    -0.1015,
+    0.1511
+   ],
+   [
+    0.0511,
+    -0.1626,
+    -0.1235
+   ],
+   [
+    -0.0586,
+    0.0378,
+    0.1511
+   ],
+   [
+    -0.075,
+    0.066,
+    -0.083
+   ],
+   [
+    -0.0807,
+    -0.1015,
+    0.1511
+   ],
+   [
+    -0.0511,
+    -0.1626,
+    -0.1235
+   ]
+  ],
+  "Spine2": [
+   [
+    0.2226,
+    -0.0073,
+    0.154
+   ],
+   [
+    -0.2227,
+    -0.0073,
+    0.154
+   ],
+   [
+    0.0752,
+    0.0902,
+    0.1022
+   ],
+   [
+    0.0374,
+    -0.1927,
+    -0.05
+   ],
+   [
+    0.036,
+    0.009,
+    0.2061
+   ],
+   [
+    -0.0001,
+    0.0354,
+    -0.1251
+   ],
+   [
+    0.2084,
+    0.0469,
+    0.1572
+   ],
+   [
+    0.0587,
+    0.0609,
+    -0.112
+   ],
+   [
+    0.2176,
+    -0.0213,
+    0.1475
+   ],
+   [
+    0.1154,
+    -0.1815,
+    -0.0547
+   ],
+   [
+    -0.2085,
+    0.0469,
+    0.1572
+   ],
+   [
+    -0.0588,
+    0.0609,
+    -0.112
+   ],
+   [
+    -0.2177,
+    -0.0213,
+    0.1475
+   ],
+   [
+    -0.1155,
+    -0.1815,
+    -0.0547
+   ]
+  ],
+  "Head": [
+   [
+    0.0801,
+    -0.0002,
+    0.1491
+   ],
+   [
+    -0.0801,
+    -0.0002,
+    0.1491
+   ],
+   [
+    0.0093,
+    0.1135,
+    0.0792
+   ],
+   [
+    -0.0,
+    -0.134,
+    0.0369
+   ],
+   [
+    -0.0,
+    -0.0116,
+    0.2037
+   ],
+   [
+    0.0097,
+    -0.1109,
+    -0.0548
+   ],
+   [
+    0.0752,
+    0.0599,
+    0.1334
+   ],
+   [
+    0.0653,
+    0.063,
+    0.0181
+   ],
+   [
+    0.0399,
+    -0.0944,
+    0.1624
+   ],
+   [
+    0.0219,
+    -0.1079,
+    -0.0509
+   ],
+   [
+    -0.0752,
+    0.0599,
+    0.1334
+   ],
+   [
+    -0.0653,
+    0.063,
+    0.0181
+   ],
+   [
+    -0.0398,
+    -0.0944,
+    0.1624
+   ],
+   [
+    -0.0219,
+    -0.1079,
+    -0.0509
+   ]
+  ],
+  "LeftArm": [
+   [
+    0.2777,
+    0.0446,
+    0.0204
+   ],
+   [
+    -0.0529,
+    0.0027,
+    -0.002
+   ],
+   [
+    0.0452,
+    0.0648,
+    -0.0265
+   ],
+   [
+    0.0301,
+    -0.0743,
+    -0.0045
+   ],
+   [
+    0.0771,
+    -0.0107,
+    0.0622
+   ],
+   [
+    0.0313,
+    0.0129,
+    -0.0703
+   ],
+   [
+    0.2688,
+    0.0485,
+    0.0365
+   ],
+   [
+    0.2611,
+    0.0482,
+    -0.0221
+   ],
+   [
+    0.26,
+    -0.0486,
+    0.0353
+   ],
+   [
+    0.269,
+    -0.0388,
+    -0.0218
+   ],
+   [
+    -0.0344,
+    0.027,
+    0.0306
+   ],
+   [
+    -0.0159,
+    0.0336,
+    -0.0478
+   ],
+   [
+    -0.028,
+    -0.0333,
+    0.031
+   ],
+   [
+    -0.0017,
+    -0.0572,
+    -0.05
+   ]
+  ],
+  "RightArm": [
+   [
+    0.0529,
+    0.0027,
+    -0.0019
+   ],
+   [
+    -0.2777,
+    0.0446,
+    0.0205
+   ],
+   [
+    -0.0452,
+    0.0648,
+    -0.0264
+   ],
+   [
+    -0.0301,
+    -0.0743,
+    -0.0044
+   ],
+   [
+    -0.0771,
+    -0.0107,
+    0.0623
+   ],
+   [
+    -0.0313,
+    0.0129,
+    -0.0702
+   ],
+   [
+    0.0344,
+    0.027,
+    0.0307
+   ],
+   [
+    0.0159,
+    0.0336,
+    -0.0477
+   ],
+   [
+    0.028,
+    -0.0333,
+    0.0311
+   ],
+   [
+    0.0017,
+    -0.0572,
+    -0.0499
+   ],
+   [
+    -0.2688,
+    0.0485,
+    0.0365
+   ],
+   [
+    -0.2611,
+    0.0482,
+    -0.022
+   ],
+   [
+    -0.26,
+    -0.0486,
+    0.0354
+   ],
+   [
+    -0.269,
+    -0.0388,
+    -0.0217
+   ]
+  ]
+ }
+}

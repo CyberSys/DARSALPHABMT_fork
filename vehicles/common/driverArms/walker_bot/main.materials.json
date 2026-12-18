@@ -1,0 +1,195 @@
+{
+  "driverArms_walkerbot_alpha_joints": {
+    "name": "driverArms_walkerbot_alpha_joints",
+    "mapTo": "driverArms_walkerbot_alpha_joints",
+    "class": "Material",
+    "version": 1.5,
+    "materialTag0": "beamng",
+    "materialTag1": "object",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.15355153381824493,
+          0.21289387345314026,
+          0.2222171425819397,
+          1
+        ],
+        "roughnessFactor": 0.5527864098548889,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "driverArms_walkerbot_alpha_body": {
+    "name": "driverArms_walkerbot_alpha_body",
+    "mapTo": "driverArms_walkerbot_alpha_body",
+    "class": "Material",
+    "version": 1.5,
+    "materialTag0": "beamng",
+    "materialTag1": "object",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.09657000750303268,
+          0.42161980271339417,
+          0.5220000147819519,
+          1
+        ],
+        "roughnessFactor": 0.5527864098548889,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "driverArms_walkerbot_c1_body": {
+    "name": "driverArms_walkerbot_c1_body",
+    "mapTo": "driverArms_walkerbot_c1_body",
+    "class": "Material",
+    "version": 1.5,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "colorPaletteMap": "/vehicles/common/nullcolormaskR.color.png",
+        "instanceDiffuse": true,
+        "roughnessFactor": 0.5527864098548889,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true
+  },
+  "driverArms_walkerbot_c1_joints": {
+    "name": "driverArms_walkerbot_c1_joints",
+    "mapTo": "driverArms_walkerbot_c1_joints",
+    "class": "Material",
+    "version": 1.5,
+    "materialTag0": "beamng",
+    "materialTag1": "object",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.15355153381824493,
+          0.21289387345314026,
+          0.2222171425819397,
+          1
+        ],
+        "roughnessFactor": 0.5527864098548889,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "driverArms_walkerbot_c2_body": {
+    "name": "driverArms_walkerbot_c2_body",
+    "mapTo": "driverArms_walkerbot_c2_body",
+    "class": "Material",
+    "version": 1.5,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "colorPaletteMap": "/vehicles/common/nullcolormaskG.color.png",
+        "instanceDiffuse": true,
+        "roughnessFactor": 0.5527864098548889,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true
+  },
+  "driverArms_walkerbot_c2_joints": {
+    "name": "driverArms_walkerbot_c2_joints",
+    "mapTo": "driverArms_walkerbot_c2_joints",
+    "class": "Material",
+    "version": 1.5,
+    "materialTag0": "beamng",
+    "materialTag1": "object",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.15355153381824493,
+          0.21289387345314026,
+          0.2222171425819397,
+          1
+        ],
+        "roughnessFactor": 0.5527864098548889,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "driverArms_walkerbot_c3_body": {
+    "name": "driverArms_walkerbot_c3_body",
+    "mapTo": "driverArms_walkerbot_c3_body",
+    "class": "Material",
+    "version": 1.5,
+    "materialTag0": "beamng",
+    "materialTag1": "vehicle",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "colorPaletteMap": "/vehicles/common/nullcolormaskB.color.png",
+        "instanceDiffuse": true,
+        "roughnessFactor": 0.5527864098548889,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ],
+    "dynamicCubemap": true
+  },
+  "driverArms_walkerbot_c3_joints": {
+    "name": "driverArms_walkerbot_c3_joints",
+    "mapTo": "driverArms_walkerbot_c3_joints",
+    "class": "Material",
+    "version": 1.5,
+    "materialTag0": "beamng",
+    "materialTag1": "object",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.15355153381824493,
+          0.21289387345314026,
+          0.2222171425819397,
+          1
+        ],
+        "roughnessFactor": 0.5527864098548889,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ]
+  }
+}

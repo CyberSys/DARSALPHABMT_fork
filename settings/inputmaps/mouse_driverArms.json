@@ -1,0 +1,18 @@
+{
+  "devicetype": "mouse",
+  "version": 1,
+  "bindings": [
+    {
+      "action": "driverArmsWeaponScroll",
+      "control": "zaxis"
+    },
+    {
+      "action": "driverArmsWeaponAim",
+      "control": "button1"
+    },
+    {
+      "action": "driverArmsUse",
+      "control": "button0"
+    }
+  ]
+}

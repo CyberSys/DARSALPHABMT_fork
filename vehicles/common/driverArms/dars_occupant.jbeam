@@ -1,0 +1,279 @@
+{
+// DARS (c) 2026 BadmanTru / Harvey Birdman. The seat occupant the DARS driver sits as: the game's own seat occupant
+// (its seat, camera, weight, seat trigger and physics - BeamNG's occupant_generic, as it is) with none of its body
+// drawn - the DARS driver is the one in the seat. Picked for the driver's seat by the mod itself (driverArms
+// 39_occupant), or by hand in the parts selector: "DARS Driver".
+"dars_occupant": {
+    "information":{
+        "authors":"BeamNG, DARS (BadmanTru / Harvey Birdman)",
+        "name":"DARS Driver",
+        "value":0,
+        "isAuxiliary": true,
+    },
+    "slotType" : "seat_occupant",
+    "camerasInternal":[
+        ["type", "x", "y", "z", "fov", "id1:", "id2:", "id3:", "id4:", "id5:", "id6:"],
+        {"nodeWeight":0.85},
+        {"beamSpring":750,"beamDamp":50,"dampCutoffHz":500},
+        {"selfCollision":false, "collision":false},
+        {"rightHandCamera":"$= $isDriver == 'RHD' or nil"},
+        {"rightHandDoor":"$= $rightHandDoor or nil"},
+        //base refnodes: the seat-fixed 'bref' gizmo by default, or the vehicle's own when $occupant_camNodeRef/Left/Back are set
+        //occupant refnodes track the torso; camera switches to them once the ocpAttach<seatID> breakgroup breaks (occupant thrown from seat)
+        ["$='occupant.'..$seatID", 0, -0.09, 0.65, 55, "$='ocp'..$seatID..'3'", "$='ocp'..$seatID..'4l'", "$='ocp'..$seatID..'4r'", "$='ocp'..$seatID..'1'", "$='ocp'..$seatID..'2l'", "$='ocp'..$seatID..'2r'", {"idRef:":"$= $occupant_camNodeRef or ('ocp'..$seatID..'bref')", "idLeft:":"$= $occupant_camNodeLeft or ('ocp'..$seatID..'brefL')", "idBack:":"$= $occupant_camNodeBack or ('ocp'..$seatID..'brefB')", "idRefOccupant:":"$='ocp'..$seatID..'ref'", "idBackOccupant:":"$='ocp'..$seatID..'refB'", "idLeftOccupant:":"$='ocp'..$seatID..'refL'", "occupantSlotId":"$=$seatID", "isInside":true, "hidden":true, "canUseVehicleTriggerCrosshair":true}],
+        {"nodeWeight":"", "beamSpring":"", "beamDamp":"", "dampCutoffHz":"", "selfCollision":"", "collision":"", "rightHandCamera":"", "rightHandDoor":""},
+    ],
+    "cargoStorage":[
+        ["groupId",               "name",      "cargoTypes",              "capacity"],
+        ["$=$seatID..'Occupant'", "$=$seatID..' Occupant'", ["passenger"], 150, {"maxVolumeRate":200}],
+    ],
+    "occupantSlots":[
+        ["id",       "defaultPermissionMode",                                                                                 "entryTrigger",                "cargoGroup"],
+        ["$=$seatID", "$= ($isDriver == 'LHD' or $isDriver == 'RHD') and 'driver' or 'passenger'", "$='enterSeat_'..$seatID", "$=$seatID..'Occupant'", {"displayName":"$= $seatName or nil", "exitNode":"$= $seatExitNode or ('ocp'..$seatID..'5')", "exitSide":"$= $seatExitSide or nil", "seatSide":"$= $seatSide or nil", "driverSide":"$= $isDriver == 'RHD' and 'right' or ($isDriver == 'LHD' and 'left' or nil)", "actionMaps":"$= $seatActionMaps or nil", "camera":"$= $occupantCamera or nil"}],
+    ],
+    "triggers2":[
+        ["id",                      "idRef:",                  "idX:",                     "idY:",                   "type", "size",                         "baseRotation",        "rotation",            "translation",         "baseTranslation"],
+        //enter-seat box; origin is the box corner
+        //enter-seat box: kept (the seat's own entry names it) but too small to point at, no highlight, nothing linked -
+        //clicking the driver's seat to get out got in the way of the cabin controls (DARS: the mod gets you in / out)
+        ["$='enterSeat_'..$seatID", "$='ocp'..$seatID..'ref'", "$='ocp'..$seatID..'refL'", "$='ocp'..$seatID..'2l'", "box",  {"x":0.001, "y":0.001, "z":0.001}, {"x":55, "y":0, "z":0}, {"x":0, "y":0, "z":0}, {"x":0, "y":0, "z":0}, {"x":0, "y":0, "z":0}, {"baseTranslationGlobal":{"x":-0.15, "y":-0.15, "z":0.45}}],
+    ],
+    "triggerEventLinks2":[
+        ["triggerId:triggers2", "triggerInput", "inputAction"],
+    ],
+    "nodes": [
+         ["id", "posX", "posY", "posZ"],
+         {"nodeMaterial":"|NM_METAL"},
+         {"group":""},
+         {"collision":true},
+         {"selfCollision":true},
+         {"cargoGroup":"$=$seatID..'Occupant'"},
+         {"group":["$='passenger_'..$seatID..'_selfCollide'","$='passenger_'..$seatID..'_torso'"]},
+         //node weights scale with $volume so occupant mass matches it (density 1), 4.7 kg floor
+         {"nodeWeight":0.55601, "nodeWeightFunction":"=0.1183*max($volume or 89,4.7)"},
+         ["$='ocp'..$seatID..'2l'",  0.13,  0.120, 0.00, {"selfCollision":"$= $occupant_Node2SelfCol == nil or $occupant_Node2SelfCol"}],
+         ["$='ocp'..$seatID..'2r'", -0.13,  0.120, 0.00, {"selfCollision":"$= $occupant_Node2SelfCol == nil or $occupant_Node2SelfCol"}],
+         ["$='ocp'..$seatID..'4l'",  0.15,  0.120, 0.46],
+         ["$='ocp'..$seatID..'4r'", -0.15,  0.120, 0.46],
+         {"nodeWeight":1.11249, "nodeWeightFunction":"=0.2367*max($volume or 89,4.7)"},
+         ["$='ocp'..$seatID..'1'",   0.00, -0.140, 0.00],
+         ["$='ocp'..$seatID..'3'",   0.00, -0.120, 0.46],
+         {"group":["$='passenger_'..$seatID..'_selfCollide'","$='passenger_'..$seatID..'_head'"]},
+         {"nodeWeight":0.05875, "nodeWeightFunction":"=0.0125*max($volume or 89,4.7)"},
+         ["$='ocp'..$seatID..'5'",   0.00,  0.03, 0.52,{"selfCollision":false,"collision":false}],
+         //$occupant_camPitch pitches the head around node 5 so it stays upright on reclined seats (capped at 30 deg)
+         {"nodeWeight":0.17625, "nodeWeightFunction":"=0.0375*max($volume or 89,4.7)"},
+         ["$='ocp'..$seatID..'6'",   0.00, "$= 0.03 - 0.2024 * sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))", "$= 0.52 + 0.2024 * cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))"],
+         //camera refnodes; $occupant_camPitch (deg) rotates refB to counter seat recline (positive = camera pitches down)
+         {"nodeWeight":0.075, "nodeWeightFunction":"", "cargoGroup":"", "group":"", "collision":false, "selfCollision":false},
+         ["$='ocp'..$seatID..'ref'",  0.00, -0.053, 0.23],
+         ["$='ocp'..$seatID..'refL'", 0.13, -0.053, 0.23],
+         ["$='ocp'..$seatID..'refB'", 0.00, "$= -0.053 + 0.173 * cos(rad($occupant_camPitch or 0))", "$= 0.23 + 0.173 * sin(rad($occupant_camPitch or 0))"],
+         //base refnode gizmo: rigid seat-fixed camera frame, placed and pitched like the gizmo above; disabled when the vehicle supplies $occupant_camNodeRef
+         {"disable":"$= $occupant_camNodeRef ~= nil"},
+         ["$='ocp'..$seatID..'bref'",  0.00, -0.053, 0.23],
+         ["$='ocp'..$seatID..'brefL'", 0.13, -0.053, 0.23],
+         ["$='ocp'..$seatID..'brefB'", 0.00, "$= -0.053 + 0.173 * cos(rad($occupant_camPitch or 0))", "$= 0.23 + 0.173 * sin(rad($occupant_camPitch or 0))"],
+         {"disable":false},
+         {"collision":"", "selfCollision":"", "frictionCoef":"", "nodeMaterial":"", "nodeWeight":""},
+    ],
+    "beams":[
+        ["id1:", "id2:"],
+        {"cargoGroup":"$=$seatID..'Occupant'"},
+        //cap damp force frequency so a light empty occupant cant be blown up by damp spikes
+        {"dampCutoffHz":500},
+        {"beamPrecompression":1, "beamType":"|NORMAL", "beamLongBound":1, "beamShortBound":1},
+        //main torso prism
+        {"beamSpring":17300,"beamDamp":50},//fallback if lua fails
+        {"beamSpringFunction":"=25000+(max($volume or 89,4.7)-4.7)*375000/143.3","beamDampFunction":"=25+(max($volume or 89,4.7)-4.7)*175/143.3"},
+        {"beamDeform":40000,"beamStrength":"FLT_MAX"},
+        {"deformLimitExpansion":1.1},
+        ["$='ocp'..$seatID..'2l'", "$='ocp'..$seatID..'2r'"],
+        ["$='ocp'..$seatID..'4l'", "$='ocp'..$seatID..'4r'"],
+        ["$='ocp'..$seatID..'1'", "$='ocp'..$seatID..'2l'"],
+        ["$='ocp'..$seatID..'1'", "$='ocp'..$seatID..'2r'"],
+        ["$='ocp'..$seatID..'3'", "$='ocp'..$seatID..'4l'"],
+        ["$='ocp'..$seatID..'3'", "$='ocp'..$seatID..'4r'"],
+        ["$='ocp'..$seatID..'1'", "$='ocp'..$seatID..'3'"],
+        ["$='ocp'..$seatID..'2l'", "$='ocp'..$seatID..'4l'"],
+        ["$='ocp'..$seatID..'2r'", "$='ocp'..$seatID..'4r'"],
+        //crossing
+        {"beamSpringFunction":"=12500+(max($volume or 89,4.7)-4.7)*237500/143.3","beamDampFunction":"=25+(max($volume or 89,4.7)-4.7)*75/143.3"},
+        ["$='ocp'..$seatID..'2l'", "$='ocp'..$seatID..'4r'"],
+        ["$='ocp'..$seatID..'2r'", "$='ocp'..$seatID..'4l'"],
+        ["$='ocp'..$seatID..'1'", "$='ocp'..$seatID..'4l'"],
+        ["$='ocp'..$seatID..'1'", "$='ocp'..$seatID..'4r'"],
+        ["$='ocp'..$seatID..'3'", "$='ocp'..$seatID..'2l'"],
+        ["$='ocp'..$seatID..'3'", "$='ocp'..$seatID..'2r'"],
+
+        //head
+        {"beamSpringFunction":"=20000+(max($volume or 89,40)-40)*380000/108","beamDampFunction":"=50+(max($volume or 89,40)-40)*150/108"},
+        ["$='ocp'..$seatID..'6'", "$='ocp'..$seatID..'5'"],
+
+        //neck attach
+        {"beamSpringFunction":"=18000+(max($volume or 89,40)-40)*282000/108","beamDampFunction":"=20+(max($volume or 89,40)-40)*55/108"},
+        ["$='ocp'..$seatID..'5'", "$='ocp'..$seatID..'3'"],
+        ["$='ocp'..$seatID..'5'", "$='ocp'..$seatID..'4r'"],
+        ["$='ocp'..$seatID..'5'", "$='ocp'..$seatID..'4l'"],
+        ["$='ocp'..$seatID..'5'", "$='ocp'..$seatID..'2l'"],
+        ["$='ocp'..$seatID..'5'", "$='ocp'..$seatID..'2r'"],
+        ["$='ocp'..$seatID..'5'", "$='ocp'..$seatID..'1'"],
+
+        //neck stability: bounded beams limiting head swing around node 5
+        //bounds are expressions of head pitch so limit lengths stay constant when 6 moves
+        {"beamPrecompression":1, "beamType":"|BOUNDED", "boundZone":0.3},
+        {"beamSpringFunction":"=4*(80+(max($volume or 89,40)-40)*420/108)","beamDampFunction":"=4*(12.5+(max($volume or 89,40)-40)*282.653/108)"},
+        {"beamLimitSpringFunction":"=1.6*(70000+(max($volume or 89,40)-40)*630000/108)","beamLimitDampFunction":"=1.6*(49+(max($volume or 89,40)-40)*251/108)"},
+        //pitch: 23 deg forward / 29.5 deg back from neutral
+        {"beamLongBound":"$= sqrt(square(0.15 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30) - 29.5))) + square(0.06 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30) - 29.5)))) / sqrt(square(0.15 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))) + square(0.06 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30))))) - 1"},
+        {"beamShortBound":"$= 1 - sqrt(square(0.15 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30) + 23))) + square(0.06 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30) + 23)))) / sqrt(square(0.15 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))) + square(0.06 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))))"},
+        ["$='ocp'..$seatID..'6'", "$='ocp'..$seatID..'3'"],
+        {"beamLongBound":"$= sqrt(square(0.17 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30) - 29.5))) + square(0.52 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30) - 29.5)))) / sqrt(square(0.17 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))) + square(0.52 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30))))) - 1"},
+        {"beamShortBound":"$= 1 - sqrt(square(0.17 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30) + 23))) + square(0.52 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30) + 23)))) / sqrt(square(0.17 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))) + square(0.52 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))))"},
+        ["$='ocp'..$seatID..'6'", "$='ocp'..$seatID..'1'"],
+        //roll
+        {"beamSpringFunction":"=6*(80+(max($volume or 89,40)-40)*420/108)"},
+        {"boundZone":0.45},
+        {"beamLongBound":"$= 0.3967/sqrt(0.0225 + square(-0.09 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))) + square(0.06 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30))))) - 1"},
+        {"beamShortBound":"$= 0.75*(1 - 0.2645/sqrt(0.0225 + square(-0.09 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))) + square(0.06 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30))))))"},
+        ["$='ocp'..$seatID..'6'", "$='ocp'..$seatID..'4l'"],
+        ["$='ocp'..$seatID..'6'", "$='ocp'..$seatID..'4r'"],
+        {"beamLongBound":"$= 0.8884/sqrt(0.0169 + square(-0.09 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))) + square(0.52 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30))))) - 1"},
+        {"beamShortBound":"$= 0.75*(1 - 0.5923/sqrt(0.0169 + square(-0.09 - 0.2024*sin(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30)))) + square(0.52 + 0.2024*cos(rad(17.53 + clamp($occupant_camPitch or 0, -30, 30))))))"},
+        ["$='ocp'..$seatID..'6'", "$='ocp'..$seatID..'2l'"],
+        ["$='ocp'..$seatID..'6'", "$='ocp'..$seatID..'2r'"],
+
+
+        //attach to seat
+        {"beamType":"|BOUNDED", "beamLongBound":0.1, "beamShortBound":0.1, "boundZone":0.05},
+        {"beamSpringFunction":"=10000+(max($volume or 89,4.7)-4.7)*60000/143.3","beamDampFunction":"=6+(max($volume or 89,4.7)-4.7)*200/143.3"},
+        {"beamLimitSpringFunction":"=17000+(max($volume or 89,4.7)-4.7)*1100100/143.3","beamLimitDampFunction":"=7+(max($volume or 89,4.7)-4.7)*550/143.3"},
+        //beamStrength overridable by the seat via $seatAttachmentStrength
+        {"beamDeform":100000,"beamStrength":"$= $seatAttachmentStrength == nil and 150000 or $seatAttachmentStrength"},
+        {"breakGroup":"$='ocpAttach'..$seatID"}
+        //missing attach node variables disable the beam instead of breaking the spawn
+        {"optional":true}
+        //front bottom node to seat bottom
+        ["$='ocp'..$seatID..'1'", "$= $occupant_attachnodeFL or 'disabled'"],
+        ["$='ocp'..$seatID..'1'", "$= $occupant_attachnodeFR or 'disabled'"],
+        ["$='ocp'..$seatID..'1'", "$= $occupant_attachnodeRL or 'disabled'"],
+        ["$='ocp'..$seatID..'1'", "$= $occupant_attachnodeRR or 'disabled'"],
+        //rear bottom nodes to seat bottom
+        ["$='ocp'..$seatID..'2l'", "$= $occupant_attachnodeFL or 'disabled'"],
+        ["$='ocp'..$seatID..'2l'", "$= $occupant_attachnodeRL or 'disabled'"],
+        ["$='ocp'..$seatID..'2l'", "$= $occupant_attachnodeRR or 'disabled'"],
+        ["$='ocp'..$seatID..'2r'", "$= $occupant_attachnodeFR or 'disabled'"],
+        ["$='ocp'..$seatID..'2r'", "$= $occupant_attachnodeRL or 'disabled'"],
+        ["$='ocp'..$seatID..'2r'", "$= $occupant_attachnodeRR or 'disabled'"],
+        //top back nodes to seat bottom
+        {"beamLongBound":0.04, "beamShortBound":0.01},
+        ["$='ocp'..$seatID..'4l'", "$= $occupant_attachnodeFL or 'disabled'"],
+        ["$='ocp'..$seatID..'4l'", "$= $occupant_attachnodeRL or 'disabled'"],
+        ["$='ocp'..$seatID..'4r'", "$= $occupant_attachnodeFR or 'disabled'"],
+        ["$='ocp'..$seatID..'4r'", "$= $occupant_attachnodeRR or 'disabled'"],
+        //back to backrest
+        {"beamLongBound":0.01, "beamShortBound":0.06},
+        ["$='ocp'..$seatID..'4l'", "$= $occupant_attachnodeTL or 'disabled'"],
+        ["$='ocp'..$seatID..'4r'", "$= $occupant_attachnodeTR or 'disabled'"],
+
+
+        //top front node to backrest
+        {"beamSpringFunction":"=10000+(max($volume or 89,4.7)-4.7)*120000/143.3","beamDampFunction":"=6+(max($volume or 89,4.7)-4.7)*200/143.3"},
+        {"beamLongBound":0.03, "beamShortBound":0.05},
+        ["$='ocp'..$seatID..'3'", "$= $occupant_attachnodeTL or 'disabled'"],
+        ["$='ocp'..$seatID..'3'", "$= $occupant_attachnodeTR or 'disabled'"],
+        //extra attach beams, tighter bounds
+        {"beamLongBound":0.03, "beamShortBound":0.02},
+        //top front node to seat bottom
+        {"beamSpringFunction":"=10000+(max($volume or 89,4.7)-4.7)*800100/143.3","beamDampFunction":"=6+(max($volume or 89,4.7)-4.7)*1500/143.3"},
+        {"beamLimitSpringFunction":"=17000+(max($volume or 89,4.7)-4.7)*2100100/143.3","beamLimitDampFunction":"=7+(max($volume or 89,4.7)-4.7)*4000/143.3"},
+        ["$='ocp'..$seatID..'3'", "$= $occupant_attachnodeFL or 'disabled'"],
+        ["$='ocp'..$seatID..'3'", "$= $occupant_attachnodeFR or 'disabled'"],
+        ["$='ocp'..$seatID..'3'", "$= $occupant_attachnodeRL or 'disabled'"],
+        ["$='ocp'..$seatID..'3'", "$= $occupant_attachnodeRR or 'disabled'"],
+
+        //backrest crossing
+        {"beamLongBound":0.03, "beamShortBound":0.01},
+        ["$='ocp'..$seatID..'4l'", "$= $occupant_attachnodeRR or 'disabled'"],
+        ["$='ocp'..$seatID..'4r'", "$= $occupant_attachnodeRL or 'disabled'"],
+        ["$='ocp'..$seatID..'4l'", "$= $occupant_attachnodeTR or 'disabled'"],
+        ["$='ocp'..$seatID..'4r'", "$= $occupant_attachnodeTL or 'disabled'"],
+
+        {"beamLongBound":0.01, "beamShortBound":0.03, "boundZone":0.02},
+        {"beamSpringFunction":"=5000+(max($volume or 89,4.7)-4.7)*48000/143.3","beamDampFunction":"=25+max($volume or 89,0)*9.5"},
+        {"beamLimitSpringFunction":"=17000+(max($volume or 89,4.7)-4.7)*583000/143.3","beamLimitDampFunction":"=50+max($volume or 89,0)*14"},
+        {"beamDeform":100000,"beamStrength":"$= $seatAttachmentStrength == nil and 150000 or $seatAttachmentStrength"},
+        ["$='ocp'..$seatID..'4l'", "$= $occupant_attachnodeRigifier or 'disabled'"],
+        ["$='ocp'..$seatID..'4r'", "$= $occupant_attachnodeRigifier or 'disabled'"],
+        ["$='ocp'..$seatID..'3'", "$= $occupant_attachnodeRigifier or 'disabled'"],
+        ["$='ocp'..$seatID..'3'", "$= $occupant_attachnodeRigifier or 'disabled'"],
+        ["$='ocp'..$seatID..'2l'", "$= $occupant_attachnodeRigifier or 'disabled'"],
+        ["$='ocp'..$seatID..'2r'", "$= $occupant_attachnodeRigifier or 'disabled'"],
+
+        //head support
+        {"beamType":"|SUPPORT", "beamLongBound":3, "beamPrecompression":0.90},
+        {"beamSpringFunction":"=50000+(max($volume or 89,40)-40)*650000/108","beamDampFunction":"=30+(max($volume or 89,40)-40)*120/108"},
+        ["$='ocp'..$seatID..'6'", "$= $occupant_attachnodeRigifier or 'disabled'"],
+        //camera refnode attach
+        {"beamType":"|NORMAL", "beamPrecompression":1, "beamLongBound":1, "beamShortBound":1, "boundZone":"", "optional":false, "breakGroup":""},
+        {"beamSpring":20500, "beamDamp":50, "beamSpringFunction":"", "beamDampFunction":"", "beamLimitSpringFunction":"", "beamLimitDampFunction":""},
+        ["$='ocp'..$seatID..'ref'", "$='ocp'..$seatID..'refL'"],
+        ["$='ocp'..$seatID..'ref'", "$='ocp'..$seatID..'refB'"],
+        ["$='ocp'..$seatID..'refL'", "$='ocp'..$seatID..'refB'"],
+        {"beamSpring":10500, "beamDamp":50}
+        ["$='ocp'..$seatID..'ref'", "$='ocp'..$seatID..'1'"],
+        ["$='ocp'..$seatID..'ref'", "$='ocp'..$seatID..'2l'"],
+        ["$='ocp'..$seatID..'ref'", "$='ocp'..$seatID..'2r'"],
+        ["$='ocp'..$seatID..'ref'", "$='ocp'..$seatID..'3'"],
+        ["$='ocp'..$seatID..'ref'", "$='ocp'..$seatID..'4l'"],
+        ["$='ocp'..$seatID..'ref'", "$='ocp'..$seatID..'4r'"],
+        {"beamSpring":15500, "beamDamp":50}
+        ["$='ocp'..$seatID..'refB'", "$='ocp'..$seatID..'2l'"],
+        ["$='ocp'..$seatID..'refB'", "$='ocp'..$seatID..'2r'"],
+        ["$='ocp'..$seatID..'refL'", "$='ocp'..$seatID..'2l'"],
+        ["$='ocp'..$seatID..'refL'", "$='ocp'..$seatID..'2r'"],
+
+        //base refnode gizmo: rigidly tied to the seat attach nodes so it reports the seat frame; disabled when the vehicle supplies $occupant_camNodeRef
+        {"disable":"$= $occupant_camNodeRef ~= nil"},
+        {"beamSpring":15500, "beamDamp":50, "optional":false},
+        ["$='ocp'..$seatID..'bref'",  "$='ocp'..$seatID..'brefL'"],
+        ["$='ocp'..$seatID..'bref'",  "$='ocp'..$seatID..'brefB'"],
+        ["$='ocp'..$seatID..'brefL'", "$='ocp'..$seatID..'brefB'"],
+        {"optional":true},
+        {"beamSpring":12500, "beamDamp":50,}
+        ["$='ocp'..$seatID..'bref'",  "$= $occupant_attachnodeFL or 'disabled'"],
+        ["$='ocp'..$seatID..'bref'",  "$= $occupant_attachnodeFR or 'disabled'"],
+        ["$='ocp'..$seatID..'bref'",  "$= $occupant_attachnodeRL or 'disabled'"],
+        ["$='ocp'..$seatID..'bref'",  "$= $occupant_attachnodeRR or 'disabled'"],
+        ["$='ocp'..$seatID..'brefL'", "$= $occupant_attachnodeFL or 'disabled'"],
+        ["$='ocp'..$seatID..'brefL'", "$= $occupant_attachnodeRL or 'disabled'"],
+        ["$='ocp'..$seatID..'brefL'", "$= $occupant_attachnodeTL or 'disabled'"],
+        ["$='ocp'..$seatID..'brefB'", "$= $occupant_attachnodeRL or 'disabled'"],
+        ["$='ocp'..$seatID..'brefB'", "$= $occupant_attachnodeRR or 'disabled'"],
+        ["$='ocp'..$seatID..'brefB'", "$= $occupant_attachnodeTR or 'disabled'"],
+        {"disable":false, "optional":false},
+
+        {"breakGroup":"", "precompressionRange":"", "cargoGroup":"", "beamPrecompression":"", "beamSpringFunction":"", "beamDampFunction":"", "beamDeform":"", "beamStrength":"", "beamLimitSpringFunction":"", "beamLimitDampFunction":"", "optional":"", "dampCutoffHz":""},
+        {"beamType":"|NORMAL", "beamLongBound":1.0, "beamShortBound":1.0, "boundZone":""},
+        {"deformLimitExpansion":""},
+    ],
+    "triangles": [
+        ["id1:", "id2:", "id3:"],
+        {"dragCoef":"$= $occupantDragCoef == nil and 50 or $occupantDragCoef"},
+        {"externalCollisionBias":"oneWayOut"},
+        {"triangleType":"NORMAL"},
+        ["$='ocp'..$seatID..'3'", "$='ocp'..$seatID..'1'", "$='ocp'..$seatID..'2l'"],
+        ["$='ocp'..$seatID..'2l'", "$='ocp'..$seatID..'4l'", "$='ocp'..$seatID..'3'"],
+        ["$='ocp'..$seatID..'4l'", "$='ocp'..$seatID..'2l'", "$='ocp'..$seatID..'2r'"],
+        ["$='ocp'..$seatID..'2r'", "$='ocp'..$seatID..'4r'", "$='ocp'..$seatID..'4l'"],
+        ["$='ocp'..$seatID..'4r'", "$='ocp'..$seatID..'2r'", "$='ocp'..$seatID..'1'"],
+        ["$='ocp'..$seatID..'1'", "$='ocp'..$seatID..'3'", "$='ocp'..$seatID..'4r'"],
+        ["$='ocp'..$seatID..'1'", "$='ocp'..$seatID..'2r'", "$='ocp'..$seatID..'2l'"],
+        //head
+        ["$='ocp'..$seatID..'3'", "$='ocp'..$seatID..'4l'", "$='ocp'..$seatID..'6'"],
+        ["$='ocp'..$seatID..'4l'", "$='ocp'..$seatID..'4r'", "$='ocp'..$seatID..'6'"],
+        ["$='ocp'..$seatID..'4r'", "$='ocp'..$seatID..'3'", "$='ocp'..$seatID..'6'"],
+        {"dragCoef":"", "triangleType":"", "externalCollisionBias":""},
+    ],
+},
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset><contributor><authoring_tool>DARS pistol bake</authoring_tool></contributor><unit meter="1" name="meter"/><up_axis>Z_UP</up_axis></asset>
+  <library_effects><effect id="fx"><profile_COMMON><technique sid="common"><lambert><diffuse><color>0.8 0.8 0.8 1</color></diffuse></lambert></technique></profile_COMMON></effect></library_effects>
+  <library_materials><material id="dars_hole_4" name="dars_hole_4"><instance_effect url="#fx"/></material></library_materials>
+  <library_geometries><geometry id="dars_hole_4-mesh" name="dars_hole_4"><mesh>
+    <source id="dars_hole_4-pos"><float_array id="dars_hole_4-pos-a" count="12">-0.05 0.002 -0.05 0.05 0.002 -0.05 0.05 0.002 0.05 -0.05 0.002 0.05</float_array><technique_common><accessor source="#dars_hole_4-pos-a" count="4" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>
+    <source id="dars_hole_4-nrm"><float_array id="dars_hole_4-nrm-a" count="12">0 1 0 0 1 0 0 1 0 0 1 0</float_array><technique_common><accessor source="#dars_hole_4-nrm-a" count="4" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>
+    <source id="dars_hole_4-uv"><float_array id="dars_hole_4-uv-a" count="8">0 0 1 0 1 1 0 1</float_array><technique_common><accessor source="#dars_hole_4-uv-a" count="4" stride="2"><param name="S" type="float"/><param name="T" type="float"/></accessor></technique_common></source>
+    <vertices id="dars_hole_4-vtx"><input semantic="POSITION" source="#dars_hole_4-pos"/></vertices>
+    <triangles material="m0" count="4"><input semantic="VERTEX" source="#dars_hole_4-vtx" offset="0"/><input semantic="NORMAL" source="#dars_hole_4-nrm" offset="0"/><input semantic="TEXCOORD" source="#dars_hole_4-uv" offset="0" set="0"/><p>0 1 2 0 2 3 0 2 1 0 3 2</p></triangles>
+  </mesh></geometry></library_geometries>
+  <library_visual_scenes><visual_scene id="scene"><node id="dars_hole_shape" name="dars_hole_shape"><instance_geometry url="#dars_hole_4-mesh"><bind_material><technique_common><instance_material symbol="m0" target="#dars_hole_4"/></technique_common></bind_material></instance_geometry></node></visual_scene></library_visual_scenes>
+  <scene><instance_visual_scene url="#scene"/></scene>
+</COLLADA>

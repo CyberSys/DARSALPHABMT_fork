@@ -1,0 +1,199 @@
+DARS for BeamNG.drive - the full-body driver
+by BadmanTru / Harvey Birdman - (c) 2026, all rights reserved.
+Please don't reupload or redistribute this mod - link to the official release instead. See LICENSE.txt.
+================================================================================
+
+WHAT IT IS
+  A full-body driver in every car: he sits in the seat, steers the real steering wheel, works the
+  pedals, the gear lever, the handbrake and the cabin controls, leans with the car and reacts to
+  crashes. Every other driver on the road gets one too. Out of the car you walk, run, climb, swim
+  and get knocked over as the same character.
+
+INSTALL / UPDATE / REMOVE
+  - Install: put the DARS zip in your BeamNG user folder's "mods" folder (keep it zipped).
+  - Update: replace the old zip with the new one. Your saved setups are kept.
+  - Remove: delete the zip. Your setups stay in settings\DARS in your BeamNG user folder; delete that
+    folder too for a completely clean removal.
+  - A fresh start for every car: with the game closed, delete settings\DARS\configs and
+    settings\DARS\configs.json. Each car then sets itself up again the next time you drive it.
+
+WHAT'S NEW IN THIS VERSION (2026-11-02)
+  Square / formula steering wheels
+  - Square and formula (yoke) wheels are found from the wheel's own shape and get their own steering:
+    a formula car's real steering animation - both hands stay on the grips and the arms cross over at
+    full lock, as a real driver's do. Past the end of that animation the hands keep turning with the
+    wheel. Tick "Square / formula wheel (this car)" to force it on for a car.
+  - Paddle shifts on a formula wheel: a two-finger pull on the paddle.
+  - The forearms turn with the hands, so the wrists stay natural instead of twisting.
+  - New option "Paddle shifts (this car)": every gear change is a paddle flick, never the gear lever.
+  - Built-in setup for the fr04 formula car.
+
+  Body and seat
+  - His shoulders ride on his own body: moving the hips, seat or recline carries them along.
+  - The hips can go further back (seat forward / back now 50 cm either way), and his legs no longer
+    pull the hips forward to stay on the pedals - a leg too short straightens and the foot comes off.
+  - Fitting a car to its seat puts his hips and back against the seat back (laid-back formula seats
+    included), without changing his recline.
+
+  Pose studio
+  - Every finger joint bends on its own: the knuckle turns the whole finger in / out of the palm, the
+    middle joint bends the finger, the tip joint bends the tip. The wrist ball sits at the wrist and
+    the hand ball in the middle of the hand.
+  - "Mirror this hand to the other": copies a hand's pose on to the other hand.
+  - The arrows and rings keep their direction and size wherever you look from.
+  - Camera position sliders: the driver camera up / down, forward / back and side to side.
+
+  Shifting
+  - Two-stick trucks: the gear hand goes to the gear lever, not the range lever.
+
+  On foot
+  - Use doors, the trunk, tailgate, hood and other outside controls of a car: walk up to it, a dot and
+    its name show on the nearest one in reach, press the Use key (left mouse button) - his hand reaches
+    out and works it.
+
+  Removed
+  - The cargo-carrying add-on for career deliveries is gone; career mod compatibility stays.
+
+THE DARS APP
+  Open the DARS app from the game's UI apps. Its tabs:
+  - In the car: the steering wheel, this car's options (show him in outside cameras, helmet), the car's
+    own seat forward / back, and the Pose studio.
+  - Driving: shifting, handbrake, reaching for controls, feet, body motion, crashes, where he looks.
+  - Camera: the field of view, following his lean, how much the camera moves with his body and in
+    crashes.
+  - On foot: walking, the walking camera, pistol, health, dive, being knocked over.
+  - Other drivers: drivers in other cars, their clothes colours, their reactions and road rage.
+  Settings are kept per car model. "Save" stores the car you're in; "Reset" puts a section back to its
+  built-in values.
+
+================================================================================
+IN THE CAR
+================================================================================
+
+FITTED TO EVERY CAR AUTOMATICALLY
+  The first time you drive a car he fits himself to it - nothing to set up:
+  - The steering wheel is measured from the car's own wheel model: its size, tilt and position. His
+    hands follow the wheel as it really turns.
+  - The gear knob, the handbrake lever's handle and each pedal's pad are measured from their models,
+    so his hands and feet go where they really are.
+  - He fits himself to the car's own seat: his hips on the cushion, his back along the seat back,
+    his head where it looks. If his arms or legs have to stretch to reach the wheel or the pedals,
+    the car's seat slides forward with him in it (the car reloads once). Then it's saved as that
+    car's setup - fine-tune it any time in the Pose studio.
+  - Right-hand-drive cars are handled automatically.
+
+STEERING
+  - The exact steering animation: hand-over-hand at low speed, smooth inputs at speed.
+  - Square and formula wheels: a formula car's steering - both hands on the grips, arms crossing at
+    full lock.
+  - Buses and semi trucks: big slow turns with the palm on top of the wheel, one hand on the wheel at
+    speed with the other resting on the gear lever, his shoulders turning with the wheel.
+  - Handlebar vehicles (quads): his hands on the grips, the right hand on the range lever.
+
+SHIFTING
+  - Manual and sequential gearboxes: his hand goes to the car's own gear knob and moves it through
+    the gate. He gets his hand ready on the lever as the revs climb, before the shift.
+  - Column shifters, paddles and gear buttons are worked too.
+  - Two-stick truck gearboxes: the range lever beside the gear lever as well.
+
+HANDBRAKE
+  - A hand lever: the hand on that side of him takes it - the one nearer the middle of the car for a
+    lever between the seats, the door-side hand for one by the door - his palm on the handle, riding
+    it up as it's pulled.
+  - Pull handles under the dash, knobs and switches: reached for and pulled / pressed.
+  - Foot-operated parking brakes: the left foot presses the pedal.
+
+FEET
+  - The right foot on the gas and the brake, moving between them; heel-toe when braking and blipping.
+  - The left foot: the clutch in a manual, a footrest in an automatic (or set it: Clutch, Footrest,
+    Left-foot brake).
+
+CABIN CONTROLS
+  Hover over a control in the car (ignition, lights, wipers, turn signals, horn, buttons and switches)
+  and his hand goes to it; click it and he works it the way it's used - presses a button, flicks a
+  switch, turns the key, pushes the stalk. Turn signals are worked with the left hand. Works parked
+  and while driving.
+
+BODY MOTION AND CRASHES
+  - He leans in corners, under braking and accelerating, bounces over bumps and floats over jumps
+    (less with the seat belt on). Each can be scaled on the Driving tab.
+  - Hard hits: he's thrown about in the seat, his feet come off the pedals, rollovers count too. He
+    puts his hands back on the wheel once it's over (or bind "DARS: recover after a crash").
+
+THE FULL-BODY DRIVER CAMERA
+  The last camera in the camera cycle: you see out of his own eyes - his arms, legs and body below you.
+  It has its own field of view (75 by default, on the Camera tab), leans with him when he reaches for
+  something, and follows his body over bumps and in crashes. The game's own seat adjustment still works.
+
+================================================================================
+THE POSE STUDIO (In the car tab)
+================================================================================
+  Pose him exactly how you want him, car by car. The car is held where it is while you work.
+  - Step through every position: the seat and body, each hand on the wheel, the right foot on the gas
+    and the brake, the left foot on the clutch / at rest, the hand on the gear knob, on the handbrake
+    at rest and pulled. Each one is held for you with the camera on it - fix it, then Next. Finish
+    saves.
+  - Click a joint's orange ball, then drag its arrows to move it and its rings to turn it (hold Shift
+    for fine moves). Or use the sliders on the right.
+  - Click to place: pick a joint, press "Click to place" (or P) and click where it should go - on the
+    wheel's rim, a pedal, the lever. Then nudge it with the buttons or the keys (arrows forward / back
+    / left / right, Page Up / Down up / down, Shift for fine steps).
+  - The green / orange line shows how far the picked hand or foot is from what it holds: the wheel's
+    rim, the gear knob, the pedal.
+  - Hand poses: pick a hand for Relaxed, Fist, Open, Flat, Point or Thumb up, then fine-tune each
+    finger. Curling a finger in bends each of its joints in turn.
+  - The mouse wheel over a picked hand opens / closes it.
+  - Each control in the car can be posed too: how his hand sits on it, at rest and worked.
+  Leaving with unsaved changes asks first: save, keep unsaved, or discard.
+
+================================================================================
+OTHER DRIVERS
+================================================================================
+  - Every AI and traffic car gets a driver, steering and shifting like yours, with helmets on or off
+    and the shirt / shorts / shoe colours you pick (or each one his own at random).
+  - Bump into them and they react: hands up, a shake of the head, the horn, a rude gesture - or, with
+    road rage on, they chase you and push.
+  - Bind "DARS: flip off the car in front" to give them a gesture of your own.
+
+================================================================================
+ON FOOT
+================================================================================
+  Out of the car (the game's walking mode) you're the same character.
+  - Walking, jogging, running and sprinting, with smooth starts, stops and turns; his feet on the
+    ground on slopes and steps.
+  - First or third person ("DARS: walking camera first / third person"); third person close, normal
+    or far, centred or over the shoulder.
+  - Climbing: he climbs, vaults and hangs from ledges, shimmies along them and jumps down off drops.
+  - Crouch with a tap; held while running, he slides ("DARS: crouch / slide on foot"). The dive.
+  - Swimming in deep water.
+  - Emotes: hold "DARS: emote wheel", point at an emote, let go.
+  - The pistol: draw it with the mouse wheel ("DARS: change weapon"), aim with the right mouse button,
+    fire, reload. Holes and dust on what you hit.
+  - Health: hard knocks hurt him; the health bars are optional.
+  - Knocked over by a car, a shove or a fall: a physics body with muscles and reactions - limp, then
+    trying to get up; catching his fall, rolling, protecting his head; flailing on a long fall. After
+    a hard hit he can be hurt on the ground and limp for a while. Each reaction can be switched off on
+    the On foot tab.
+
+KEY BINDINGS (Options > Controls, search "DARS")
+  - DARS: pose mode (on / off)
+  - DARS: recover after a crash
+  - DARS: flip off the car in front
+  - DARS: walking camera first / third person
+  - DARS: crouch / slide on foot
+  - DARS: emote wheel (on foot) / play emote (on foot)
+  - DARS: next / previous weapon, fire, aim (hold), reload, change weapon (mouse wheel) - on foot
+
+================================================================================
+IF SOMETHING LOOKS WRONG
+================================================================================
+  - He's not there: check DARS is switched on in the app, then reload the car. "Show him in outside
+    cameras too" (In the car tab) shows him from outside the car.
+  - A hand or foot is off in one car: open the Pose studio there and step through its positions, or
+    click to place the hand / foot where it should be, then save.
+  - Something's off in every car after an update: start fresh (see INSTALL above).
+
+CREDITS
+  DARS is by BadmanTru / Harvey Birdman. Third-party models, characters and motion data are credited in
+  LICENSE.txt and CREDITS-gear.txt, each under its own licence (see those files and
+  LICENSE-dm_control.txt).

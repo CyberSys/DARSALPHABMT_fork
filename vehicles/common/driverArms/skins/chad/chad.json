@@ -1,0 +1,33 @@
+{
+ "character": "chad",
+ "meshPrefix": "chad_",
+ "meshes": {
+  "chad_dars_skin_head": 14274,
+  "chad_dars_skin_feet": 6252,
+  "chad_dars_skin": 30868,
+  "chad_dars_skin_hands": 6520
+ },
+ "attire": {},
+ "helmetBone": "DarsHelmet",
+ "extraBones": {
+  "DarsHelmet": "Head",
+  "LeftForeArmTwist": "LeftForeArm",
+  "RightForeArmTwist": "RightForeArm",
+  "DarsGunBody": "RightHand",
+  "DarsGunSlide": "RightHand",
+  "DarsGunTrigger": "RightHand",
+  "DarsGunLever": "RightHand",
+  "DarsGunMag": "RightHand"
+ },
+ "clothesAlways": [],
+ "textures": {},
+ "facing": [
+  0,
+  -1,
+  0
+ ],
+ "wristShift": {
+  "walk": 0.0,
+  "drv": 0.0
+ }
+}

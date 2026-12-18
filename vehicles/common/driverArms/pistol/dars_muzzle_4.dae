@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset><contributor><authoring_tool>DARS pistol bake</authoring_tool></contributor><unit meter="1" name="meter"/><up_axis>Z_UP</up_axis></asset>
+  <library_effects><effect id="fx"><profile_COMMON><technique sid="common"><lambert><diffuse><color>0.8 0.8 0.8 1</color></diffuse></lambert></technique></profile_COMMON></effect></library_effects>
+  <library_materials><material id="dars_muzzle_4" name="dars_muzzle_4"><instance_effect url="#fx"/></material></library_materials>
+  <library_geometries><geometry id="dars_muzzle_4-mesh" name="dars_muzzle_4"><mesh>
+    <source id="dars_muzzle_4-pos"><float_array id="dars_muzzle_4-pos-a" count="36">-0.07 0.005 -0.07 0.07 0.005 -0.07 0.07 0.005 0.07 -0.07 0.005 0.07 0 0 -0.045 0 0.15 -0.045 0 0.15 0.045 0 0 0.045 -0.045 0 0 -0.045 0.15 0 0.045 0.15 0 0.045 0 0</float_array><technique_common><accessor source="#dars_muzzle_4-pos-a" count="12" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>
+    <source id="dars_muzzle_4-nrm"><float_array id="dars_muzzle_4-nrm-a" count="36">0 -1 0 0 -1 0 0 -1 0 0 -1 0 1 0 0 1 0 0 1 0 0 1 0 0 0 0 1 0 0 1 0 0 1 0 0 1</float_array><technique_common><accessor source="#dars_muzzle_4-nrm-a" count="12" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>
+    <source id="dars_muzzle_4-uv"><float_array id="dars_muzzle_4-uv-a" count="24">0 0 1 0 1 1 0 1 0 0 1 0 1 1 0 1 0 0 1 0 1 1 0 1</float_array><technique_common><accessor source="#dars_muzzle_4-uv-a" count="12" stride="2"><param name="S" type="float"/><param name="T" type="float"/></accessor></technique_common></source>
+    <vertices id="dars_muzzle_4-vtx"><input semantic="POSITION" source="#dars_muzzle_4-pos"/></vertices>
+    <triangles material="m0" count="12"><input semantic="VERTEX" source="#dars_muzzle_4-vtx" offset="0"/><input semantic="NORMAL" source="#dars_muzzle_4-nrm" offset="0"/><input semantic="TEXCOORD" source="#dars_muzzle_4-uv" offset="0" set="0"/><p>0 1 2 0 2 3 0 2 1 0 3 2 4 5 6 4 6 7 4 6 5 4 7 6 8 9 10 8 10 11 8 10 9 8 11 10</p></triangles>
+  </mesh></geometry></library_geometries>
+  <library_visual_scenes><visual_scene id="scene"><node id="dars_muzzle_shape" name="dars_muzzle_shape"><instance_geometry url="#dars_muzzle_4-mesh"><bind_material><technique_common><instance_material symbol="m0" target="#dars_muzzle_4"/></technique_common></bind_material></instance_geometry></node></visual_scene></library_visual_scenes>
+  <scene><instance_visual_scene url="#scene"/></scene>
+</COLLADA>

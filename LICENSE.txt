@@ -1,0 +1,22 @@
+DARS (formerly Driver Arms) - BeamNG.drive mod
+Copyright (c) 2026 BadmanTru / Harvey Birdman. All rights reserved.
+
+This mod - its code (Lua, JavaScript), its user interface, its baked data and its own art, sounds and
+documentation - is the work of BadmanTru / Harvey Birdman, except for the third-party material listed
+below, which stays under its own licence.
+
+You may download it and use it in your own game. Without written permission from the author you may not:
+  - reupload, mirror or redistribute it, in whole or in part, on any site or service;
+  - modify it and share the result, or include any part of it in another mod or project;
+  - sell it or use it commercially;
+  - remove or change this notice or the credits.
+Link to the official release instead of sharing the file.
+
+THIRD-PARTY MATERIAL (not covered by the notice above; under its own terms)
+  - Sneakers by Arntorius, low poly cap by DanlyVostok (Sketchfab) - Creative Commons Attribution 4.0;
+    changes listed in CREDITS-gear.txt.
+  - Character and animations from Mixamo (Adobe) - used under Adobe's terms for Mixamo.
+  - Parts based on DeepMind's dm_control - Apache License 2.0 (LICENSE-dm_control.txt, AUTHORS-dm_control.txt).
+  - The steering motion data (driverArms_data/steering.json) is third-party motion data and remains the
+    property of its owner.
+  - BeamNG.drive and its files belong to BeamNG GmbH; this mod uses the game's own functions only.

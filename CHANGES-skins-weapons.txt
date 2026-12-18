@@ -1,0 +1,118 @@
+DARS — player skins and weapons (personal build)
+================================================
+
+WHAT WAS ADDED
+--------------
+1. 29 player characters from the Mixamo download (R:\TMP\3D\DAE) baked into the mod's own skeleton:
+   vehicles/common/driverArms/skins/<id>/<id>.dae + textures + <id>.materials.json + <id>.json.
+
+   Choose one in the game: Vehicle Config > Parts on the walker > "Character":
+     Driver (the original), Racer, and 29 new: Adam, Alex, Brian, Bryce, Chad, David, Elizabeth,
+     Gas Mask, James, Jody, Joe, Josh, Kate, Leonard, Lewis, Louise, Martha, Maynard, Megan, Pete,
+     Roth, Shannon, Sophie, Steve, Suzie, SWAT, SWAT Guy, X Bot, Y Bot.
+   The choice is kept (settings/DARS/walkerGear.json) and used both on foot and in the car.
+
+2. Eight weapons, modelled on the stats in GTA IV's common/data/WeaponInfo.xml:
+     Pistol (15), Combat Pistol (9), Micro SMG (30, auto), SMG (30, auto),
+     Assault Rifle AK (30, auto), Assault Rifle M4 (30, auto),
+     Sniper Rifle (5), Combat Shotgun (8, 8 pellets).
+   Same keys as the mod's pistol: next / previous weapon (and the mouse wheel) cycle through them;
+   past the last one the next press puts the gun away, past the first the previous press does.
+   Each weapon has its own magazine, rate of fire, spread, recoil, range, sound, sights and view
+   when aiming; the HUD shows the weapon's name and rounds. The mesh is in the character model on the
+   same DarsGun bones, so all the pistol's draw / reload / shot animations fit every weapon.
+
+   Weapon models, textures and sounds are new (tools/skins/weapons.py and make_sounds.py).
+
+HOW IT WORKS (for future edits)
+-------------------------------
+- Skins: lua/ge/driverArms/29_skins.lua (the table), 27_gear.lua charSelected(),
+  30_skindrv.lua (source/meta/materials per skin). The walker parts are in
+  vehicles/unicycle/driverArms_walker.jbeam (driverArms_char_<id>).
+- The DAE format (learned from the mod's own skin.dae): Z-up metres, translation-only bone nodes,
+  one geometry+controller per mesh, skin weights to the Mixamo bone names (mixamorig_ prefix removed).
+  Each model has dars_skin, dars_skin_head, dars_skin_neck, dars_skin_hands, dars_skin_feet, the helmet
+  and every weapon's five parts (body, slide, trigger, lever, mag) on the DarsGun* bones.
+- The bake pipeline (tools/skins/bake_skin.py + dae_lib.py) reads a Mixamo .dae, converts axes/units,
+  splits the body by the dominant bone into the five part meshes, rebuilds the skin controllers and
+  inverse bind matrices, copies the helmet + pistol from the mod's own skin.dae, then add_weapons.py
+  injects the new weapon meshes and materials.
+- Textures are downscaled to 1024 px and kept in each skin's textures/ folder.
+
+TESTING
+-------
+Static checks: tools/skins/validate.py (all 29 skins load, all meshes and textures referenced exist,
+the Lua skin table matches the folders, all 8 weapons' 5 meshes are in the driver model).
+In-game testing on this machine was blocked by the game's AMD Vulkan driver losing the device
+("Vulkan failed to create swapchain") and D3D12 crashing during start-up; the mod was not confirmed
+in the running game. Check the console (~) for model/material warnings after the first mission.
+
+FIXES AFTER FIRST IN-GAME TEST
+------------------------------
+- Character textures: the first bake resolved only direct image samplers; newer Mixamo exports chain
+  sampler -> surface -> image and bind the mesh material through a symbol (e.g. Ch35_bodySG -> Ch35_body),
+  so every skin came out untextured grey. The baker now follows the chain and binds by the real material id;
+  all skins except Y-Bot/X-Bot (plain colour models) now carry their diffuse textures.
+- Missing eye bones: newer Mixamo rigs have no LeftEye/RightEye; the copied helmet/pistol controllers list them
+  and the engine warned "Failed to find bone". Both bones are now added under Head for every skin.
+- Duplicate mesh names: all 29 skins and the injected weapons used the same mesh names (dars_skin,
+  dars_gun_ak_body...), which the engine's global mesh registry reports as duplicates / can mix up.
+  Each skin's meshes now carry its id (<id>_dars_skin, <id>_dars_gun_ak_body...); 30_skindrv's setMesh
+  prepends the skin prefix. The four original models keep the mod's own names (their copies are renamed by
+  the mod as before).
+- Bind pose: the skeleton rest positions are now taken from the source inverse bind matrices (the real bind
+  pose), not the DAE node rest transforms. James's DAE had its bones resting in an arms-down idle pose while
+  the mesh is bound in the T-pose, which made his skin explode/stretch (wrong-looking weights). All other
+  characters were already within 1 mm; their models are unchanged apart from the prefix.
+- Cbind accessors now include the TRANSFORM param so the DAEs also import in Blender 5.3 (for inspection).
+- Weapons: rebuilt in the live Blender via the MCP, one weapon at a time (tools/skins/blender_weapons.py).
+  They are now modelled in the same gun frame as the mod's own pistol: x centred, y forward, z DOWN (top of
+  the receiver at negative z, grip at positive z); every moving part's mesh is stored in its own bone-local
+  frame = inverse of the hold part frame in driverArms_data/pistol.json (the pistol does the same).
+  The DAE injection stores the vertices in the character's rest-world bind space around the DarsGun rest
+  position with IBM = translate(-rest), exactly like the Pistol in skin.dae, instead of local coordinates
+  with identity IBM. Do not inject weapons into skin_drv.dae / racer_drv.dae (no DarsGun bones there).
+  Weapon table (muzzle Z, sight height, rear sight Y, foregrip position, aiming distance) updated to the
+  new orientation; sniper scope is an open tube.
+
+FIX AFTER THE IN-GAME CHECK (17:45 screenshot): stretched black fans / exploded vertices on every new skin
+---------------------------------------------------------------------------------------------
+Root cause: every controller of our baked models listed only the joints that mesh used, in arbitrary order
+(e.g. 24 joints), and the injected weapon controllers listed a single joint. The mod's own models (Driver,
+Racer, Pistol) always list ALL skeleton joints in the template's fixed order in EVERY controller:
+  - 70 joints for skin / gear meshes: Hips, Spine, ..., DarsHelmet, LeftForeArmTwist, RightForeArmTwist
+    (plus any model-only bones at the end, e.g. SWAT's Jaw, Neck1, Geo);
+  - 75 joints for the pistol / weapon meshes: the 70 above + DarsGunBody, DarsGunSlide, DarsGunTrigger,
+    DarsGunLever, DarsGunMag.
+The engine's skinned-mesh import maps vertex weights through that joint list; with a subset / different order
+vertices land on the wrong bones, which stretches triangles into huge black fans (different per model).
+Fix: bake_skin.py writes the full 70-joint list (template order) into every body controller and emits the
+skeleton nodes in the same depth-first order as the template; add_weapons.py writes the full 75-joint list
+(binds for every joint, vertex weights to the right DarsGun index) into every weapon controller. All 29 skins
+were re-baked, weapons re-injected into skin.dae / racer.dae, mod_info hashes updated.
+
+CORRECTION AFTER THE 21:00 SCREENSHOT (fans still present) - THE REAL ROOT CAUSE
+---------------------------------------------------------------------------------------------
+The joint-list change above was harmless but NOT what stretched the vertices. Every generated DAE wrote
+`<float_array count="N">` with N = number of vertices / rows instead of the number of floats in the array:
+  - body meshes: pos count="14072" while 42216 floats; uv count="14072" while 28144 (and same for every part);
+  - every controller's INV_BIND_MATRIX source: count="70" while 1120 floats (70 * 16);
+  - injected weapons from the Blender pipeline (deagle/micro/mp5/ak/m4/sniper/shotgun): count=vertices
+    instead of floats*3 (and accessor count was vertices/stride), e.g. deagle_body pos count="120" vs 360.
+The original Driver/Racer/Pistol DAEs have all counts equal to the real number of floats (checked: 0 bad
+arrays). BeamNG's Collada importer sizes arrays by that count, so the vertex/index data was truncated and
+garbage - the visible body + huge black stretched fans (and broken weapon meshes).
+Fix: bake_skin.py source() now writes float_array count = arr.size; add_weapons.py ravels pos/nrm/uv and
+writes count = arr.size, accessor count = arr.size/stride. All 29 skins re-baked, weapons re-injected into
+walker_skin/skin.dae and walker_skin/racer.dae, mod_info hashes updated, validate.py now fails on any
+float_array/Name_array count mismatch and on duplicate triangle primitives.
+Also fixed: 7 Mixamo characters (GasMask, James, Lewis, Maynard, SWAT, Steve, SwatGuy) export the SAME
+primitive once per material (identical index lists -> faces drawn 3x/2x with different textures, z-fighting).
+bake_skin.py now keeps the first copy of each triangle.
+Meta `meshes` triangle counts corrected (sum of triangles, was divided by 3).
+
+IN-GAME CONFIRMATION (2026-12-18)
+----------------------------------
+User tested after the float_array count fix: the stretched black fans are gone on the added skins.
+Remaining: wrong textures on the added Mixamo skins (under investigation).
+Repository: https://github.com/CyberSys/DARSALPHABMT_fork (first push of this mod version).

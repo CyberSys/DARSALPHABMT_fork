@@ -1,0 +1,107 @@
+{
+ "driverarms_martha_ch27_body": {
+  "name": "driverarms_martha_ch27_body",
+  "mapTo": "driverarms_martha_ch27_body",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "object",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/skins/martha/textures/Ch27_1001_Diffuse.png",
+    "roughnessFactor": 0.62,
+    "metallicFactor": 0.0
+   }
+  ]
+ },
+ "driverarms_martha_ch27_hair": {
+  "name": "driverarms_martha_ch27_hair",
+  "mapTo": "driverarms_martha_ch27_hair",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "object",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/skins/martha/textures/Ch27_1002_Diffuse.png",
+    "roughnessFactor": 0.62,
+    "metallicFactor": 0.0
+   }
+  ],
+  "translucent": true,
+  "translucentBlendOp": "Alpha",
+  "doubleSided": true
+ },
+ "dars_weapon_metal": {
+  "name": "dars_weapon_metal",
+  "mapTo": "dars_weapon_metal",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_metal.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.42,
+    "metallicFactor": 0.85
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_polymer": {
+  "name": "dars_weapon_polymer",
+  "mapTo": "dars_weapon_polymer",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_polymer.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.72,
+    "metallicFactor": 0.05
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_wood": {
+  "name": "dars_weapon_wood",
+  "mapTo": "dars_weapon_wood",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_wood.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.62,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ }
+}

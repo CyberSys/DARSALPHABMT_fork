@@ -1,0 +1,75 @@
+Skin / weapon bake tools for DARS
+=================================
+Scripts used to add the 29 Mixamo characters and the 8 weapons to this build. The game does not load them.
+Requirements: Python 3.10+, uv (https://docs.astral.sh/uv/), Blender (the weapons are built in the live
+Blender through the Blender MCP), ffmpeg on PATH for the sounds.
+    uv run --with numpy --with pillow python <script>
+
+Files
+-----
+dae_lib.py           minimal COLLADA reader (nodes, geometries, skin controllers, symbol -> material bindings).
+                     These DAEs put the translation in the 4th column of the flat 16 (row-major text).
+bake_skin.py         Mixamo .dae -> DARS character .dae:
+                       - cm / Y-up -> m / Z-up:  (x, -z, y) * 0.01
+                       - bone names: strips mixamorig_ / mixamorig7_ / mixamorig7: prefixes
+                       - splits the body by each triangle's dominant bone into <id>_dars_skin,
+                         _head, _neck, _hands, _feet (each mesh name carries the skin's id: the engine's
+                         mesh registry is global by name and logs duplicates otherwise)
+                       - rebuilds the skin controllers and inverse bind matrices (identity rotations,
+                         IBM = translate(-rest world)); accessor for the binds has its TRANSFORM param
+                       - adds the missing LeftEye/RightEye bones from the template (older/newer Mixamo rigs)
+                       - copies the helmet + the pistol from the mod's own walker_skin/skin.dae and renames them
+                         with the skin's prefix
+                       - resolves each material's diffuse texture through the sampler -> surface -> image
+                         chain (newer Mixamo exports chain newparam -> newparam), downscales to 1024 px into
+                         textures/ and writes <id>.materials.json
+                       - writes <id>.json with meshPrefix
+bake_all.py          runs bake_skin + add_weapons for the whole R:\TMP\3D\DAE folder.
+weapons.py           the weapon models: boxes/cylinders authored in the Blender frame (x right, y forward,
+                     z up, grip down), converted to the DARS gun frame (x right, y forward, z DOWN), mirrored
+                     winding; each moving part is stored in its own bone-local frame = inverse of its hold
+                     frame from driverArms_data/pistol.json. 5 parts per weapon: body/slide/trigger/lever/mag.
+blender_weapons.py   runs INSIDE the live Blender (Blender MCP execute_code): builds each weapon as real mesh
+                     objects, one weapon at a time (previous ones removed), shows it, frames the camera, reads
+                     the meshes back and writes weapon_models/weapons_local.json. Leaves the AK on screen.
+add_weapons.py       injects weapons_local.json into a character DAE. The mod's own pistol is stored in the
+                     character's REST-WORLD (bind) space around the right hand with IBM = translate(-DarsGun
+                     rest): we do the same: bind vertex = DarsGun rest of THIS file + part-local vertex,
+                     controller joint = that part's DarsGun* bone, IBM = translate(-DarsGun rest), weights 1.
+                     So T_bone * IBM * v_bind = T_gun * P_part * local = the authored gun-frame vertex.
+                     Also adds the 3 weapon materials (metal/polymer/wood) to the materials JSON.
+make_sounds.py       synthesises smg_shot_1..3, rifle_shot_1..2, sniper_shot, shotgun_shot (.ogg).
+fix_accessors.py     post-pass: gives stride-16 bind accessors their <param name="TRANSFORM" type="float4x4"/>
+                     (pycollada/Blender 5.3 requires it; BeamNG did not).
+fix_manifest.py      re-hashes every file into mod_info/MAPEGRH7Z/info.json (xxHash64, the engine's
+                     FS:hashFile) so the mod's hash manifest stays valid after edits. Run with --write.
+validate.py          static check: Lua skin table == skin folders; every DAE parses; body + 8 weapons' meshes
+                     exist; every texture path exists; skins (except Y-Bot/X-Bot) have textures; no missing
+                     bones; weapons sit at the right hand rest and have the gun-frame orientation; JSON valid.
+
+Weapon orientation reference (the mod's own pistol in skin.dae, relative to DarsGunBody rest)
+-------------------------------------------------------------------------------------------
+  x: -0.014 .. +0.015 (centred), y: -0.080 .. +0.108 (muzzle at +0.108, forward),
+  z: -0.023 (top of slide) .. +0.090 (bottom of grip)   -> +Z IS DOWN in the gun frame.
+  barrel.dir ~ +Y, barrel.up ~ -Z, muzzle = (0, 0.1044, -0.0093), sight line z = -0.0306.
+  hold part frames (pistol.json): slide ~ translate(0,-0.025,-0.010); trigger rotated ~79 deg about X;
+  lever rotated ~180 deg about X; mag rotated (long axis down the grip). Meshes of those parts must be in
+  the inverse of those frames - the pistol's own dars_gun_slide/trigger/lever/mag meshes are.
+
+Adding a character
+------------------
+1. Put the Mixamo folder in R:\TMP\3D\DAE.
+2. Add ('Name','id') to JOBS in bake_all.py and run it. It writes out/<id>/ (dae, json, materials, textures).
+   Run fix_accessors (or it is already handled by bake_skin) and copy out/<id>/ to .../driverArms/skins/<id>/.
+3. Add { id='id', name='Name (Mixamo)', code='X' } to lua/ge/driverArms/29_skins.lua (unique code) and a
+   driverArms_char_<id> part to vehicles/unicycle/driverArms_walker.jbeam.
+4. uv run --with numpy python validate.py, run fix_manifest.py --write.
+
+Adding / changing a weapon
+--------------------------
+1. Edit weapons.py (the Blender-frame geometry + the WEAPONS list with muzzleY, muzzleZ, rearY, sightZ, left).
+2. Re-run blender_weapons.py inside live Blender (rebuilds + exports weapons_local.json).
+3. Re-run add_weapons.py on walker_skin/skin.dae, walker_skin/racer.dae and every skins/<id>/<id>.dae with
+   prefix '<id>_' (or re-run bake_all.py), and update the WEAPONS table in lua/ge/driverArms/34_pistol.lua
+   (mesh, mag, gap, auto, pellets, range, dmgK, spread, bloom, recoil, ads, fov, sfx, muzzleY/Z, rearY, sightZ,
+   left). Do not inject into skin_drv.dae / racer_drv.dae: those driving models have no DarsGun bones/gun.

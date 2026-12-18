@@ -1,0 +1,34 @@
+{
+ "character": "louise",
+ "meshPrefix": "louise_",
+ "meshes": {
+  "louise_dars_skin_feet": 6320,
+  "louise_dars_skin_hands": 6456,
+  "louise_dars_skin": 18392,
+  "louise_dars_skin_head": 21627,
+  "louise_dars_skin_neck": 43
+ },
+ "attire": {},
+ "helmetBone": "DarsHelmet",
+ "extraBones": {
+  "DarsHelmet": "Head",
+  "LeftForeArmTwist": "LeftForeArm",
+  "RightForeArmTwist": "RightForeArm",
+  "DarsGunBody": "RightHand",
+  "DarsGunSlide": "RightHand",
+  "DarsGunTrigger": "RightHand",
+  "DarsGunLever": "RightHand",
+  "DarsGunMag": "RightHand"
+ },
+ "clothesAlways": [],
+ "textures": {},
+ "facing": [
+  0,
+  -1,
+  0
+ ],
+ "wristShift": {
+  "walk": 0.0,
+  "drv": 0.0
+ }
+}

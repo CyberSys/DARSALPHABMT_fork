@@ -1,0 +1,242 @@
+{
+ "driverArms_gear_shoes": {
+  "name": "driverArms_gear_shoes",
+  "mapTo": "driverArms_gear_shoes",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "doubleSided": true,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/gear/shoes_grey.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.8,
+    "metallicFactor": 0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "driverArms_gear_cap": {
+  "name": "driverArms_gear_cap",
+  "mapTo": "driverArms_gear_cap",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "doubleSided": true,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/gear/cap_black.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.9,
+    "metallicFactor": 0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "driverArms_attire_shirt": {
+  "name": "driverArms_attire_shirt",
+  "mapTo": "driverArms_attire_shirt",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "doubleSided": true,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/gear/attire_shirt.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "metallicFactor": 0,
+    "normalMap": "/vehicles/common/driverArms/gear/attire_shirt_nm.normal.png",
+    "roughnessMap": "/vehicles/common/driverArms/gear/attire_shirt_r.data.png",
+    "ambientOcclusionMap": "/vehicles/common/driverArms/gear/attire_shirt_ao.data.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "driverArms_attire_shorts": {
+  "name": "driverArms_attire_shorts",
+  "mapTo": "driverArms_attire_shorts",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "doubleSided": true,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/gear/attire_shorts.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "metallicFactor": 0,
+    "normalMap": "/vehicles/common/driverArms/gear/attire_shorts_nm.normal.png",
+    "roughnessMap": "/vehicles/common/driverArms/gear/attire_shorts_r.data.png",
+    "ambientOcclusionMap": "/vehicles/common/driverArms/gear/attire_shorts_ao.data.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "driverArms_gear_helmet": {
+  "name": "driverArms_gear_helmet",
+  "mapTo": "driverArms_gear_helmet",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "doubleSided": true,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/gear/attire_helmet.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.3,
+    "metallicFactor": 0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "driverArms_remy_skin": {
+  "name": "driverArms_remy_skin",
+  "mapTo": "driverArms_remy_skin",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "doubleSided": true,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/gear/remy_skin.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "metallicFactor": 0,
+    "normalMap": "/vehicles/common/driverArms/gear/remy_skin_nm.normal.png",
+    "roughnessMap": "/vehicles/common/driverArms/gear/remy_skin_r.data.png",
+    "ambientOcclusionMap": "/vehicles/common/driverArms/gear/remy_skin_ao.data.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "driverArms_remy_head": {
+  "name": "driverArms_remy_head",
+  "mapTo": "driverArms_remy_head",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "doubleSided": true,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/gear/remy_head.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.7,
+    "metallicFactor": 0,
+    "ambientOcclusionMap": "/vehicles/common/driverArms/gear/remy_head_ao.data.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "driverArms_remy_shoes": {
+  "name": "driverArms_remy_shoes",
+  "mapTo": "driverArms_remy_shoes",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "doubleSided": true,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/gear/remy_shoes.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "metallicFactor": 0,
+    "normalMap": "/vehicles/common/driverArms/gear/remy_shoes_nm.normal.png",
+    "roughnessMap": "/vehicles/common/driverArms/gear/remy_shoes_r.data.png",
+    "ambientOcclusionMap": "/vehicles/common/driverArms/gear/remy_shoes_ao.data.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "driverArms_ovl_remy_shoes": {
+  "name": "driverArms_ovl_remy_shoes",
+  "mapTo": "driverArms_ovl_remy_shoes",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "doubleSided": true,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/gear/remy_shoes_ovl.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "metallicFactor": 0,
+    "normalMap": "/vehicles/common/driverArms/gear/remy_shoes_nm.normal.png",
+    "roughnessMap": "/vehicles/common/driverArms/gear/remy_shoes_r.data.png",
+    "ambientOcclusionMap": "/vehicles/common/driverArms/gear/remy_shoes_ao.data.png",
+    "opacityMap": "/vehicles/common/driverArms/gear/remy_shoes_ovl_o.data.png"
+   },
+   {},
+   {},
+   {}
+  ],
+  "alphaTest": true,
+  "alphaRef": 127,
+  "translucentBlendOp": "None"
+ }
+}

@@ -1,0 +1,127 @@
+{
+ "format": 1,
+ "sets": {
+  "shoes": {
+   "material": "driverArms_gear_shoes",
+   "slot": "feet",
+   "hides": [
+    "LeftFoot",
+    "LeftToeBase",
+    "RightFoot",
+    "RightToeBase"
+   ],
+   "pieces": [
+    {
+     "file": "vehicles/common/driverArms/gear/gear_shoes_LeftFoot.dae",
+     "mesh": "da_walkerbot_gear_shoes_LeftFoot_mesh",
+     "frame": "LeftFoot",
+     "tris": 2520
+    },
+    {
+     "file": "vehicles/common/driverArms/gear/gear_shoes_LeftToeBase.dae",
+     "mesh": "da_walkerbot_gear_shoes_LeftToeBase_mesh",
+     "frame": "LeftToeBase",
+     "tris": 821
+    },
+    {
+     "file": "vehicles/common/driverArms/gear/gear_shoes_RightFoot.dae",
+     "mesh": "da_walkerbot_gear_shoes_RightFoot_mesh",
+     "frame": "RightFoot",
+     "tris": 2520
+    },
+    {
+     "file": "vehicles/common/driverArms/gear/gear_shoes_RightToeBase.dae",
+     "mesh": "da_walkerbot_gear_shoes_RightToeBase_mesh",
+     "frame": "RightToeBase",
+     "tris": 821
+    }
+   ],
+   "drvPieces": [
+    {
+     "file": "vehicles/common/driverArms/gear/gear_drv_shoes_LeftFoot.dae",
+     "mesh": "da_walkerdrv_gear_shoes_LeftFoot_mesh",
+     "frame": "LeftFoot",
+     "tris": 2520
+    },
+    {
+     "file": "vehicles/common/driverArms/gear/gear_drv_shoes_LeftToeBase.dae",
+     "mesh": "da_walkerdrv_gear_shoes_LeftToeBase_mesh",
+     "frame": "LeftToeBase",
+     "tris": 821
+    },
+    {
+     "file": "vehicles/common/driverArms/gear/gear_drv_shoes_RightFoot.dae",
+     "mesh": "da_walkerdrv_gear_shoes_RightFoot_mesh",
+     "frame": "RightFoot",
+     "tris": 2520
+    },
+    {
+     "file": "vehicles/common/driverArms/gear/gear_drv_shoes_RightToeBase.dae",
+     "mesh": "da_walkerdrv_gear_shoes_RightToeBase_mesh",
+     "frame": "RightToeBase",
+     "tris": 821
+    }
+   ]
+  },
+  "cap": {
+   "material": "driverArms_gear_cap",
+   "slot": "head",
+   "hides": [],
+   "head": true,
+   "pieces": [
+    {
+     "file": "vehicles/common/driverArms/gear/gear_cap_Head.dae",
+     "mesh": "da_walkerbot_gear_cap_Head_mesh",
+     "frame": "Head",
+     "tris": 1036
+    }
+   ],
+   "drvPieces": [
+    {
+     "file": "vehicles/common/driverArms/gear/gear_drv_cap_Head.dae",
+     "mesh": "da_walkerdrv_gear_cap_Head_mesh",
+     "frame": "Head",
+     "tris": 1036
+    }
+   ]
+  },
+  "capback": {
+   "material": "driverArms_gear_cap",
+   "slot": "head",
+   "hides": [],
+   "head": true,
+   "pieces": [
+    {
+     "file": "vehicles/common/driverArms/gear/gear_capback_Head.dae",
+     "mesh": "da_walkerbot_gear_capback_Head_mesh",
+     "frame": "Head",
+     "tris": 1036
+    }
+   ],
+   "drvPieces": [
+    {
+     "file": "vehicles/common/driverArms/gear/gear_drv_capback_Head.dae",
+     "mesh": "da_walkerdrv_gear_capback_Head_mesh",
+     "frame": "Head",
+     "tris": 1036
+    }
+   ]
+  },
+  "shirt": {
+   "material": "driverArms_attire_shirt",
+   "slot": "top",
+   "hides": [],
+   "pieces": [],
+   "drvPieces": [],
+   "skinOnly": true
+  },
+  "shorts": {
+   "material": "driverArms_attire_shorts",
+   "slot": "bottom",
+   "hides": [],
+   "pieces": [],
+   "drvPieces": [],
+   "skinOnly": true
+  }
+ }
+}

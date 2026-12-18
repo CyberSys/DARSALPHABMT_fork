@@ -1,0 +1,114 @@
+{
+ "driverarms_xbot_beta_highlimbsgeosg3": {
+  "name": "driverarms_xbot_beta_highlimbsgeosg3",
+  "mapTo": "driverarms_xbot_beta_highlimbsgeosg3",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "object",
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.6696,
+     0.241846,
+     0.210924,
+     1
+    ],
+    "roughnessFactor": 0.62,
+    "metallicFactor": 0.0
+   }
+  ]
+ },
+ "driverarms_xbot_beta_joints_mat1": {
+  "name": "driverarms_xbot_beta_joints_mat1",
+  "mapTo": "driverarms_xbot_beta_joints_mat1",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "object",
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.266667,
+     0.099623,
+     0.080812,
+     1
+    ],
+    "roughnessFactor": 0.62,
+    "metallicFactor": 0.0
+   }
+  ]
+ },
+ "dars_weapon_metal": {
+  "name": "dars_weapon_metal",
+  "mapTo": "dars_weapon_metal",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_metal.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.42,
+    "metallicFactor": 0.85
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_polymer": {
+  "name": "dars_weapon_polymer",
+  "mapTo": "dars_weapon_polymer",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_polymer.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.72,
+    "metallicFactor": 0.05
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_wood": {
+  "name": "dars_weapon_wood",
+  "mapTo": "dars_weapon_wood",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_wood.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.62,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ }
+}
