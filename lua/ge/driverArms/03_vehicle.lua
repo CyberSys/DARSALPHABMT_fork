@@ -409,7 +409,7 @@ function setupVehicle(veh)
     if node then
       camId, rhd = node, false
       state.passenger, state.passengerCam = ps, name
-    elseif ps == PAX_FAKE_SEAT then
+    elseif darsIsFakeSeat(ps) then
       state.passenger = ps                                           -- (made up, no driver camera either: from the steering wheel - 08_frame)
     end
     state.seatKey = state.passenger or ''
@@ -438,7 +438,7 @@ function setupVehicle(veh)
   local L, B, U = basisFrom(iRef, iLeft, iBack)
   local d = iCam - iRef
   state.camLocal = vec3(d:dot(L), d:dot(B), d:dot(U))
-  if state.passenger == PAX_FAKE_SEAT then state.camLocal = paxFakeLocal(state.camLocal) end   -- (39_occupant)
+  if darsIsFakeSeat(state.passenger) then state.camLocal = paxFakeLocal(state.camLocal, state.passenger) end   -- (39_occupant)
   -- (a throttle and brake up on a handlebar's grips, not pedals down by the floor - 36_handlebar)
   if barDetect then
     local okB, eB = pcall(barDetect, veh, vdata, iRef, L, B, U, iCam)

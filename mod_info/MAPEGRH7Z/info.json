@@ -37,7 +37,7 @@
         ],
         [
             "CHANGES-skins-weapons.txt",
-            "b28e8213ae2b1a7b"
+            "25fc0d244c2643d6"
         ],
         [
             "CREDITS-gear.txt",
@@ -57,11 +57,11 @@
         ],
         [
             "MODLOG.md",
-            "c80ede213602db38"
+            "34da16c86ebac9bc"
         ],
         [
             "README.txt",
-            "b1d12ff309783377"
+            "a07771f06d1da8a6"
         ],
         [
             "art/driverArms/camfx_vignette.png",
@@ -733,7 +733,7 @@
         ],
         [
             "lua/ge/driverArms/00_multiseat.lua",
-            "321ecd77239288a2"
+            "3046cda8ee1a1b0b"
         ],
         [
             "lua/ge/driverArms/01_config.lua",
@@ -745,7 +745,7 @@
         ],
         [
             "lua/ge/driverArms/03_vehicle.lua",
-            "e4ebe83bbde83b8e"
+            "adb767badb04ceda"
         ],
         [
             "lua/ge/driverArms/04_pieces.lua",
@@ -765,7 +765,7 @@
         ],
         [
             "lua/ge/driverArms/08_frame.lua",
-            "0a3f00e3c86a9c44"
+            "e4b40a5159f59d84"
         ],
         [
             "lua/ge/driverArms/09_ui.lua",
@@ -773,7 +773,7 @@
         ],
         [
             "lua/ge/driverArms/10_drivers.lua",
-            "0c5d91793aae2a49"
+            "d0439a6340f28122"
         ],
         [
             "lua/ge/driverArms/11_aggro.lua",
@@ -809,7 +809,7 @@
         ],
         [
             "lua/ge/driverArms/19_car.lua",
-            "6dc124a57ff1e250"
+            "b40c783b6e497752"
         ],
         [
             "lua/ge/driverArms/20_physrag.lua",
@@ -889,7 +889,7 @@
         ],
         [
             "lua/ge/driverArms/39_occupant.lua",
-            "da42f24656c633a9"
+            "06d633235db03b2e"
         ],
         [
             "lua/ge/driverArms/40_bigwheel.lua",
@@ -925,15 +925,15 @@
         ],
         [
             "lua/ge/extensions/core/cameraModes/fullBodyDriver.lua",
-            "2db2d8c667ba6134"
+            "98582551700ca789"
         ],
         [
             "lua/ge/extensions/core/input/actions/driverArms.json",
-            "f5f9c2431b027e61"
+            "2f4547d53448bd41"
         ],
         [
             "lua/ge/extensions/driverArms.lua",
-            "2a36506807b943c8"
+            "77c32f543848d5eb"
         ],
         [
             "lua/vehicle/extensions/driverArmsSender.lua",
@@ -945,7 +945,7 @@
         ],
         [
             "settings/inputmaps/keyboard_driverArms.json",
-            "cdc1e5cf444cfcf5"
+            "1bbbfe067aa86054"
         ],
         [
             "settings/inputmaps/mouse_driverArms.json",

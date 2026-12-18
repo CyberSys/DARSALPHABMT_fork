@@ -5,6 +5,10 @@
     {
       "action": "driverArmsWeaponReload",
       "control": "g"
+    },
+    {
+      "action": "driverArmsEject",
+      "control": "y"
     }
   ]
 }

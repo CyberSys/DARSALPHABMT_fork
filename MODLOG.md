@@ -241,3 +241,51 @@ input"); visual checks rely on the user looking at the game/Blender and on numer
   re-set settings.multiseat=true + core_multiseat.getAssignedPlayers(devices,true,true) for tests.
 - Next: user runs 3-4 players with real devices and checks visuals; gamepad players bind DARS
   actions on their pad in Controls.
+
+## 2026-12-19 00:30 — multiseat: passenger seats in occupied cars (seatless old cars too), GTA-style ejection
+- Bug report: when one player tries to sit into a car where another player already sits, the picture froze on
+  both split-screen halves; exiting resumed it but the other player's skin vanished and the exiting player's
+  camera detached from his character (character still controllable). Same expected for players 3/4. Wanted:
+  take a free seat instead of the occupied one, plus GTA-4-style "throw out of car" when forcing a seat.
+- Cause: old mod cars (TLX2014, lada2101, mate30, Niva, GAZELLE...) have no game seat system
+  (gameplay_seatOccupants.usesSeatSystem == false). The game put the second local player into the same
+  vehicle with permissionMode 'unrestricted' and no seat id; DARS's passengerSeatOf returned nil for both,
+  so both players shared the SAME driver context ctxs[vid] (state.player overwritten twice per frame, same
+  props/pose/skin state -> broken models/cameras, and the game gave both players unrestricted driving control).
+  DARS's own get-in animation also always aimed at the driver seat / refused occupied cars.
+- Fix:
+  * 39_occupant/00_multiseat: fake passenger seats for seatless cars / unseated passengers:
+    dars_rear, dars_rear2, dars_rear3 (paxFakeLocal offsets per slot); SEATLESS_DRIVER[vid] tracks the driver.
+    darsSeatlessTick (called from 10_drivers every frame): first player in a seatless car = driver
+    (unrestricted), others = permission 'passenger' (game blocks their driving action maps) with separate
+    pax contexts; when the driver leaves, the first remaining player is promoted to driver. A hold keeps an
+    ejector walking to the car as its incoming driver while the enter walker exists.
+  * 19_car: carChooseSeat(veh, player, {eject}) - seat-system cars: free driver seat, else free passenger
+    seat, never another player's seat (full -> vehicle-full message, key consumed so the game cannot push
+    him into an occupied seat); seatless cars: driver place or first free made-up passenger place.
+    carToggle uses it (DARS climbs into the free seat); carUpdate enters real seats with
+    requestEnterSeat(vid, seatId, player), fake seats with getInVehicle + setPlayerPermissionMode('passenger')
+    and seatless drivers with 'unrestricted' + SEATLESS_DRIVER. carHasDriver now only counts AI/traffic/dummy
+    drivers, so a car with a local player is joinable in a free seat.
+  * GTA-style ejection: action driverArmsEject -> M.ejectKey(PLAYER) (keyboard default Y); picks the driver
+    (else first passenger) of another local player in the nearest parked car, eject via
+    gameplay_walk.setWalkingMode(true, nil, nil, true, occupant) + shove away from the car, then enters the
+    freed place via carToggle (hold keeps the ejector the car's driver in seatless cars).
+  * 10_drivers: never share one ctx between two players (safety fallback: second gets a pax ctx); pickAICars
+    skips seatless cars with local players even while only a passenger is inside (no AI driver hijack).
+  * Pax fake-seat camera: fullBodyDriver calls driverArms.getPaxSeatOffset(vid, player) and shifts data.res.pos
+    to the fake seat (across / a seat back behind the driver) - mouse look unchanged; fbdTick keeps the FBD
+    camera for fake-seat passengers; 08_frame hides the pax head in that first-person view.
+  * 03_vehicle/08_frame/19_car updated for the new fake seat ids (darsIsFakeSeat/paxFakeLocal).
+- Live verification (3 players in seatless cars lada2101/mate30/Niva, game MCP run_lua at low fps):
+  * p1 enters p0's lada (carChooseSeat -> dars_rear, carSeatW ok, carToggle walk started); 3 players in one
+    lada: p1 driver unrestricted, p0 pax dars_rear, p2 pax dars_rear2 - three separate contexts, drv/drv1/drv2
+    all posed and visible, distinct camera positions, permissions passenger for pax, no AI model hijack.
+  * driver exits: p0 promoted to driver (unrestricted, ctxs[55330]), p2 stays pax dars_rear; skins/cameras ok.
+  * ejectKey(0) with p1 driver + p2 passenger in lada: ejectKey true, p1 ejected to unicycle 70651, p2 stayed
+    passenger, hold kept p0 as incoming driver, lada not picked by AI; p0 entering became driver (unrestricted),
+    p2 passenger dars_rear, AI model released. Camera quats changed on rotate_yaw_relative for all 3 views,
+    FBD visible, frames advancing, no DARS errors/warnings in beamng.log.
+  * Restored test state to p0 lada2101, p1 mate30, p2 Niva (each driving own car, skins posed).
+- Note: game crashed once during testing with Vulkan device lost (GPU driver), not a Lua/DARS error; after
+  user relaunch reload_lua reset settings.multiseat to false once - re-set true + getAssignedPlayers to test.

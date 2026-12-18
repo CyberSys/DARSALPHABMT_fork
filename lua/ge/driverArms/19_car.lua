@@ -68,16 +68,29 @@ end
 
 -- the car's frame (its reference nodes) and the driver's seat: hips (world), forward / left (level),
 -- right-hand drive, and the ground outside the driver's door
+local function carHasLocalPlayer(vid, exceptPlayer)
+  for _, q in ipairs(darsPlayers()) do
+    if q ~= exceptPlayer and darsPlayerVid(q) == vid then return true end
+  end
+  return false
+end
+-- (an AI / traffic driver, or the game's own figure in the driver's seat - a local player sitting there is not this:
+-- another player joins him in a free seat, see carChooseSeat)
 function carHasDriver(veh)
   local vid = veh:getId()
-  -- (multiseat: a car another player is in / driving is not climbed into)
-  if darsPlayerOfVeh and darsPlayerOfVeh(vid) then return true end
-  if driverSeatTaken and driverSeatTaken(vid) then return true end
   local c = ctxs and ctxs[vid]
   if c and c.shown and c.state and c.state.isAI then return true end
   local tr = gameplay_traffic
   local okT, d = pcall(function() return tr and tr.getTrafficData and tr.getTrafficData() end)
   if okT and type(d) == 'table' and d[vid] then return true end
+  local so = gameplay_seatOccupants
+  if so and so.getSeats then
+    local okS, seats = pcall(so.getSeats, vid)
+    for _, st in ipairs(okS and type(seats) == 'table' and seats or {}) do
+      if st.isDriver and st.player == nil and (st.occupied or st.occupantType == 'dummy') then return true end
+    end
+  end
+  if driverSeatTaken and driverSeatTaken(vid) and not carHasLocalPlayer(vid) then return true end
   return false
 end
 -- TEMPORARY (taxi checks): each get in / out told in the log as a warning - the car, the seat, the door side and why
@@ -156,11 +169,12 @@ function carSeatW(veh, seatId, player)
   -- (another seat than the driver's - a taxi's back seat: from that seat's own camera (its name as the game lists the
   -- seat - not always 'occupant.<seat>'); its door the side the game gets you out of it, else the camera's side)
   local pNode = seatId and passengerCamOf and passengerCamOf(vid, seatId, carSeatCamName(vid, seatId), pl)
+  if seatId and not pNode and darsIsFakeSeat(seatId) then pNode = rn.ref end
   if seatId and not pNode then return nil end
   if pNode then
     local e = vp + vec3(veh:getNodePositionXYZ(pNode)) - ref
     hipL = vec3(e:dot(L), e:dot(B), e:dot(U)) + CAR_SEAT_EST
-    if seatId == PAX_FAKE_SEAT then hipL = paxFakeLocal(hipL) end    -- (made up: behind the driver's, across - 39_occupant)
+    if darsIsFakeSeat(seatId) then hipL = paxFakeLocal(hipL, seatId) end   -- (made up seat - 39_occupant)
     local sd, src = carSeatSide(veh, vid, seatId, ref, L)
     if sd then
       if hipL.x * sd < CAR_SEAT_SIDE_MIN then hipL.x = sd * CAR_SEAT_SIDE_X end   -- (a camera in the middle: the seat put that side)
@@ -451,8 +465,129 @@ local function carNear(w, r)
   return best, bd
 end
 
--- the key: true if we took it (player: whose key - multiseat)
-function carToggle(player)
+-- WHICH SEAT a player on foot gets into a car: a free seat - the driver's if it is free, else a free passenger seat;
+-- in old cars without a seat system (usesSeatSystem false) DARS's own places: the driver's, or the first free
+-- made-up passenger seat (dars_rear, dars_rear2, dars_rear3). opts.eject: the seat of the player to pull out instead
+-- (the driver's first, else the first player's passenger seat).
+-- Returns seatId (nil = the driver's place of a car without seat ids), targetPlayer (opts.eject), full (no place free).
+function carChooseSeat(veh, player, opts)
+  local pl = tonumber(player) or 0
+  local vid = veh:getId()
+  local so = gameplay_seatOccupants
+  local wantsEject = opts and opts.eject == true
+  if so and so.usesSeatSystem and so.usesSeatSystem(vid) and so.getSeats then
+    local okS, seats = pcall(so.getSeats, vid)
+    seats = okS and type(seats) == 'table' and seats or {}
+    if #seats > 0 then
+      local occPlayers, driverFree, paxFree = {}, nil, {}
+      for _, st in ipairs(seats) do
+        if st.player ~= nil and st.player ~= pl then
+          occPlayers[#occPlayers + 1] = st
+        elseif st.player == nil and not st.occupied then
+          if st.isDriver then driverFree = st else paxFree[#paxFree + 1] = st end
+        end
+      end
+      if wantsEject then
+        if #occPlayers > 0 then
+          local pick
+          for _, st in ipairs(occPlayers) do if st.isDriver then pick = st; break end end
+          pick = pick or occPlayers[1]
+          return pick.seatId, pick.player, false
+        end
+        return nil, nil, false
+      end
+      -- (the driver's seat free: the old driver-seat path - seatId nil, carUpdate asks for the game's driver seat)
+      if driverFree then return nil, nil, false end
+      if #paxFree > 0 then return paxFree[1].seatId, nil, false end
+      return nil, nil, true
+    end
+  end
+  -- seatless / no seats: DARS's virtual places among the players in the car
+  local driverP, paxSeats = nil, {}
+  for _, q in ipairs(darsPlayers()) do
+    if darsPlayerVid(q) == vid then
+      local s = passengerSeatOf(vid, q)
+      if s == nil then driverP = q else paxSeats[#paxSeats + 1] = { p = q, seat = s } end
+    end
+  end
+  if wantsEject then
+    if driverP and driverP ~= pl then return nil, driverP, false end
+    for _, e in ipairs(paxSeats) do if e.p ~= pl then return e.seat, e.p, false end end
+    return nil, nil, false
+  end
+  if driverP == nil then return nil, nil, false end          -- (empty car / no driver: he takes the driver's place)
+  local used = {}
+  for _, e in ipairs(paxSeats) do local sl = darsFakeSlot(e.seat); if sl then used[sl] = true end end
+  for slot = 1, 3 do
+    if not used[slot] then return darsFakeSeatForSlot(slot), nil, false end
+  end
+  return nil, nil, true
+end
+
+-- pull a player out of the car he sits in by force (as the game's own seat ejection: to walking mode, pushed away
+-- from the car)
+function darsEjectPlayer(occ, vid)
+  occ = tonumber(occ)
+  if not (occ and vid) then return false end
+  if be:getPlayerVehicleID(occ) ~= vid then return false end
+  if CAR_PENDING_BY[occ] then CAR_PENDING_BY[occ] = nil; if occ == 0 then CAR_PENDING = nil end end
+  local ok = pcall(function() return gameplay_walk and gameplay_walk.setWalkingMode and gameplay_walk.setWalkingMode(true, nil, nil, true, occ) end)
+  if not ok then pcall(function() be:exitVehicle(occ) end) end
+  local pv = be:getPlayerVehicle(occ)
+  local src = scenetree.findObjectById(vid)
+  if pv and src and pv ~= src and pv.applyClusterVelocityScaleAdd then
+    pcall(function()
+      local direction = pv:getPosition() - src:getPosition()
+      direction.z = 0
+      if direction:squaredLength() < 1e-6 then direction = src:getDirectionVector() end
+      direction = direction:normalized() * 8
+      pv:applyClusterVelocityScaleAdd(pv:getRefNodeId(), 1, direction.x, direction.y, 4)
+    end)
+  end
+  return be:getPlayerVehicleID(occ) ~= vid
+end
+
+-- the eject key (DARS: pull a player out of a car and take his place - GTA style). player: whose key (multiseat)
+function M.ejectKey(player)
+  local p = tonumber(player) or 0
+  local w = driverWalker(p)
+  if not w then return false end
+  if w.car then return false end
+  if w.climb or w.rag or w.ko or w.jump then return false end
+  local veh = carNear(w, CAR_WALK_R)
+  if not veh or vehSpeed(veh) > CAR_PARK_V then return false end
+  local vid = veh:getId()
+  local seatId, target = carChooseSeat(veh, p, { eject = true })
+  if not target then return carToggle(p, veh) end           -- (nobody else in it: an ordinary get-in)
+  local wasDriver = (seatId == nil)
+  if not darsEjectPlayer(target, vid) then return false end
+  if wasDriver then
+    SEATLESS_DRIVER[vid] = p
+    SEATLESS_DRIVER_HOLD = SEATLESS_DRIVER_HOLD or {}
+    SEATLESS_DRIVER_HOLD[vid] = os.clock() + 18
+  end
+  local okT, took = pcall(carToggle, p, veh)
+  if not okT then return false end
+  if took ~= false then return true end
+  -- (no climb animation / no seat data: straight into the freed place through the game's own swap)
+  local so = gameplay_seatOccupants
+  if seatId and not darsIsFakeSeat(seatId) and so and so.requestEnterSeat then
+    local okE, r = pcall(so.requestEnterSeat, vid, seatId, p)
+    if okE and r == true then return true end
+  end
+  pcall(function()
+    if gameplay_walk and gameplay_walk.getInVehicle then gameplay_walk.getInVehicle(veh, p) else be:enterVehicle(p, veh) end
+  end)
+  if darsIsFakeSeat(seatId) and so and so.setPlayerPermissionMode then pcall(so.setPlayerPermissionMode, p, 'passenger') end
+  if wasDriver then
+    if so and so.setPlayerPermissionMode then pcall(so.setPlayerPermissionMode, p, 'unrestricted') end
+    SEATLESS_DRIVER[vid] = p
+  end
+  return true
+end
+
+-- the key: true if we took it (player: whose key - multiseat; targetVeh: the car chosen already - eject)
+function carToggle(player, targetVeh)
   local p = tonumber(player) or 0
   if not CAR_ANIM then return false end
   local C = botClips and botClips()
@@ -467,7 +602,7 @@ function carToggle(player)
     carDiag('out: ' .. carDiagCar(veh) .. ' - ' .. carDiagS(S))
     if not S then return false end
     setPending(p, { kind = 'exit', S = S, t = os.clock(), player = p })
-    if S.seatId then carHold(S.vid, true, p) end
+    if S.seatId and not darsIsFakeSeat(S.seatId) then carHold(S.vid, true, p) end   -- (a seatless car's made-up place: the driver may drive on)
     carDoorBegin(S, 'exit')
     if CAR_LOG then log('I', logTag, string.format('Car: getting out of %s (%s-hand drive, seat %.2f m off the ground)', tostring(veh:getJBeamFilename()), S.mir and 'right' or 'left', S.hips.z - S.ground)) end
     return false                                                     -- (the game does the swap; the walker then plays it)
@@ -481,16 +616,36 @@ function carToggle(player)
     return true
   end
   if w.climb or w.rag or w.ko or w.jump then return false end
-  local veh = carNear(w, CAR_WALK_R)
+  local veh = targetVeh or carNear(w, CAR_WALK_R)
   if not veh or vehSpeed(veh) > CAR_PARK_V then return false end
-  -- (the seat to get into: an add-on's say - a taxi's back seat, the bridge's - else the driver's)
-  local seatFor
-  if carEnterSeatFor then local okSF, sid = pcall(carEnterSeatFor, veh, p); if okSF then seatFor = sid end end
-  -- (false: an add-on says no climbing in for this car - a taxi with no back seat to climb into: the game's own swap)
-  if seatFor == false then carDiag('in: ' .. carDiagCar(veh) .. ' - no climbing in (the add-on said no: no back seat for it) - the game\'s swap'); return false end
-  -- (a car someone else drives - an AI / traffic car, a DARS driver drawn in it, the game's figure in its driver's seat:
-  -- never climbed into at the driver's door - the game's own swap)
-  if not seatFor and carHasDriver(veh) then carDiag('in: ' .. carDiagCar(veh) .. ' - someone drives it: the game\'s swap'); return false end
+  -- (the seat to get into: an add-on's say - a taxi's back seat, the bridge's - else a FREE seat: the driver's if
+  -- free, else a free passenger seat / DARS made-up seat of a seatless old car. A car occupied by another player is
+  -- joined in a free seat - never his seat)
+  local seatFor, addon
+  if carEnterSeatFor then
+    local okSF, sid = pcall(carEnterSeatFor, veh, p)
+    if okSF and sid ~= nil then seatFor, addon = sid, true end
+    if okSF and sid == false then
+      carDiag('in: ' .. carDiagCar(veh) .. ' - no climbing in (the add-on said no: no back seat for it) - the game\'s swap')
+      return false
+    end
+  end
+  if not addon then
+    -- (a car an AI / traffic / the game's own figure drives - never climbed into at the driver's door: the game's own
+    -- swap. A car with only local players in it is handled here, in a free seat.)
+    if carHasDriver(veh) and not carHasLocalPlayer(veh:getId(), p) then
+      carDiag('in: ' .. carDiagCar(veh) .. ' - someone drives it: the game\'s swap')
+      return false
+    end
+    local full
+    seatFor, _, full = carChooseSeat(veh, p, { eject = false })
+    if full then
+      -- (no free place: never let the game push him into another player's seat; the eject key pulls one out instead)
+      if gameplay_seatOccupants and gameplay_seatOccupants.showVehicleFullMessage then pcall(gameplay_seatOccupants.showVehicleFullMessage, p) end
+      carDiag('in: ' .. carDiagCar(veh) .. ' - full (free seat: none)')
+      return true
+    end
+  end
   local S = carSeatW(veh, seatFor, p)
   if not S then carDiag('in: ' .. carDiagCar(veh) .. ' - wanted seat ' .. tostring(seatFor) .. ': ' .. carDiagS(S) .. ' - the game\'s swap'); return false end
   carDiag('in: ' .. carDiagCar(veh) .. ' - you on its ' .. tostring(carDiagSide or '?') .. ' side - ' .. carDiagS(S))
@@ -817,30 +972,53 @@ function carUpdate(C, w, cl, dt)
       -- old plain swap if the car has no seats of that kind)
       local seated = false
       S.player = player
-      -- (into another seat: an add-on's own way first - a taxi: RLS seats you as you arrive - else that seat as a passenger)
-      if S.seatId and veh then
-        if carEnterFinish then local okF, took = pcall(carEnterFinish, S, player); seated = okF and took == true end
+      local so = gameplay_seatOccupants
+      local gSeat = S.seatId
+      if darsIsFakeSeat(gSeat) then
+        -- (one of DARS's made-up passenger seats (seatless old car / unseated passenger): in through the game's
+        -- walking mode, then passenger permission - the game blocks his driving controls)
         pcall(function()
-          local pr = gameplay_seatOccupants.getPlayerPresence(player)
-          carDiag(string.format('in the car: climbed to seat %s, the game has you in seat %s (%s)', tostring(S.seatId), tostring(pr and pr.seatId), tostring(pr and pr.permissionMode)))
+          carDiag(string.format('in the car: climbed to DARS seat %s', tostring(gSeat)))
+          if gameplay_walk and gameplay_walk.getInVehicle then gameplay_walk.getInVehicle(veh, player) else be:enterVehicle(player, veh) end
         end)
-        if not seated and gameplay_walk and gameplay_walk.getInVehicle then
-          pcall(gameplay_walk.getInVehicle, veh, player)
-          local so = gameplay_seatOccupants
-          if so and so.requestUnseatedPresence then pcall(so.requestUnseatedPresence, player, S.vid, 'passenger') end
-          if so and so.setOccupied then pcall(so.setOccupied, S.vid, S.seatId, player, nil, 'passenger') end
-          seated = true
+        if so and so.setPlayerPermissionMode then pcall(so.setPlayerPermissionMode, player, 'passenger') end
+        seated = true
+      else
+        -- (a real seat - an add-on's own way first (taxi: RLS seats you as you arrive), else the game's own seat request;
+        -- then the old plain swap if the car has no seats of that kind)
+        if gSeat and veh then
+          if carEnterFinish then local okF, took = pcall(carEnterFinish, S, player); seated = okF and took == true end
+          pcall(function()
+            local pr = so and so.getPlayerPresence and so.getPlayerPresence(player)
+            carDiag(string.format('in the car: climbed to seat %s, the game has you in seat %s (%s)', tostring(gSeat), tostring(pr and pr.seatId), tostring(pr and pr.permissionMode)))
+          end)
+          if not seated and so and so.requestEnterSeat then
+            local okE, r = pcall(so.requestEnterSeat, S.vid, gSeat, player)
+            if okE and r == true then seated = true end
+            if not okE and CAR_LOG then log('W', logTag, 'Car: the game\'s seat - ' .. tostring(r)) end
+          end
+          if not seated and gameplay_walk and gameplay_walk.getInVehicle then
+            pcall(gameplay_walk.getInVehicle, veh, player)
+            if so and so.requestUnseatedPresence then pcall(so.requestUnseatedPresence, player, S.vid, 'passenger') end
+            if so and so.setOccupied then pcall(so.setOccupied, S.vid, gSeat, player, nil, 'passenger') end
+            seated = true
+          end
+        end
+        if not seated and veh and so and so.requestEnterSeat then
+          local seatId = carDriverSeatId(S.vid)
+          if seatId then
+            local okE, r = pcall(so.requestEnterSeat, S.vid, seatId, player)
+            seated = okE and r ~= nil and r ~= false
+            if not okE and CAR_LOG then log('W', logTag, 'Car: the game\'s seat - ' .. tostring(r)) end
+          end
+        end
+        if not seated and veh and gameplay_walk and gameplay_walk.getInVehicle then pcall(gameplay_walk.getInVehicle, veh, player) end
+        -- (a seatless car's driver: tracked as its driver, with driving permission)
+        if seated and not gSeat then
+          if so and so.setPlayerPermissionMode then pcall(so.setPlayerPermissionMode, player, 'unrestricted') end
+          if SEATLESS_DRIVER then SEATLESS_DRIVER[S.vid] = player end
         end
       end
-      if not seated and veh and gameplay_seatOccupants and gameplay_seatOccupants.requestEnterSeat then
-        local seatId = carDriverSeatId(S.vid)
-        if seatId then
-          local okE, r = pcall(gameplay_seatOccupants.requestEnterSeat, S.vid, seatId, player)
-          seated = okE and r ~= nil
-          if not okE and CAR_LOG then log('W', logTag, 'Car: the game\'s seat - ' .. tostring(r)) end
-        end
-      end
-      if not seated and veh and gameplay_walk and gameplay_walk.getInVehicle then pcall(gameplay_walk.getInVehicle, veh, player) end
     else
       w.exitBlend = 0.35
       if CAR_LOG then log('I', logTag, 'Car: out') end

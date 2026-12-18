@@ -168,3 +168,24 @@ player for every player:
     emote wheel) drawn in each player's split-screen viewport; use/emote wheel state per player.
 Single player unchanged. Verified live with 2 players via the game MCP (contexts, models, exit/enter,
 camera toggle, separate ammo); validate.py ALL OK.
+
+MULTISEAT SEATS + EJECTION (2026-12-19)
+---------------------------------------
+Fixed: sitting into a car where another player sits froze both split-screen views / broke skins and cameras.
+Cause: seatless old cars (usesSeatSystem=false) gave the second local player unrestricted presence with no
+seat id, so DARS put both players in one shared driver context (ctxs[vid]) and the game gave both driving
+controls. Now:
+  - darsSeatlessTick: in a seatless car the first player is the driver (unrestricted), other players get
+    their own made-up passenger seats dars_rear / dars_rear2 / dars_rear3, permission 'passenger'
+    (game blocks their driving controls), separate contexts and camera (fullBodyDriver shifted to the fake
+    seat via getPaxSeatOffset); when the driver leaves the first remaining player becomes driver.
+  - carChooseSeat: entering an occupied car takes a FREE place (driver's if free / free passenger seat for
+    seat-system cars; next free made-up seat for seatless cars); full car shows "vehicle full" instead of
+    seating in another player's place; DARS never shares a driver context between two players; AI pick skips
+    seatless cars with local players.
+  - GTA-style ejection: new action driverArmsEject (keyboard default Y) -> M.ejectKey(player): pulls the
+    driver (else first passenger) of another local player out of the nearest parked car with a shove and
+    gets into that place (works for all 4 players).
+Verified live with 3 players in seatless cars (separate contexts/skins/cameras, free seats, passenger
+permissions, driver promotion, driver+passenger ejection, no AI hijack, no freeze). tools manifest updated;
+validate.py ALL OK.

@@ -116,5 +116,13 @@
     "onUp": "if driverArms and driverArms.useKey then driverArms.useKey(false, PLAYER) end",
     "title": "DARS: use a car's door / trunk / tailgate on foot",
     "desc": "Walking mode: works the car control picked out next to him (a dot on it) - a door, the trunk, a tailgate, the hood, cargo doors - as clicking it would"
+  },
+  "driverArmsEject": {
+    "cat": "vehicle",
+    "order": 216,
+    "ctx": "elua",
+    "onDown": "if driverArms and driverArms.ejectKey then driverArms.ejectKey(PLAYER) end",
+    "title": "DARS: pull a player out of a car and take his place (on foot)",
+    "desc": "Walking mode near an occupied car: pulls the other player (the driver first) out of his seat and gets in - GTA style. Nobody else inside: gets in normally"
   }
 }

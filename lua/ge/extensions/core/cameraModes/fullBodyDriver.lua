@@ -45,6 +45,12 @@ function C:update(data)
       local okF, f = pcall(da.getCameraFov, data.player)
       if okF and f then data.res.fov = f end
     end
+    -- (a passenger in one of DARS's made-up seats of a seatless car: the view moved to his place - across / a seat
+    -- back behind the driver's - with the same mouse look)
+    if da and da.getPaxSeatOffset and data.res and data.res.pos then
+      local okO, off = pcall(da.getPaxSeatOffset, data.vid, data.player)
+      if okO and off then data.res.pos = data.res.pos + off end
+    end
     return r
   end
   -- (no driver camera in this car: looking straight ahead from the car's centre - hidden from the cycle anyway)

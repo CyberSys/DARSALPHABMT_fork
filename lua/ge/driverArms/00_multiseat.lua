@@ -76,6 +76,15 @@ function darsPlayerUnicycle(p)
   return ok and uni or nil
 end
 function darsPlayerOnFoot(p) return darsPlayerUnicycle(p) ~= nil end
+-- the game's seat presence of a player (vehicleId, seatId, permissionMode) - a copy, nil when not seated
+function darsPlayerPresence(p)
+  local ok, pr = pcall(function() return gameplay_seatOccupants and gameplay_seatOccupants.getPlayerPresence and gameplay_seatOccupants.getPlayerPresence(tonumber(p) or 0) end)
+  if ok and type(pr) == 'table' then return pr end
+  return nil
+end
+-- seatless (old mod) cars: vid -> the player index who drives it (the game has no seats in them; DARS tracks it)
+SEATLESS_DRIVER = SEATLESS_DRIVER or {}
+SEATLESS_DRIVER_HOLD = SEATLESS_DRIVER_HOLD or {}   -- vid -> os.clock until which the tracked (about to enter) driver is kept
 -- the player whose walking unicycle is vid (nil when it isn't any active player's)
 function darsWalkerPlayer(vid)
   if not vid then return nil end

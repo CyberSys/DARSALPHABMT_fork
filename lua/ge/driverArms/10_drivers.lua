@@ -127,6 +127,9 @@ function pickAICars(pid, pc)
     -- (multiseat: every player's own driven car skipped - a passenger's car / a car waiting for his seat kept)
     local pv = okI and vid and PLAYER_VIDS[vid] or nil
     local skip = pv ~= nil and not PAX_VIDS[vid] and not WAIT_VIDS[vid]
+    -- (a seatless car with local players in it is DARS's own driver / passenger places - never an AI driver's, even
+    -- while its driver is on foot about to get in)
+    if not skip and pv ~= nil and SEATLESS_DRIVER and SEATLESS_DRIVER[vid] ~= nil then skip = true end
     if okI and vid and not skip then
       local active = true
       pcall(function() active = v:getActive() ~= false end)
@@ -199,6 +202,9 @@ function preRenderAll(dtReal, dtSim)
   local pveh0 = getPlayerVehicle and getPlayerVehicle(0)
   local pid = pveh0 and pveh0:getId()
   local players = darsPlayers()
+  -- (seatless old cars: the first player in one drives it, the others get their own made-up passenger places - before
+  -- the player contexts are picked this frame)
+  if darsSeatlessTick then pcall(darsSeatlessTick, players) end
   -- (multiseat: every active player's vehicle change - the car he left must not keep a frozen driver: hide it now
   -- (an AI / traffic car gets its driver back below if it's picked); left on foot: that car is empty, no driver in
   -- it at all until he gets back in)
@@ -250,6 +256,7 @@ function preRenderAll(dtReal, dtSim)
   -- the players' drivers (one context each: own car / unicycle or a passenger seat)
   PLAYER_VIDS, PAX_VIDS, WAIT_VIDS = {}, {}, {}
   local playersCtx = {}
+  local usedCtx = {}
   for _, p in ipairs(players) do
     local pveh = darsPlayerVeh(p)
     local pvid = pveh and pveh:getId()
@@ -298,6 +305,16 @@ function preRenderAll(dtReal, dtSim)
     else
       if PAX_BY[p] then paxLeave(p) end
     end
+    -- (never share one driver context between two players: if two resolved to the same car's context, the later one
+    -- gets a passenger context of his own - shared state broke the driver model and the camera)
+    if pc and usedCtx[pc] and usedCtx[pc] ~= p then
+      local pv2 = paxCtxs[p]
+      if not pv2 then pv2 = newCtx(); paxCtxs[p] = pv2 end
+      PAX_BY[p] = { vid = pvid, ctx = pv2 }
+      if not PLAYER_VIDS[pvid] then PLAYER_VIDS[pvid] = p; PAX_VIDS[pvid] = true end
+      pc = pv2
+    end
+    if pc then usedCtx[pc] = p end
     if pc then
       playerCtxs[p] = pc
       if p == 0 then playerCtx = pc end
@@ -619,13 +636,18 @@ function fbdTick()
         -- (you in another seat - a passenger: the full-body camera is the driver's seat's; that seat's own camera kept)
         local ps, pcn
         if passengerSeatOf then local okPS; okPS, ps, pcn = pcall(passengerSeatOf, vid, p); if not okPS then ps = nil end end
-        if ps then on = false end
+        local fakeSeat = darsIsFakeSeat and darsIsFakeSeat(ps) or false
+        -- (a passenger in a real seat: the seat's own occupant camera (the game's); in one of DARS's made-up seats
+        -- (seatless old cars): our full-body camera, shifted to that seat by getPaxSeatOffset)
+        if ps and not fakeSeat then on = false end
         mine.hidden = not on
         local active = core_camera.getActiveCamName and core_camera.getActiveCamName(p)
-        if ps then
+        if ps and fakeSeat then
+          st.vid, st.want = vid, 0
+          if on and active ~= FBD_CAM then pcall(core_camera.setByName, p, FBD_CAM) end
+        elseif ps then
           st.vid, st.want = vid, 0
           local pname = pcn or ('occupant.' .. tostring(ps))
-          if ps == PAX_FAKE_SEAT then pname = 'driver' end                 -- (the made-up back seat: no camera of its own)
           if active == FBD_CAM then pcall(core_camera.setByName, p, pname) end
           -- (that seat's camera given your field of view too (the DARS camera page), as the full-body camera has it)
           local pc = cams[pname]

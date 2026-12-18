@@ -184,6 +184,8 @@ KEY BINDINGS (Options > Controls, search "DARS")
   - DARS: crouch / slide on foot
   - DARS: emote wheel (on foot) / play emote (on foot)
   - DARS: next / previous weapon, fire, aim (hold), reload, change weapon (mouse wheel) - on foot
+  - DARS: pull a player out of a car and take his place (on foot) - Y by default; all multiseat
+    players can bind it on their own device
 
 ================================================================================
 LOCAL MULTISEAT (split screen / several monitors, up to 4 players)
@@ -203,6 +205,15 @@ LOCAL MULTISEAT (split screen / several monitors, up to 4 players)
     reach are his own; the camera's field of view / distance settings stay shared.
   - Passengers: riding another player's / an AI car draws your character in your seat with that
     seat's own camera, separate from the driver's model.
+  - Getting into a car where another player sits: DARS picks a FREE place - the driver's if it is
+    free, else a free passenger seat. Old cars without a seat system get made-up passenger places
+    behind / across from the driver (up to 3: dars_rear, dars_rear2, dars_rear3), each with its own
+    view; only the driver's controls work for the driver (passengers' driving controls are blocked).
+    If the driver leaves or is pulled out, the first remaining player takes the wheel. A full car
+    says so instead of putting a player into another's seat.
+  - Pull a player out (GTA style): "DARS: pull a player out of a car and take his place (on foot)"
+    - Y on the keyboard by default (bindable per device in Controls) - next to an occupied car pulls
+    the driver (else the passenger) out with a shove and takes that place. Works for all 4 players.
   - Single player behaves as before (player 0).
 
 ================================================================================
