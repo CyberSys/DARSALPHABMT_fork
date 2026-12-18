@@ -129,3 +129,21 @@ VERTEX (position), NORMAL (its own source) and TEXCOORD (UV0 source) indices, sp
 keeps skin weights on the position index. Duplicate Mixamo primitives now choose the material that fits
 the triangle's region (SWAT head -> Soldier_head6 / Soldier_head_diffuse). All 29 skins re-baked, validated
 with corrected counts and uv+nrm checks; Blender previews (gasmask, swat, elizabeth, james) render clean.
+
+SHOOTING FIX + REAL WEAPON MODELS (2026-12-18)
+----------------------------------------------
+Shooting:
+  - driverArmsWeaponFire was unbound by default (LMB was only driverArmsUse -> clicking did nothing with
+    the gun out). mouse_driverArms.json now binds button0 to fire as well (Use ignores while gun drawn);
+    new keyboard_driverArms.json binds reload to G. README / action descriptions updated.
+  - fire() appended the sound index even when sfxN == 1 -> 'sniper_shot1' / 'shotgun_shot1' did not exist
+    (FMOD preload errors, no shot sound). Now the index is only added when sfxN > 1.
+Weapon models (7 placeholders replaced; original Pistol unchanged):
+  - Sketchfab CC-BY models imported/adapted in live Blender (blender_weapon_export.py): Desert Eagle
+    Pistol (steingames), Micro Uzi (FFeller), HK MP5-Submachine Gun (BravoCastle), AK-47 Game Ready
+    (billyjackman3d), M4A1 Carbine (MrM0lten), Modern Sniper Rifle Free Lowpoly (dan741vlasov), Mossberg
+    500 low-poly (skaf13) - credits in CREDITS-weapons.txt.
+  - Normalized to the DARS gun frame, decimated to 3.4-6k tris each, split into body/slide/trigger/
+    lever/mag (real mags/bolts/pump where the model has them, tiny hidden dummies otherwise), textures
+    exported (17 files, 20 per-weapon materials dars_weapon_<key>) and injected into skin.dae, racer.dae
+    and all 29 character DAEs. Lua WEAPONS table muzzle/sight/foregrip values updated; validate ALL OK.

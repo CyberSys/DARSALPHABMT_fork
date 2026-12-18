@@ -147,3 +147,36 @@ input"); visual checks rely on the user looking at the game/Blender and on numer
 - Manifest re-hashed after the commit that pushed the mod to https://github.com/CyberSys/DARSALPHABMT_fork
   (first push commit 540cb19 on main). This texture fix is the next commit on the same branch.
 - Next: user restarts/reloads and checks textures in game; confirm with a screenshot.
+
+## 2026-12-18 19:40 — shooting fixed; placeholder weapons replaced with Sketchfab models
+- Shooting diagnosis in the running game via its built-in MCP (mcp_server on 127.0.0.1:29292, run_lua
+  + getfenv get access to the driverArms E table): weapon draw/fire/tryFire/fire()/healthBullet work
+  (ammo drops, holes/dust spawn, recoil/bloom set). Two real problems found:
+  1) driverArmsWeaponFire / Reload / Next / Prev had NO default bindings (core_input_bindings:
+     getControlForAction returned nil) - the left mouse button was bound only to driverArmsUse, so
+     clicking did nothing while the gun was drawn. Fix: mouse_driverArms.json binds fire to button0
+     (Use is ignored while the pistol is drawn - 44_use.lua busy()), new keyboard_driverArms.json binds
+     reload to G; input action descriptions + README updated.
+  2) fire() built sniper/shotgun sound names as 'sniper_shot1'/'shotgun_shot1' (sfxN=1) while the files
+     are sniper_shot.ogg / shotgun_shot.ogg -> FMOD failed to load. Fix: only append the random index
+     when sfxN > 1.
+- Verified live: all 8 weapons cycle, fire (semi/auto), decrement ammo, make holes; no FMOD errors
+  after the fix; screenshots from the running game (MCP screenshot + CPU VLM check) confirm the M4, AK
+  and Sniper are held correctly (barrel forward, left hand on foregrip, textured real models).
+- 7 placeholder weapons replaced with CC-BY models from Sketchfab downloaded/imported through Blender
+  MCP (one model at a time in the live Blender, each inspected and rendered to weapon_previews/):
+  deagle = Desert Eagle Pistol (steingames), micro = Micro Uzi (FFeller), mp5 = HK MP5-Submachine Gun
+  (BravoCastle), ak = AK-47 Game Ready (billyjackman3d), m4 = M4A1 Carbine (MrM0lten),
+  sniper = Modern Sniper Rifle Free Lowpoly (dan741vlasov), shotgun = Mossberg500 Shotgun low-poly
+  (skaf13). Credits in CREDITS-weapons.txt.
+- Adaptation: blender_weapon_export.py normalizes orientation/scale/origin (authoring x right, y forward,
+  z up), decimates to 3.4-6k tris (total ~33k tris per character), splits real pieces (separate mags on
+  micro/mp5/ak/m4/sniper, slide/bolt on deagle/micro/mp5/ak, pump forend on shotgun; tiny hidden dummies
+  for pieces a model does not have), converts to the game gun frame + bone-local hold frames, exports
+  textures (17 files, downscaled to 1024) and material map (20 materials dars_weapon_<key>).
+- add_weapons.py extended: per-weapon material names/textures (weapon_materials.json), writes material
+  defs to DAE + materials JSON, copies textures to pistol/. Re-injected into skin.dae, racer.dae and all
+  29 skins (80 s); Lua WEAPONS meta updated to the new geometry (muzzles, sights, foregrips); validate.py
+  ALL OK (micro muzzleY threshold adjusted). tools/skins synced (add_weapons, blender_weapon_export,
+  validate, weapon_models/, README), CREDITS-weapons.txt added, README controls updated.
+- In-game live test left the game paused with the weapon put away; needs user restart/check for bindings.

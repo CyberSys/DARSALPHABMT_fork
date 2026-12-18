@@ -167,8 +167,9 @@ ON FOOT
   - Crouch with a tap; held while running, he slides ("DARS: crouch / slide on foot"). The dive.
   - Swimming in deep water.
   - Emotes: hold "DARS: emote wheel", point at an emote, let go.
-  - The pistol: draw it with the mouse wheel ("DARS: change weapon"), aim with the right mouse button,
-    fire, reload. Holes and dust on what you hit.
+  - Weapons: draw/holster with the mouse wheel ("DARS: change weapon"), aim with the right mouse button,
+    fire with the left mouse button, reload with G ("DARS: reload"), switch between the 8 weapons with
+    the wheel or the next / previous weapon keys. Holes and dust on what you hit.
   - Health: hard knocks hurt him; the health bars are optional.
   - Knocked over by a car, a shove or a fall: a physics body with muscles and reactions - limp, then
     trying to get up; catching his fall, rolling, protecting his head; flailing on a long fall. After

@@ -106,7 +106,7 @@ for fp in ('walker_skin/skin.dae', 'walker_skin/racer.dae'):
         geom = doc.geometries[mesh + '_body-mesh']
         pos = geom.sources[geom.vertex_pos_source].reshape(-1, 3) - rg
         # Y range must be forward-dominant (muzzle > 0), Z must have the body below (grip) positive
-        need_y = 0.10 if wid == 'pistol' else 0.15
+        need_y = 0.10 if wid in ('pistol', 'micro') else 0.15
         if not (pos[:, 1].max() > need_y and pos[:, 2].max() > 0.08 and pos[:, 2].min() < -0.02):
             errs.append(fp + ' weapon ' + wid + ' body orientation wrong: ' + str(pos.min(0)) + str(pos.max(0)))
 

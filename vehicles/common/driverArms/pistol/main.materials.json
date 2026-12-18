@@ -497,5 +497,482 @@
    {},
    {}
   ]
+ },
+ "dars_weapon_deagle_m0": {
+  "name": "dars_weapon_deagle_m0",
+  "mapTo": "dars_weapon_deagle_m0",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_deagle_m0.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.6,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_deagle_m1": {
+  "name": "dars_weapon_deagle_m1",
+  "mapTo": "dars_weapon_deagle_m1",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_deagle_m1.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_deagle_m2": {
+  "name": "dars_weapon_deagle_m2",
+  "mapTo": "dars_weapon_deagle_m2",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "roughnessFactor": 0.6,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_micro_m0": {
+  "name": "dars_weapon_micro_m0",
+  "mapTo": "dars_weapon_micro_m0",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_micro_m0.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_micro_m1": {
+  "name": "dars_weapon_micro_m1",
+  "mapTo": "dars_weapon_micro_m1",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_micro_m1.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_micro_m2": {
+  "name": "dars_weapon_micro_m2",
+  "mapTo": "dars_weapon_micro_m2",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_micro_m2.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_micro_m3": {
+  "name": "dars_weapon_micro_m3",
+  "mapTo": "dars_weapon_micro_m3",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_micro_m3.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_micro_m4": {
+  "name": "dars_weapon_micro_m4",
+  "mapTo": "dars_weapon_micro_m4",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_micro_m4.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_mp5_m0": {
+  "name": "dars_weapon_mp5_m0",
+  "mapTo": "dars_weapon_mp5_m0",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_mp5_m0.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.18,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_ak_m0": {
+  "name": "dars_weapon_ak_m0",
+  "mapTo": "dars_weapon_ak_m0",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_ak_m0.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_m4_m0": {
+  "name": "dars_weapon_m4_m0",
+  "mapTo": "dars_weapon_m4_m0",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_m4_m0.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_m4_m1": {
+  "name": "dars_weapon_m4_m1",
+  "mapTo": "dars_weapon_m4_m1",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_m4_m1.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_m4_m2": {
+  "name": "dars_weapon_m4_m2",
+  "mapTo": "dars_weapon_m4_m2",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_m4_m2.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_m4_m3": {
+  "name": "dars_weapon_m4_m3",
+  "mapTo": "dars_weapon_m4_m3",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_m4_m3.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_m4_m4": {
+  "name": "dars_weapon_m4_m4",
+  "mapTo": "dars_weapon_m4_m4",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_m4_m4.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_sniper_m0": {
+  "name": "dars_weapon_sniper_m0",
+  "mapTo": "dars_weapon_sniper_m0",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_sniper_m0.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_sniper_m1": {
+  "name": "dars_weapon_sniper_m1",
+  "mapTo": "dars_weapon_sniper_m1",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "roughnessFactor": 0.821,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_sniper_m2": {
+  "name": "dars_weapon_sniper_m2",
+  "mapTo": "dars_weapon_sniper_m2",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.8,
+     0.8,
+     0.8,
+     1.0
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.852
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_sniper_m3": {
+  "name": "dars_weapon_sniper_m3",
+  "mapTo": "dars_weapon_sniper_m3",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_sniper_m3.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "dars_weapon_shotgun_m0": {
+  "name": "dars_weapon_shotgun_m0",
+  "mapTo": "dars_weapon_shotgun_m0",
+  "class": "Material",
+  "version": 1.5,
+  "materialTag0": "beamng",
+  "materialTag1": "vehicle",
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/common/driverArms/pistol/weapon_shotgun_m0.color.png",
+    "baseColorFactor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.55
+   },
+   {},
+   {},
+   {}
+  ]
  }
 }

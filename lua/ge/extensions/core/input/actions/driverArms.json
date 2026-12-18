@@ -80,7 +80,7 @@
     "onDown": "if driverArms and driverArms.weaponFire then driverArms.weaponFire(true) end",
     "onUp": "if driverArms and driverArms.weaponFire then driverArms.weaponFire(false) end",
     "title": "DARS: fire (on foot)",
-    "desc": "On foot, a weapon drawn: fires it at the crosshair (automatic weapons fire while held)"
+    "desc": "On foot, a weapon drawn: fires it at the crosshair (left mouse button by default; automatic weapons fire while held)"
   },
   "driverArmsWeaponAim": {
     "cat": "vehicle",
@@ -89,7 +89,7 @@
     "onDown": "if driverArms and driverArms.weaponAim then driverArms.weaponAim(true) end",
     "onUp": "if driverArms and driverArms.weaponAim then driverArms.weaponAim(false) end",
     "title": "DARS: aim (hold, on foot)",
-    "desc": "On foot, a weapon drawn: hold to aim down its sights"
+    "desc": "On foot, a weapon drawn: hold to aim down its sights (right mouse button by default)"
   },
   "driverArmsWeaponReload": {
     "cat": "vehicle",
@@ -97,7 +97,7 @@
     "ctx": "elua",
     "onDown": "if driverArms and driverArms.weaponReload then driverArms.weaponReload() end",
     "title": "DARS: reload (on foot)",
-    "desc": "On foot, a weapon drawn: reloads it"
+    "desc": "On foot, a weapon drawn: reloads it (G by default)"
   },
   "driverArmsWeaponScroll": {
     "cat": "vehicle",

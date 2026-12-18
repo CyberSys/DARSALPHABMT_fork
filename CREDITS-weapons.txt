@@ -1,0 +1,42 @@
+Weapon models added to DARS (Combat Pistol, Micro SMG, SMG, Assault Rifle AK, Assault Rifle M4,
+Sniper Rifle, Combat Shotgun)
+=====================================================================================================
+The seven non-default weapons use models downloaded from Sketchfab under the Creative Commons
+Attribution licence (CC BY 4.0), adapted for DARS in Blender 5 (normalized to the DARS gun frame,
+decimated to 3.4k-6k triangles, split into body/slide/trigger/lever/mag pieces, re-exported with
+their original textures). The original mod Pistol is unchanged.
+
+1. Combat Pistol (Desert Eagle)
+   "Desert Eagle Pistol" by steingames
+   https://sketchfab.com/3d-models/desert-eagle-pistol-dc0c2fab66b1432e8ecf6b0e87632408
+   Licence: CC Attribution 4.0
+
+2. Micro SMG (Micro Uzi)
+   "Micro Uzi" by FFeller
+   https://sketchfab.com/3d-models/micro-uzi-b63e34393404494b9463db6111932961
+   Licence: CC Attribution 4.0
+
+3. SMG (MP5)
+   "HK MP5-Submachine Gun" by BravoCastle
+   https://sketchfab.com/3d-models/hk-mp5-submachine-gun-2c33b8da855b46ff90ba89665f607816
+   Licence: CC Attribution 4.0
+
+4. Assault Rifle (AK)
+   "AK-47 - Game Ready Assault Rifle Weapon" by billyjackman3d
+   https://sketchfab.com/3d-models/ak-47-game-ready-assault-rifle-weapon-dc58144409534abbb60970638d171f9f
+   Licence: CC Attribution 4.0
+
+5. Assault Rifle (M4)
+   "M4A1 Carbine" by MrM0lten
+   https://sketchfab.com/3d-models/m4a1-carbine-9bb8f18ad94d4b468e447a2d43bd08b9
+   Licence: CC Attribution 4.0
+
+6. Sniper Rifle
+   "Modern Sniper Rifle | Free Lowpoly" by dan741vlasov
+   https://sketchfab.com/3d-models/modern-sniper-rifle-free-lowpoly-45c99509f1ee4c2a8c9c3336d3e2ff5a
+   Licence: CC Attribution 4.0
+
+7. Combat Shotgun
+   "Mossberg500 Shotgun low-poly" by skaf13
+   https://sketchfab.com/3d-models/mossberg500-shotgun-low-poly-5ae38a34bfed4c91a3dbe78aaea51790
+   Licence: CC Attribution 4.0

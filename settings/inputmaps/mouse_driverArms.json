@@ -11,6 +11,10 @@
       "control": "button1"
     },
     {
+      "action": "driverArmsWeaponFire",
+      "control": "button0"
+    },
+    {
       "action": "driverArmsUse",
       "control": "button0"
     }

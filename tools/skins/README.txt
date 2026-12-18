@@ -31,19 +31,25 @@ bake_skin.py         Mixamo .dae -> DARS character .dae:
                          textures/ and writes <id>.materials.json
                        - writes <id>.json with meshPrefix
 bake_all.py          runs bake_skin + add_weapons for the whole R:\TMP\3D\DAE folder.
-weapons.py           the weapon models: boxes/cylinders authored in the Blender frame (x right, y forward,
-                     z up, grip down), converted to the DARS gun frame (x right, y forward, z DOWN), mirrored
-                     winding; each moving part is stored in its own bone-local frame = inverse of its hold
-                     frame from driverArms_data/pistol.json. 5 parts per weapon: body/slide/trigger/lever/mag.
-blender_weapons.py   runs INSIDE the live Blender (Blender MCP execute_code): builds each weapon as real mesh
-                     objects, one weapon at a time (previous ones removed), shows it, frames the camera, reads
-                     the meshes back and writes weapon_models/weapons_local.json. Leaves the AK on screen.
+weapons.py           LEGACY procedural placeholder weapons (boxes/cylinders) - kept only for reference; the
+                     current weapon models are real Sketchfab assets (CC BY, see CREDITS-weapons.txt).
+blender_weapon_export.py
+                     runs INSIDE the live Blender (Blender MCP execute_code) on the currently imported
+                     Sketchfab model: normalizes it to the DARS authoring frame (x right, y forward, z up),
+                     decimates to a triangle budget, splits body/slide/trigger/lever/mag by object/material/
+                     island rules, converts to the game gun frame (z DOWN, mirrored winding) and to each
+                     DarsGun* bone-local frame (inverse hold frame from pistol.json), saves the base-colour
+                     textures and writes weapon_work/<id>.json. Merged to weapon_models/weapons_local.json +
+                     weapon_materials.json (20 materials, 17 textures).
+weapon_models/       the exported weapon geometry (weapons_local.json), material map (weapon_materials.json)
+                     and textures used by add_weapons.py.
 add_weapons.py       injects weapons_local.json into a character DAE. The mod's own pistol is stored in the
                      character's REST-WORLD (bind) space around the right hand with IBM = translate(-DarsGun
                      rest): we do the same: bind vertex = DarsGun rest of THIS file + part-local vertex,
                      controller joint = that part's DarsGun* bone, IBM = translate(-DarsGun rest), weights 1.
                      So T_bone * IBM * v_bind = T_gun * P_part * local = the authored gun-frame vertex.
-                     Also adds the 3 weapon materials (metal/polymer/wood) to the materials JSON.
+                     Adds one material per weapon material key (dars_weapon_<key>) to the DAE and to the
+                     materials JSON, and installs the textures into vehicles/common/driverArms/pistol/.
 make_sounds.py       synthesises smg_shot_1..3, rifle_shot_1..2, sniper_shot, shotgun_shot (.ogg).
 fix_accessors.py     post-pass: gives stride-16 bind accessors their <param name="TRANSFORM" type="float4x4"/>
                      (pycollada/Blender 5.3 requires it; BeamNG did not).
@@ -73,9 +79,14 @@ Adding a character
 
 Adding / changing a weapon
 --------------------------
-1. Edit weapons.py (the Blender-frame geometry + the WEAPONS list with muzzleY, muzzleZ, rearY, sightZ, left).
-2. Re-run blender_weapons.py inside live Blender (rebuilds + exports weapons_local.json).
-3. Re-run add_weapons.py on walker_skin/skin.dae, walker_skin/racer.dae and every skins/<id>/<id>.dae with
-   prefix '<id>_' (or re-run bake_all.py), and update the WEAPONS table in lua/ge/driverArms/34_pistol.lua
-   (mesh, mag, gap, auto, pellets, range, dmgK, spread, bloom, recoil, ads, fov, sfx, muzzleY/Z, rearY, sightZ,
-   left). Do not inject into skin_drv.dae / racer_drv.dae: those driving models have no DarsGun bones/gun.
+1. Find a CC-BY model on Sketchfab through Blender MCP search_assets/import_asset.
+2. Run blender_weapon_export.py inside live Blender with a CFG for that model (normalization rotation,
+   origin pivot, island/object/material part rules, decimation budget, meta values), then merge the
+   weapon_work/<id>.json entries into weapon_models/weapons_local.json + weapon_materials.json.
+3. Re-inject with add_weapons.inject into walker_skin/skin.dae, walker_skin/racer.dae and every
+   skins/<id>/<id>.dae (prefix '<id>_', materials JSON of that skin), update the WEAPONS table in
+   lua/ge/driverArms/34_pistol.lua (mesh, mag, gap, auto, pellets, range, dmgK, spread, bloom, recoil, ads,
+   fov, sfx, muzzleY/Z, rearY, sightZ, left). Do not inject into skin_drv.dae / racer_drv.dae: those
+   driving models have no DarsGun bones/gun.
+Weapon controls: mouse wheel draws / cycles, right mouse button aims, left mouse button fires, G reloads
+(see settings/inputmaps/mouse_driverArms.json and keyboard_driverArms.json).

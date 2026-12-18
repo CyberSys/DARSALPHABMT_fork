@@ -24,6 +24,35 @@ WEAPONS_JSON = os.path.join(HERE, 'weapon_models', 'weapons_local.json')
 
 BONE = {'body': 'DarsGunBody', 'slide': 'DarsGunSlide', 'trigger': 'DarsGunTrigger', 'lever': 'DarsGunLever', 'mag': 'DarsGunMag'}
 MATS = {'metal': 'dars_weapon_metal', 'polymer': 'dars_weapon_polymer', 'wood': 'dars_weapon_wood'}
+WM_JSON = os.path.join(HERE, 'weapon_models', 'weapon_materials.json')
+WM_TEXDIR = os.path.join(HERE, 'weapon_models', 'textures')
+
+
+def load_weapon_materials():
+    if os.path.isfile(WM_JSON):
+        with open(WM_JSON, encoding='utf-8') as f:
+            return json.load(f)
+    return {}
+
+
+def mat_name(key, wm=None):
+    if wm and key in wm:
+        return wm[key].get('name', 'dars_weapon_' + key)
+    return MATS.get(key, 'dars_weapon_' + key)
+
+
+def install_weapon_textures(folder):
+    import shutil
+    os.makedirs(folder, exist_ok=True)
+    if not os.path.isdir(WM_TEXDIR):
+        return
+    for fn in os.listdir(WM_TEXDIR):
+        src = os.path.join(WM_TEXDIR, fn)
+        dst = os.path.join(folder, fn)
+        if os.path.isfile(src):
+            same = os.path.isfile(dst) and open(src, 'rb').read() == open(dst, 'rb').read()
+            if not same:
+                shutil.copy2(src, dst)
 
 
 def e(tag, **attrs):
@@ -86,27 +115,47 @@ def material_entry(name, tex, rough, metal):
 def write_materials(mats_path, texture_url):
     with open(mats_path, encoding='utf-8') as f:
         d = json.load(f)
-    addm = {
-        'dars_weapon_metal': material_entry('dars_weapon_metal', texture_url + 'weapon_metal.color.png', 0.42, 0.85),
-        'dars_weapon_polymer': material_entry('dars_weapon_polymer', texture_url + 'weapon_polymer.color.png', 0.72, 0.05),
-        'dars_weapon_wood': material_entry('dars_weapon_wood', texture_url + 'weapon_wood.color.png', 0.62, 0.0),
-    }
+    wm = load_weapon_materials()
+    addm = {}
+    if wm:
+        for key, info in wm.items():
+            name = info.get('name', 'dars_weapon_' + key)
+            stage = {}
+            if info.get('texture'):
+                stage['baseColorMap'] = texture_url + info['texture']
+                stage['baseColorFactor'] = [1, 1, 1, 1]
+            else:
+                c = info.get('color') or [0.5, 0.5, 0.5, 1.0]
+                stage['baseColorFactor'] = [c[0], c[1], c[2], 1.0]
+            stage['roughnessFactor'] = info.get('roughness', 0.45)
+            stage['metallicFactor'] = info.get('metallic', 0.55)
+            addm[name] = {'name': name, 'mapTo': name, 'class': 'Material', 'version': 1.5,
+                          'materialTag0': 'beamng', 'materialTag1': 'vehicle',
+                          'Stages': [stage, {}, {}, {}]}
+    else:
+        addm = {
+            'dars_weapon_metal': material_entry('dars_weapon_metal', texture_url + 'weapon_metal.color.png', 0.42, 0.85),
+            'dars_weapon_polymer': material_entry('dars_weapon_polymer', texture_url + 'weapon_polymer.color.png', 0.72, 0.05),
+            'dars_weapon_wood': material_entry('dars_weapon_wood', texture_url + 'weapon_wood.color.png', 0.62, 0.0),
+        }
     changed = False
     for k, v in addm.items():
-        if k not in d:
-            d[k] = v; changed = True
+        if d.get(k) != v:
+            d[k] = v
+            changed = True
     if changed:
         with open(mats_path, 'w', encoding='utf-8') as f:
             json.dump(d, f, indent=1)
 
 
-def ensure_material_defs(root):
+def ensure_material_defs(root, mat_names=None):
     effects = root.find(NS + 'library_effects')
     materials = root.find(NS + 'library_materials')
     if effects is None or materials is None:
         return
     have = {m.attrib['id'] for m in materials}
-    for key, name in MATS.items():
+    names = mat_names if mat_names is not None else list(MATS.values())
+    for name in names:
         if name in have:
             continue
         ef = add(effects, 'effect', id=name + '-fx')
@@ -193,7 +242,15 @@ def inject(path, mats_path=None, tex_url='/vehicles/common/driverArms/pistol/', 
     geoms = root.find(NS + 'library_geometries')
     ctrls = root.find(NS + 'library_controllers')
     scene = root.find(NS + 'library_visual_scenes/' + NS + 'visual_scene')
-    ensure_material_defs(root)
+    wm = load_weapon_materials()
+    used_names = []
+    for w_ in weapons.values():
+        for part_ in w_['parts'].values():
+            for mat_, tri_ in part_['tris']:
+                nm_ = mat_name(mat_, wm)
+                if nm_ not in used_names:
+                    used_names.append(nm_)
+    ensure_material_defs(root, used_names)
     nw = all_node_world(scene)
     # DarsGun rest position in THIS file
     rg = nw.get('DarsGunBody')
@@ -254,7 +311,7 @@ def inject(path, mats_path=None, tex_url='/vehicles/common/driverArms/pistol/', 
             syms = []
             for mat, tl in by_mat.items():
                 sym = 'm%d' % len(syms)
-                syms.append((sym, MATS[mat]))
+                syms.append((sym, mat_name(mat, wm)))
                 tr = add(me, 'triangles', material=sym, count=len(tl))
                 add(tr, 'input', semantic='VERTEX', source='#' + mesh + '-vtx', offset='0')
                 add(tr, 'input', semantic='NORMAL', source='#' + mesh + '-nrm', offset='0')
@@ -314,9 +371,12 @@ if __name__ == '__main__':
             for pair in p.split('|'):
                 pass
     base = r'R:\R@M\Install\ForBeamNG\mods\unpacked\DARSALPHABMT\vehicles\common\driverArms'
-    make_textures(os.path.join(base, 'pistol'))
+    if os.path.isdir(WM_TEXDIR):
+        install_weapon_textures(os.path.join(base, 'pistol'))
+    else:
+        make_textures(os.path.join(base, 'pistol'))
     mats = os.path.join(base, 'pistol', 'main.materials.json')
-    files = args or [os.path.join(base, 'walker_skin', f) for f in ('skin.dae', 'skin_drv.dae', 'racer.dae', 'racer_drv.dae')]
+    files = args or [os.path.join(base, 'walker_skin', f) for f in ('skin.dae', 'racer.dae')]
     for fp in files:
         print('inject', fp)
         inject(fp, mats, prefix=prefix)

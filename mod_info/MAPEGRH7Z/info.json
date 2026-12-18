@@ -37,11 +37,15 @@
         ],
         [
             "CHANGES-skins-weapons.txt",
-            "c04b046b8078a3ee"
+            "fbf228783fa216e6"
         ],
         [
             "CREDITS-gear.txt",
             "c027dab4c5344d65"
+        ],
+        [
+            "CREDITS-weapons.txt",
+            "d0b686bc3ade3f41"
         ],
         [
             "LICENSE-dm_control.txt",
@@ -53,11 +57,11 @@
         ],
         [
             "MODLOG.md",
-            "c3cb43ced9e13fee"
+            "ff2afa90c15a53d5"
         ],
         [
             "README.txt",
-            "1c38c40f38c8cfbd"
+            "a6c367827cb93d91"
         ],
         [
             "art/driverArms/camfx_vignette.png",
@@ -861,7 +865,7 @@
         ],
         [
             "lua/ge/driverArms/34_pistol.lua",
-            "d020376677f7a972"
+            "60ffaccfdec98d53"
         ],
         [
             "lua/ge/driverArms/35_health.lua",
@@ -921,7 +925,7 @@
         ],
         [
             "lua/ge/extensions/core/input/actions/driverArms.json",
-            "fff7d08ad9e41f13"
+            "c30e1b6c7d8ff834"
         ],
         [
             "lua/ge/extensions/driverArms.lua",
@@ -936,16 +940,20 @@
             "876304b7a6f375e4"
         ],
         [
+            "settings/inputmaps/keyboard_driverArms.json",
+            "cdc1e5cf444cfcf5"
+        ],
+        [
             "settings/inputmaps/mouse_driverArms.json",
-            "e1bce752ba65ff1b"
+            "7199ecf2d62d49c1"
         ],
         [
             "tools/skins/README.txt",
-            "1905299b34554cfb"
+            "8e2ff0bb4932e062"
         ],
         [
             "tools/skins/add_weapons.py",
-            "c2afd3340e5855bb"
+            "30d3a2c9b9a4d98c"
         ],
         [
             "tools/skins/bake_all.py",
@@ -954,6 +962,10 @@
         [
             "tools/skins/bake_skin.py",
             "fa5a158603af59f1"
+        ],
+        [
+            "tools/skins/blender_weapon_export.py",
+            "2dcd01db819b4c40"
         ],
         [
             "tools/skins/blender_weapons.py",
@@ -981,7 +993,83 @@
         ],
         [
             "tools/skins/validate.py",
-            "1d6faf27e77154e9"
+            "078d1de32d0cc998"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_ak_m0.color.png",
+            "1a8602f8513a1027"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_deagle_m0.color.png",
+            "b2f9783202909129"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_deagle_m1.color.png",
+            "b2f9783202909129"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_m4_m0.color.png",
+            "d63a6ba520f7f831"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_m4_m1.color.png",
+            "d7a51ec95bdd2142"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_m4_m2.color.png",
+            "e6598dbe45a12687"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_m4_m3.color.png",
+            "106f9f6b8c148abb"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_m4_m4.color.png",
+            "5ce43b8c130a3757"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_micro_m0.color.png",
+            "9245ae08efcb1d48"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_micro_m1.color.png",
+            "621ffa082d3e3a4b"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_micro_m2.color.png",
+            "dac9d86d99f44bf1"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_micro_m3.color.png",
+            "7182ea152d38a3b5"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_micro_m4.color.png",
+            "5b513858bf69f133"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_mp5_m0.color.png",
+            "729eb9687a4d8efd"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_shotgun_m0.color.png",
+            "5253754ec4d79ab7"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_sniper_m0.color.png",
+            "1106d7d9ef0c0624"
+        ],
+        [
+            "tools/skins/weapon_models/textures/weapon_sniper_m3.color.png",
+            "d3f9a80e1b3c300b"
+        ],
+        [
+            "tools/skins/weapon_models/weapon_materials.json",
+            "75a2c306f28f4996"
+        ],
+        [
+            "tools/skins/weapon_models/weapons_local.json",
+            "f19b4d244da9f022"
         ],
         [
             "tools/skins/weapons.py",
@@ -1337,7 +1425,7 @@
         ],
         [
             "vehicles/common/driverArms/pistol/main.materials.json",
-            "28b2a984eca6bed3"
+            "6dd2bc06f0b0a674"
         ],
         [
             "vehicles/common/driverArms/pistol/muzzle_1.color.png",
@@ -1372,12 +1460,80 @@
             "3193ffced444553b"
         ],
         [
+            "vehicles/common/driverArms/pistol/weapon_ak_m0.color.png",
+            "1a8602f8513a1027"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_deagle_m0.color.png",
+            "b2f9783202909129"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_deagle_m1.color.png",
+            "b2f9783202909129"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_m4_m0.color.png",
+            "d63a6ba520f7f831"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_m4_m1.color.png",
+            "d7a51ec95bdd2142"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_m4_m2.color.png",
+            "e6598dbe45a12687"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_m4_m3.color.png",
+            "106f9f6b8c148abb"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_m4_m4.color.png",
+            "5ce43b8c130a3757"
+        ],
+        [
             "vehicles/common/driverArms/pistol/weapon_metal.color.png",
             "fc33412423e06252"
         ],
         [
+            "vehicles/common/driverArms/pistol/weapon_micro_m0.color.png",
+            "9245ae08efcb1d48"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_micro_m1.color.png",
+            "621ffa082d3e3a4b"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_micro_m2.color.png",
+            "dac9d86d99f44bf1"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_micro_m3.color.png",
+            "7182ea152d38a3b5"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_micro_m4.color.png",
+            "5b513858bf69f133"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_mp5_m0.color.png",
+            "729eb9687a4d8efd"
+        ],
+        [
             "vehicles/common/driverArms/pistol/weapon_polymer.color.png",
             "4ea4b13db4d29df3"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_shotgun_m0.color.png",
+            "5253754ec4d79ab7"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_sniper_m0.color.png",
+            "1106d7d9ef0c0624"
+        ],
+        [
+            "vehicles/common/driverArms/pistol/weapon_sniper_m3.color.png",
+            "d3f9a80e1b3c300b"
         ],
         [
             "vehicles/common/driverArms/pistol/weapon_wood.color.png",
@@ -1485,7 +1641,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/adam/adam.dae",
-            "5422bad1bc2cc651"
+            "9041f23533b94ec7"
         ],
         [
             "vehicles/common/driverArms/skins/adam/adam.json",
@@ -1493,7 +1649,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/adam/adam.materials.json",
-            "0ea969686967eb41"
+            "0e46f440e9b35082"
         ],
         [
             "vehicles/common/driverArms/skins/adam/textures/Ch08_1001_Diffuse.png",
@@ -1509,7 +1665,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/alex/alex.dae",
-            "aa1022b5634cc1d9"
+            "d1a6086e704dbf82"
         ],
         [
             "vehicles/common/driverArms/skins/alex/alex.json",
@@ -1517,7 +1673,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/alex/alex.materials.json",
-            "e149735b7730d923"
+            "d09edd3f844831a5"
         ],
         [
             "vehicles/common/driverArms/skins/alex/textures/Ch18_1001_Diffuse.png",
@@ -1525,7 +1681,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/brian/brian.dae",
-            "8102f782056c3e27"
+            "9f997549f2a307ae"
         ],
         [
             "vehicles/common/driverArms/skins/brian/brian.json",
@@ -1533,7 +1689,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/brian/brian.materials.json",
-            "bd6028ae7aa0a27b"
+            "043adb03743a14dd"
         ],
         [
             "vehicles/common/driverArms/skins/brian/textures/Ch01_1001_Diffuse.png",
@@ -1541,7 +1697,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/bryce/bryce.dae",
-            "c488f466f5f623c4"
+            "ceaecc94352a1fec"
         ],
         [
             "vehicles/common/driverArms/skins/bryce/bryce.json",
@@ -1549,7 +1705,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/bryce/bryce.materials.json",
-            "ce3190761f5672e3"
+            "1c3e7d7a5172a923"
         ],
         [
             "vehicles/common/driverArms/skins/bryce/textures/Ch42_1001_Diffuse.png",
@@ -1561,7 +1717,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/chad/chad.dae",
-            "607a1734303b4d97"
+            "e4a39f45d7b8b192"
         ],
         [
             "vehicles/common/driverArms/skins/chad/chad.json",
@@ -1569,7 +1725,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/chad/chad.materials.json",
-            "00a7cec03447c849"
+            "c38a29b24a7566cd"
         ],
         [
             "vehicles/common/driverArms/skins/chad/textures/Ch16_1001_Diffuse.png",
@@ -1581,7 +1737,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/david/david.dae",
-            "72c99fdcb81e0d0d"
+            "64a9e23c70d7584d"
         ],
         [
             "vehicles/common/driverArms/skins/david/david.json",
@@ -1589,7 +1745,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/david/david.materials.json",
-            "0b577322508eaff3"
+            "fa00e73b49a3bb1f"
         ],
         [
             "vehicles/common/driverArms/skins/david/textures/Ch28_1001_Diffuse.png",
@@ -1597,7 +1753,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/elizabeth/elizabeth.dae",
-            "090909e48af56b46"
+            "da803312e28e84f4"
         ],
         [
             "vehicles/common/driverArms/skins/elizabeth/elizabeth.json",
@@ -1605,7 +1761,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/elizabeth/elizabeth.materials.json",
-            "45c1b349d5852eab"
+            "f581e173eb8529d7"
         ],
         [
             "vehicles/common/driverArms/skins/elizabeth/textures/Ch26_1001_Diffuse.png",
@@ -1617,7 +1773,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/gasmask/gasmask.dae",
-            "1c9524aff90157dd"
+            "a6cac03503f5fbfd"
         ],
         [
             "vehicles/common/driverArms/skins/gasmask/gasmask.json",
@@ -1625,7 +1781,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/gasmask/gasmask.materials.json",
-            "4a99302fd3313a8c"
+            "f75dfb191a1ef214"
         ],
         [
             "vehicles/common/driverArms/skins/gasmask/textures/Ch35_1001_Diffuse.png",
@@ -1641,7 +1797,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/james/james.dae",
-            "9a50ac2019ddeadf"
+            "64314d6c9334ecb6"
         ],
         [
             "vehicles/common/driverArms/skins/james/james.json",
@@ -1649,7 +1805,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/james/james.materials.json",
-            "deb9b2e8debd08c1"
+            "11ade524a2eca03d"
         ],
         [
             "vehicles/common/driverArms/skins/james/textures/Ch06_1001_Diffuse.png",
@@ -1661,7 +1817,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/jody/jody.dae",
-            "55a9b9e6b5a8aa42"
+            "3c2e5bc4584e6aa0"
         ],
         [
             "vehicles/common/driverArms/skins/jody/jody.json",
@@ -1669,7 +1825,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/jody/jody.materials.json",
-            "c9029739c75e043d"
+            "53f6e8c0409d6f47"
         ],
         [
             "vehicles/common/driverArms/skins/jody/textures/Ch37_1001_Diffuse.png",
@@ -1681,7 +1837,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/joe/joe.dae",
-            "74b14c3402d1c85e"
+            "e31c2bacaa429356"
         ],
         [
             "vehicles/common/driverArms/skins/joe/joe.json",
@@ -1689,7 +1845,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/joe/joe.materials.json",
-            "d245d3205274f31e"
+            "375ddb0b00aef716"
         ],
         [
             "vehicles/common/driverArms/skins/joe/textures/Ch33_1001_Diffuse.png",
@@ -1701,7 +1857,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/josh/josh.dae",
-            "f2492ee29ee21674"
+            "2f2ff6f75715cacf"
         ],
         [
             "vehicles/common/driverArms/skins/josh/josh.json",
@@ -1709,7 +1865,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/josh/josh.materials.json",
-            "cc1c27cc2ed4e42a"
+            "fd1c5b90b4164794"
         ],
         [
             "vehicles/common/driverArms/skins/josh/textures/Ch23_1001_Diffuse.png",
@@ -1721,7 +1877,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/kate/kate.dae",
-            "0acf1d7f1015bd34"
+            "0c66a4f3d4f17254"
         ],
         [
             "vehicles/common/driverArms/skins/kate/kate.json",
@@ -1729,7 +1885,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/kate/kate.materials.json",
-            "03c47f053e36f7c5"
+            "d7daeab637deafad"
         ],
         [
             "vehicles/common/driverArms/skins/kate/textures/Ch21_1001_Diffuse.png",
@@ -1741,7 +1897,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/leonard/leonard.dae",
-            "f407ef1569ea2316"
+            "2cd8a963285728db"
         ],
         [
             "vehicles/common/driverArms/skins/leonard/leonard.json",
@@ -1749,7 +1905,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/leonard/leonard.materials.json",
-            "a9c6a9269e4fa0fb"
+            "331b15333bec4418"
         ],
         [
             "vehicles/common/driverArms/skins/leonard/textures/Ch31_1001_Diffuse.png",
@@ -1761,7 +1917,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/lewis/lewis.dae",
-            "aa8a245a30f3e3a9"
+            "82100413b51b8445"
         ],
         [
             "vehicles/common/driverArms/skins/lewis/lewis.json",
@@ -1769,7 +1925,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/lewis/lewis.materials.json",
-            "146f944b7240898f"
+            "66390db6585c336e"
         ],
         [
             "vehicles/common/driverArms/skins/lewis/textures/Ch12_1001_Diffuse.png",
@@ -1777,7 +1933,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/louise/louise.dae",
-            "1608b16d1a5db8c3"
+            "86a9c51909fa9d28"
         ],
         [
             "vehicles/common/driverArms/skins/louise/louise.json",
@@ -1785,7 +1941,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/louise/louise.materials.json",
-            "2980d34867575476"
+            "c05bd026f63be1a9"
         ],
         [
             "vehicles/common/driverArms/skins/louise/textures/Ch07_1001_Diffuse.png",
@@ -1797,7 +1953,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/martha/martha.dae",
-            "a7be6c1a2e12a558"
+            "e1ad5202cd5c4c3f"
         ],
         [
             "vehicles/common/driverArms/skins/martha/martha.json",
@@ -1805,7 +1961,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/martha/martha.materials.json",
-            "82742008f31ac6f2"
+            "38df07196d40567e"
         ],
         [
             "vehicles/common/driverArms/skins/martha/textures/Ch27_1001_Diffuse.png",
@@ -1817,7 +1973,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/maynard/maynard.dae",
-            "4032516559bce6ce"
+            "62aca65c14796bc0"
         ],
         [
             "vehicles/common/driverArms/skins/maynard/maynard.json",
@@ -1825,7 +1981,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/maynard/maynard.materials.json",
-            "3a5130d6a7125f2d"
+            "c0d7927446452a68"
         ],
         [
             "vehicles/common/driverArms/skins/maynard/textures/Ch30_1001_Diffuse.png",
@@ -1837,7 +1993,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/megan/megan.dae",
-            "638fb302172814b0"
+            "de0a6547c1c9a61b"
         ],
         [
             "vehicles/common/driverArms/skins/megan/megan.json",
@@ -1845,7 +2001,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/megan/megan.materials.json",
-            "2f9e73dfc4a91af0"
+            "c99505d559be33ab"
         ],
         [
             "vehicles/common/driverArms/skins/megan/textures/Ch22_1001_Diffuse.png",
@@ -1857,7 +2013,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/pete/pete.dae",
-            "823d0b26d6724952"
+            "d81a09ce099e18a8"
         ],
         [
             "vehicles/common/driverArms/skins/pete/pete.json",
@@ -1865,7 +2021,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/pete/pete.materials.json",
-            "a5b460674c213f54"
+            "b45a0f16d5d41b37"
         ],
         [
             "vehicles/common/driverArms/skins/pete/textures/Ch17_1001_Diffuse.png",
@@ -1877,7 +2033,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/roth/roth.dae",
-            "229618923f6e0137"
+            "08b667b7b2b0a281"
         ],
         [
             "vehicles/common/driverArms/skins/roth/roth.json",
@@ -1885,7 +2041,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/roth/roth.materials.json",
-            "132bd03291daa8a4"
+            "05e77ab1dd6ff6d7"
         ],
         [
             "vehicles/common/driverArms/skins/roth/textures/Ch13_1001_Diffuse.png",
@@ -1897,7 +2053,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/shannon/shannon.dae",
-            "04e67f848dcf7c71"
+            "dcfd4a1c46afbfee"
         ],
         [
             "vehicles/common/driverArms/skins/shannon/shannon.json",
@@ -1905,7 +2061,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/shannon/shannon.materials.json",
-            "eeabca55cae9e03c"
+            "6c5f666f48809817"
         ],
         [
             "vehicles/common/driverArms/skins/shannon/textures/Ch38_1001_Diffuse.png",
@@ -1917,7 +2073,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/sophie/sophie.dae",
-            "648cd4fe3aa32910"
+            "0059a9dee8a71286"
         ],
         [
             "vehicles/common/driverArms/skins/sophie/sophie.json",
@@ -1925,7 +2081,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/sophie/sophie.materials.json",
-            "5a1ebf53fd42b687"
+            "86470b50346c7953"
         ],
         [
             "vehicles/common/driverArms/skins/sophie/textures/Ch02_1001_Diffuse.png",
@@ -1937,7 +2093,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/steve/steve.dae",
-            "222195072a12aa92"
+            "728b387a046907b5"
         ],
         [
             "vehicles/common/driverArms/skins/steve/steve.json",
@@ -1945,7 +2101,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/steve/steve.materials.json",
-            "85eb6fe6613545bc"
+            "61da61abdd95a844"
         ],
         [
             "vehicles/common/driverArms/skins/steve/textures/Ch49_1001_Diffuse.png",
@@ -1957,7 +2113,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/suzie/suzie.dae",
-            "de87a2c016c30d01"
+            "70a5faed976912ac"
         ],
         [
             "vehicles/common/driverArms/skins/suzie/suzie.json",
@@ -1965,7 +2121,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/suzie/suzie.materials.json",
-            "6858b267792f3dc3"
+            "6b47d62496822a43"
         ],
         [
             "vehicles/common/driverArms/skins/suzie/textures/Ch41_1001_Diffuse.png",
@@ -1977,7 +2133,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/swat/swat.dae",
-            "d9f002fa71587309"
+            "680dc811f0888412"
         ],
         [
             "vehicles/common/driverArms/skins/swat/swat.json",
@@ -1985,7 +2141,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/swat/swat.materials.json",
-            "78e925eaf9f7d3d8"
+            "cb2d2195b7e0cd26"
         ],
         [
             "vehicles/common/driverArms/skins/swat/textures/Soldier_Body_diffuse.png",
@@ -1997,7 +2153,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/swatguy/swatguy.dae",
-            "432a430100df5ce0"
+            "409f4b936898b735"
         ],
         [
             "vehicles/common/driverArms/skins/swatguy/swatguy.json",
@@ -2005,7 +2161,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/swatguy/swatguy.materials.json",
-            "0461bbbdb60e6809"
+            "c72501a630b1f470"
         ],
         [
             "vehicles/common/driverArms/skins/swatguy/textures/Ch15_1001_Diffuse.png",
@@ -2017,7 +2173,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/xbot/xbot.dae",
-            "667e947ba52d6f4a"
+            "982be73314c56ecd"
         ],
         [
             "vehicles/common/driverArms/skins/xbot/xbot.json",
@@ -2025,11 +2181,11 @@
         ],
         [
             "vehicles/common/driverArms/skins/xbot/xbot.materials.json",
-            "1aca5ab30d21ae85"
+            "7caa558b490bead6"
         ],
         [
             "vehicles/common/driverArms/skins/ybot/ybot.dae",
-            "f49d1e4132574836"
+            "381840532a354424"
         ],
         [
             "vehicles/common/driverArms/skins/ybot/ybot.json",
@@ -2037,7 +2193,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/ybot/ybot.materials.json",
-            "0476bcc890383dbf"
+            "9dbcbbab68491d0d"
         ],
         [
             "vehicles/common/driverArms/walker_bot/Head.dae",
@@ -2445,7 +2601,7 @@
         ],
         [
             "vehicles/common/driverArms/walker_skin/racer.dae",
-            "be9378479597a4b1"
+            "c051cb28e3d2c177"
         ],
         [
             "vehicles/common/driverArms/walker_skin/racer_drv.dae",
@@ -2453,7 +2609,7 @@
         ],
         [
             "vehicles/common/driverArms/walker_skin/skin.dae",
-            "15be98e281c723d4"
+            "1df03eb128f83c8b"
         ],
         [
             "vehicles/common/driverArms/walker_skin/skin_drv.dae",

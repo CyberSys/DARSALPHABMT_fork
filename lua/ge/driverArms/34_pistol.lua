@@ -69,31 +69,31 @@ WEAPONS = {
   { id = 'deagle', name = 'Combat Pistol', mesh = 'dars_gun_deagle', mag = 9, gap = 0.24, auto = false, pellets = 1,
     range = 300, dmgK = 1.6, spreadAim = 0.10, spreadHip = 1.7, bloom = 1.2, bloomMax = 6.0,
     recoilUp = 3.4, recoilSide = 1.0, ads = 0.46, fov = 0.74, sfx = 'pistol_shot_', sfxN = 3, reloadK = 1.15,
-    muzzleY = 0.176, muzzleZ = -0.012, rearY = -0.060, sightZ = 0.048 },
+    muzzleY = 0.1736, muzzleZ = -0.014, rearY = -0.053, sightZ = 0.038 },
   { id = 'micro', name = 'Micro SMG', mesh = 'dars_gun_micro', mag = 30, gap = 0.075, auto = true, pellets = 1,
     range = 220, dmgK = 0.8, spreadAim = 0.55, spreadHip = 2.4, bloom = 0.5, bloomMax = 6.0,
     recoilUp = 1.3, recoilSide = 0.55, ads = 0.50, fov = 0.80, sfx = 'smg_shot_', sfxN = 3, reloadK = 1.1,
-    muzzleY = 0.285, muzzleZ = -0.012, rearY = -0.070, sightZ = 0.050, left = { 0.0, 0.060, 0.030 } },
+    muzzleY = 0.1278, muzzleZ = -0.0502, rearY = -0.07, sightZ = 0.095 },
   { id = 'mp5', name = 'SMG', mesh = 'dars_gun_mp5', mag = 30, gap = 0.085, auto = true, pellets = 1,
     range = 260, dmgK = 0.9, spreadAim = 0.35, spreadHip = 1.8, bloom = 0.45, bloomMax = 5.0,
     recoilUp = 1.5, recoilSide = 0.55, ads = 0.56, fov = 0.78, sfx = 'smg_shot_', sfxN = 3, reloadK = 1.0,
-    muzzleY = 0.405, muzzleZ = -0.012, rearY = -0.020, sightZ = 0.050, left = { 0.0, 0.170, 0.026 } },
+    muzzleY = 0.2602, muzzleZ = -0.0272, rearY = -0.045, sightZ = 0.067, left = { 0.0, 0.150, 0.020 } },
   { id = 'ak', name = 'Assault Rifle (AK)', mesh = 'dars_gun_ak', mag = 30, gap = 0.10, auto = true, pellets = 1,
     range = 350, dmgK = 1.3, spreadAim = 0.30, spreadHip = 2.2, bloom = 0.6, bloomMax = 6.0,
     recoilUp = 2.5, recoilSide = 0.9, ads = 0.60, fov = 0.72, sfx = 'rifle_shot_', sfxN = 2, reloadK = 1.05,
-    muzzleY = 0.705, muzzleZ = -0.012, rearY = -0.020, sightZ = 0.048, left = { 0.0, 0.300, 0.024 } },
+    muzzleY = 0.545, muzzleZ = -0.038, rearY = 0.20, sightZ = 0.085, left = { 0.0, 0.250, 0.012 } },
   { id = 'm4', name = 'Assault Rifle (M4)', mesh = 'dars_gun_m4', mag = 30, gap = 0.09, auto = true, pellets = 1,
     range = 360, dmgK = 1.2, spreadAim = 0.25, spreadHip = 1.9, bloom = 0.5, bloomMax = 5.0,
     recoilUp = 2.1, recoilSide = 0.7, ads = 0.60, fov = 0.72, sfx = 'rifle_shot_', sfxN = 2, reloadK = 1.0,
-    muzzleY = 0.705, muzzleZ = -0.012, rearY = -0.020, sightZ = 0.050, left = { 0.0, 0.300, 0.024 } },
+    muzzleY = 0.4961, muzzleZ = -0.035, rearY = -0.060, sightZ = 0.080, left = { 0.0, 0.270, 0.012 } },
   { id = 'sniper', name = 'Sniper Rifle', mesh = 'dars_gun_sniper', mag = 5, gap = 0.85, auto = false, pellets = 1,
     range = 1500, dmgK = 3.2, spreadAim = 0.02, spreadHip = 3.2, bloom = 1.0, bloomMax = 6.0,
     recoilUp = 6.5, recoilSide = 1.2, ads = 0.66, fov = 0.30, sfx = 'sniper_shot', sfxN = 1, reloadK = 1.2,
-    muzzleY = 0.965, muzzleZ = -0.012, rearY = 0.020, sightZ = 0.080, left = { 0.0, 0.340, 0.024 } },
+    muzzleY = 0.7283, muzzleZ = -0.041, rearY = 0.330, sightZ = 0.120, left = { 0.0, 0.450, 0.015 } },
   { id = 'shotgun', name = 'Combat Shotgun', mesh = 'dars_gun_shotgun', mag = 8, gap = 0.85, auto = false, pellets = 8,
     range = 60, dmgK = 0.5, spreadAim = 2.2, spreadHip = 4.5, bloom = 1.0, bloomMax = 6.0,
     recoilUp = 5.0, recoilSide = 1.6, ads = 0.60, fov = 0.82, sfx = 'shotgun_shot', sfxN = 1, reloadK = 1.25,
-    muzzleY = 0.665, muzzleZ = -0.012, rearY = -0.020, sightZ = 0.050, left = { 0.0, 0.390, 0.034 } },
+    muzzleY = 0.7185, muzzleZ = -0.0174, rearY = -0.010, sightZ = 0.040, left = { 0.0, 0.470, 0.015 } },
 }
 WEAPON_BY_ID = {}
 for i, w_ in ipairs(WEAPONS) do WEAPON_BY_ID[w_.id] = i end
@@ -1160,7 +1160,10 @@ local function fire(w, G, muzzle, bdir)
     G.flashI, G.flashT = i, 0
     if o.light then pcall(function() o.light:setPosition(muzzle); o.light:setField('brightness', 0, '3') end) end
   end
-  sfx(w, (wd.sfx or 'pistol_shot_') .. tostring(math.random(1, wd.sfxN or 1)), 1)
+  local sname = wd.sfx or 'pistol_shot_'
+  local nsnd = tonumber(wd.sfxN) or 1
+  if nsnd > 1 then sname = sname .. tostring(math.random(1, nsnd)) end
+  sfx(w, sname, 1)
   -- (the kick: the view thrown, the next shots off it; the bloom grows - once for the shot, not per pellet)
   local ak = clampN(G.aimK or 0, 0, 1)
   local kk = 1 + (PISTOL_RECOIL_AIM_K - 1) * ak
