@@ -70,6 +70,8 @@ end
 -- right-hand drive, and the ground outside the driver's door
 function carHasDriver(veh)
   local vid = veh:getId()
+  -- (multiseat: a car another player is in / driving is not climbed into)
+  if darsPlayerOfVeh and darsPlayerOfVeh(vid) then return true end
   if driverSeatTaken and driverSeatTaken(vid) then return true end
   local c = ctxs and ctxs[vid]
   if c and c.shown and c.state and c.state.isAI then return true end
@@ -136,7 +138,9 @@ function carSeatSide(veh, vid, seatId, ref, L)
   if sid:match('[Ll]$') then return 1, 'its name' end
   return nil
 end
-function carSeatW(veh, seatId)
+function carSeatW(veh, seatId, player)
+  local pl = tonumber(player) or 0
+  local ctxId = darsPlayerCtxId(pl)
   local vid = veh:getId()
   local vd = core_vehicle_manager and core_vehicle_manager.getVehicleData(vid)
   local rn = vd and vd.vdata and vd.vdata.refNodes and vd.vdata.refNodes[0]
@@ -146,12 +150,12 @@ function carSeatW(veh, seatId)
   local left = vp + vec3(veh:getNodePositionXYZ(rn.left))
   local back = vp + vec3(veh:getNodePositionXYZ(rn.back))
   local L, B, U = basisFrom(ref, left, back)
-  local camId, rhd, rhdDoor = core_camera.getDriverData(veh)
+  local camId, rhd, rhdDoor = core_camera.getDriverData(veh, ctxId)
   local cs = SHARED.carSeat and SHARED.carSeat[vid]
   local hipL, mir, sideSrc
   -- (another seat than the driver's - a taxi's back seat: from that seat's own camera (its name as the game lists the
   -- seat - not always 'occupant.<seat>'); its door the side the game gets you out of it, else the camera's side)
-  local pNode = seatId and passengerCamOf and passengerCamOf(vid, seatId, carSeatCamName(vid, seatId))
+  local pNode = seatId and passengerCamOf and passengerCamOf(vid, seatId, carSeatCamName(vid, seatId), pl)
   if seatId and not pNode then return nil end
   if pNode then
     local e = vp + vec3(veh:getNodePositionXYZ(pNode)) - ref
@@ -310,13 +314,13 @@ function carHookWalk()
   local orig = gameplay_walk.toggleWalkingMode
   gameplay_walk._daOrig = orig
   local wrap
-  wrap = function(...)
+  wrap = function(player, ...)
     -- (taken off - switched off, or another mod's wrapper sat over ours: passed straight on)
-    if gameplay_walk._daWrap ~= wrap then return orig(...) end
-    local okT, took = pcall(carToggle)
+    if gameplay_walk._daWrap ~= wrap then return orig(player, ...) end
+    local okT, took = pcall(carToggle, tonumber(player) or 0)
     if not okT and CAR_LOG then log('W', logTag, 'Car in / out: ' .. tostring(took)) end
     if okT and took then return end
-    return orig(...)
+    return orig(player, ...)
   end
   gameplay_walk._daWrap = wrap
   gameplay_walk.toggleWalkingMode = wrap
@@ -403,12 +407,26 @@ local function vehSpeed(veh)
   return okV and v and v:length() or 0
 end
 -- the driver character on foot (the walker as the 'driver' kind), if there is one
-local function driverWalker()
-  local uni = gameplay_walk and gameplay_walk.getCurrentUnicycle and gameplay_walk.getCurrentUnicycle()
+local function driverWalker(player)
+  local p = tonumber(player) or 0
+  local uni = gameplay_walk and gameplay_walk.getCurrentUnicycle and gameplay_walk.getCurrentUnicycle(p)
   if not uni then return nil end
   local w = walkers and walkers[uni:getId()]
   if w and w.bot and w.refPos then return w end
   return nil
+end
+-- per-player get-out / get-in state (multiseat: every player his own)
+CAR_PENDING_BY = CAR_PENDING_BY or {}
+CAR_HOLD_BY = CAR_HOLD_BY or {}
+function carPendingOf(player)
+  player = tonumber(player) or 0
+  return CAR_PENDING_BY[player]
+end
+local function setPending(player, v)
+  player = tonumber(player) or 0
+  CAR_PENDING_BY[player] = v
+  if player == 0 then CAR_PENDING = v end
+  return v
 end
 -- the nearest car to him (its box), within r
 local function carNear(w, r)
@@ -433,28 +451,29 @@ local function carNear(w, r)
   return best, bd
 end
 
--- the key: true if we took it
-function carToggle()
+-- the key: true if we took it (player: whose key - multiseat)
+function carToggle(player)
+  local p = tonumber(player) or 0
   if not CAR_ANIM then return false end
   local C = botClips and botClips()
   if not (C and C.cexit and C.center and C.cexit.root and C.center.root) then return false end
-  local walking = gameplay_walk.isWalking and gameplay_walk.isWalking()
+  local walking = gameplay_walk.isWalking and gameplay_walk.isWalking(p)
   if not walking then
     -- getting out
-    if CAR_PENDING then return true end
-    local veh = getPlayerVehicle and getPlayerVehicle(0)
+    if CAR_PENDING_BY[p] then return true end
+    local veh = getPlayerVehicle and getPlayerVehicle(p)
     if not veh or vehSpeed(veh) > CAR_PARK_V then return false end
-    local S = carSeatW(veh, passengerSeatOf and passengerSeatOf(veh:getId()) or nil)
+    local S = carSeatW(veh, passengerSeatOf and passengerSeatOf(veh:getId(), p) or nil, p)
     carDiag('out: ' .. carDiagCar(veh) .. ' - ' .. carDiagS(S))
     if not S then return false end
-    CAR_PENDING = { kind = 'exit', S = S, t = os.clock() }
-    if S.seatId then carHold(S.vid, true) end
+    setPending(p, { kind = 'exit', S = S, t = os.clock(), player = p })
+    if S.seatId then carHold(S.vid, true, p) end
     carDoorBegin(S, 'exit')
     if CAR_LOG then log('I', logTag, string.format('Car: getting out of %s (%s-hand drive, seat %.2f m off the ground)', tostring(veh:getJBeamFilename()), S.mir and 'right' or 'left', S.hips.z - S.ground)) end
     return false                                                     -- (the game does the swap; the walker then plays it)
   end
   -- getting in
-  local w = driverWalker()
+  local w = driverWalker(p)
   if not w then return false end
   if w.car then
     -- (pressed again while walking to it: called off)
@@ -466,16 +485,16 @@ function carToggle()
   if not veh or vehSpeed(veh) > CAR_PARK_V then return false end
   -- (the seat to get into: an add-on's say - a taxi's back seat, the bridge's - else the driver's)
   local seatFor
-  if carEnterSeatFor then local okSF, sid = pcall(carEnterSeatFor, veh); if okSF then seatFor = sid end end
+  if carEnterSeatFor then local okSF, sid = pcall(carEnterSeatFor, veh, p); if okSF then seatFor = sid end end
   -- (false: an add-on says no climbing in for this car - a taxi with no back seat to climb into: the game's own swap)
   if seatFor == false then carDiag('in: ' .. carDiagCar(veh) .. ' - no climbing in (the add-on said no: no back seat for it) - the game\'s swap'); return false end
   -- (a car someone else drives - an AI / traffic car, a DARS driver drawn in it, the game's figure in its driver's seat:
   -- never climbed into at the driver's door - the game's own swap)
   if not seatFor and carHasDriver(veh) then carDiag('in: ' .. carDiagCar(veh) .. ' - someone drives it: the game\'s swap'); return false end
-  local S = carSeatW(veh, seatFor)
+  local S = carSeatW(veh, seatFor, p)
   if not S then carDiag('in: ' .. carDiagCar(veh) .. ' - wanted seat ' .. tostring(seatFor) .. ': ' .. carDiagS(S) .. ' - the game\'s swap'); return false end
   carDiag('in: ' .. carDiagCar(veh) .. ' - you on its ' .. tostring(carDiagSide or '?') .. ' side - ' .. carDiagS(S))
-  w.car = { kind = 'enter', phase = 'walk', S = S, veh = veh, t = 0 }
+  w.car = { kind = 'enter', phase = 'walk', S = S, veh = veh, t = 0, player = p }
   carDoorBegin(S, 'enter')
   if CAR_LOG then log('I', logTag, string.format('Car: walking to the door of %s', tostring(veh:getJBeamFilename()))) end
   return true
@@ -496,19 +515,22 @@ function carAutoRelease(w)
 end
 -- (getting out of a car you ride in - a taxi: it held in park till you're out, so it can't drive off through you)
 CAR_HOLD_MAX = 8                         -- (s: let go after this at most)
-function carHold(vid, on)
+function carHold(vid, on, player)
+  local p = tonumber(player) or 0
   pcall(function()
     local v = scenetree.findObjectById(vid)
-    v:queueLuaCommand(string.format('if controller and controller.setFreeze then controller.setFreeze(%d) end', on and 1 or 0))
+    if v then v:queueLuaCommand(string.format('if controller and controller.setFreeze then controller.setFreeze(%d) end', on and 1 or 0)) end
   end)
-  if on then CAR_HOLD = { vid = vid, t = os.clock() }
-  elseif CAR_HOLD and CAR_HOLD.vid == vid then CAR_HOLD = nil end
+  if on then CAR_HOLD_BY[p] = { vid = vid, t = os.clock() }
+  elseif CAR_HOLD_BY[p] and CAR_HOLD_BY[p].vid == vid then CAR_HOLD_BY[p] = nil end
+  if p == 0 then CAR_HOLD = CAR_HOLD_BY[0] end
 end
 function carCancel(w, why)
+  local p = (w and (w.player or (darsWalkerPlayer and darsWalkerPlayer(w.vid)))) or 0
   local cr = w.car
   w.car = nil
   carAutoRelease(w)
-  if CAR_HOLD then carHold(CAR_HOLD.vid, false) end
+  if CAR_HOLD_BY[p] then carHold(CAR_HOLD_BY[p].vid, false, p) end
   if cr and cr.S then carCmd(cr.S.vid, "if s.carDoorSet then s.carDoorSet('stop') end") end
   pcall(function()
     local v = scenetree.findObjectById(w.vid)
@@ -565,18 +587,25 @@ end
 
 -- per frame, before the climbs (13_bot botBlend): a pending get-out started, the walk to the door
 function carTick(C, w, dt)
-  if CAR_HOLD and os.clock() - CAR_HOLD.t > CAR_HOLD_MAX then carHold(CAR_HOLD.vid, false) end
-  local P = CAR_PENDING
+  local p = w.player or (darsWalkerPlayer and darsWalkerPlayer(w.vid)) or 0
+  local hold = CAR_HOLD_BY[p]
+  if hold and os.clock() - hold.t > CAR_HOLD_MAX then carHold(hold.vid, false, p) end
+  local P = CAR_PENDING_BY[p]
   if P and P.kind == 'exit' then
-    if os.clock() - P.t > 6 then CAR_PENDING = nil; if CAR_HOLD then carHold(CAR_HOLD.vid, false) end
+    if os.clock() - P.t > 6 then
+      CAR_PENDING_BY[p] = nil
+      if p == 0 then CAR_PENDING = nil end
+      if CAR_HOLD_BY[p] then carHold(CAR_HOLD_BY[p].vid, false, p) end
     elseif w.bot and w.refPos and not w.climb then
-      CAR_PENDING = nil
-      w.car = { kind = 'exit', phase = 'clip', S = P.S, t = 0 }
+      CAR_PENDING_BY[p] = nil
+      if p == 0 then CAR_PENDING = nil end
+      w.car = { kind = 'exit', phase = 'clip', S = P.S, t = 0, player = p }
       carStart(C, w, 'exit', P.S)
     end
   end
   local cr = w.car
   if not cr then return end
+  if not cr.player then cr.player = p end
   if w.rag or w.ko then carCancel(w, 'knocked over'); return end
   cr.t = cr.t + dt
   if cr.phase == 'walk' then
@@ -587,7 +616,7 @@ function carTick(C, w, dt)
     if cr.t > 0.4 and (abs(inp.x or 0) > 0.5 or abs(inp.y or 0) > 0.5) then carCancel(w, 'walked away'); return end
     if cr.t > CAR_WALK_TIMEOUT then carCancel(w, "couldn't get to the door"); return end
     -- where Entering Car starts (re-read: the car may roll a little)
-    local okS, S = pcall(carSeatW, cr.veh, cr.S and cr.S.seatId)
+    local okS, S = pcall(carSeatW, cr.veh, cr.S and cr.S.seatId, cr.player or p)
     if okS and S then
       for _, k in ipairs({ 'shiftLogged', 'doorCode', 'doorTrig', 'trig0', 'trigIn', 'trigOut', 'twoTrigs', 'recline' }) do S[k] = cr.S[k] end
       cr.S = S
@@ -680,7 +709,7 @@ function carSeatCheck(w, cl, S, f)
   pcall(function()
     local B, H = botData(), w.poseH
     local veh = scenetree.findObjectById(S.vid)
-    local camId = core_camera.getDriverData(veh)
+    local camId = core_camera.getDriverData(veh, darsPlayerCtxId(cl.player or w.player or 0))
     if not (B and H and camId and w.refPos) then return end
     local cam = vec3(veh:getPositionXYZ()) + vec3(veh:getNodePositionXYZ(camId))
     local up = w.U or UPV
@@ -772,12 +801,13 @@ function carUpdate(C, w, cl, dt)
   if w.L and w.B then by = atan2(F:dot(w.L), -F:dot(w.B)) end
   local done = (cl.kind == 'enter' and f >= (R.done or (R.n - 1))) or f >= R.n - 1
   if done then
+    local player = tonumber(cl.player or (w and w.player)) or (darsWalkerPlayer and darsWalkerPlayer(w.vid)) or 0
     carDoorMode(S, 'close')                                         -- (shut by its action if his hand didn't get it there)
     w.climb, w.climbWant, w.climbRoot, w.climbTilt = nil, nil, nil, nil
     climbGhost(w, false)
     botFreeze(w, false)
     w.car = nil
-    if cl.kind == 'exit' and CAR_HOLD and CAR_HOLD.vid == S.vid then carHold(S.vid, false) end
+    if cl.kind == 'exit' and CAR_HOLD_BY[player] and CAR_HOLD_BY[player].vid == S.vid then carHold(S.vid, false, player) end
     if cl.kind == 'enter' then
       -- (in: the game's own swap into the car - the walker put away, the driver at the wheel)
       if CAR_LOG then log('I', logTag, 'Car: in') end
@@ -786,30 +816,31 @@ function carUpdate(C, w, cl, dt)
       -- (0.40: into the driver's seat through the game's seats - its occupant, its camera, its weight; the
       -- old plain swap if the car has no seats of that kind)
       local seated = false
+      S.player = player
       -- (into another seat: an add-on's own way first - a taxi: RLS seats you as you arrive - else that seat as a passenger)
       if S.seatId and veh then
-        if carEnterFinish then local okF, took = pcall(carEnterFinish, S); seated = okF and took == true end
+        if carEnterFinish then local okF, took = pcall(carEnterFinish, S, player); seated = okF and took == true end
         pcall(function()
-          local pr = gameplay_seatOccupants.getPlayerPresence(0)
+          local pr = gameplay_seatOccupants.getPlayerPresence(player)
           carDiag(string.format('in the car: climbed to seat %s, the game has you in seat %s (%s)', tostring(S.seatId), tostring(pr and pr.seatId), tostring(pr and pr.permissionMode)))
         end)
         if not seated and gameplay_walk and gameplay_walk.getInVehicle then
-          pcall(gameplay_walk.getInVehicle, veh, 0)
+          pcall(gameplay_walk.getInVehicle, veh, player)
           local so = gameplay_seatOccupants
-          if so and so.requestUnseatedPresence then pcall(so.requestUnseatedPresence, 0, S.vid, 'passenger') end
-          if so and so.setOccupied then pcall(so.setOccupied, S.vid, S.seatId, 0, nil, 'passenger') end
+          if so and so.requestUnseatedPresence then pcall(so.requestUnseatedPresence, player, S.vid, 'passenger') end
+          if so and so.setOccupied then pcall(so.setOccupied, S.vid, S.seatId, player, nil, 'passenger') end
           seated = true
         end
       end
       if not seated and veh and gameplay_seatOccupants and gameplay_seatOccupants.requestEnterSeat then
         local seatId = carDriverSeatId(S.vid)
         if seatId then
-          local okE, r = pcall(gameplay_seatOccupants.requestEnterSeat, S.vid, seatId, 0)
+          local okE, r = pcall(gameplay_seatOccupants.requestEnterSeat, S.vid, seatId, player)
           seated = okE and r ~= nil
           if not okE and CAR_LOG then log('W', logTag, 'Car: the game\'s seat - ' .. tostring(r)) end
         end
       end
-      if not seated and veh and gameplay_walk and gameplay_walk.getInVehicle then pcall(gameplay_walk.getInVehicle, veh, 0) end
+      if not seated and veh and gameplay_walk and gameplay_walk.getInVehicle then pcall(gameplay_walk.getInVehicle, veh, player) end
     else
       w.exitBlend = 0.35
       if CAR_LOG then log('I', logTag, 'Car: out') end

@@ -20,16 +20,25 @@ USE_REACH_T = 0.55                       -- (s: his hand out to it and back)
 USE_DOT_R = 0.03                         -- (m: the dot on the control picked)
 USE_TEXT = true                          -- (its action written next to it)
 
-local useSel = nil                       -- { vid, t, c = world centre, title }
-local useScanT = 0
-local useHeld = nil                      -- { vid, t } - pressed, waiting for the key to come up
+-- multiseat: each player's own picked control / scan timer / held key
+local useBy = {}                         -- player -> { sel = { vid, t, c = world centre, title }, scanT = 0, held = { vid, t } }
+local function useGet(player)
+  local p = tonumber(player) or 0
+  local u = useBy[p]
+  if not u then u = { scanT = 0 }; useBy[p] = u end
+  return u
+end
 
 local function upOf(w) return w.U or vec3(0, 0, 1) end
 local function fwdWorld(w, by) return w.L * sin(by) - w.B * cos(by) end
-local function walkerOn()
-  local okW, walking = pcall(function() return gameplay_walk and gameplay_walk.isWalking() end)
-  if not (okW and walking) then return nil end
-  local pv = getPlayerVehicle and getPlayerVehicle(0)
+local function walkerOn(player)
+  local p = tonumber(player) or 0
+  local pv = darsPlayerUnicycle(p)
+  if not pv then
+    local okW, walking = pcall(function() return gameplay_walk and gameplay_walk.isWalking(p) end)
+    if not (okW and walking) then return nil end
+    pv = darsPlayerVeh(p)
+  end
   local vid = pv and pv:getId()
   local w = vid and walkers and walkers[vid]
   if w and w.bot and w.refPos and w.L and w.B then return w end
@@ -38,7 +47,8 @@ local function busy(w)
   return w.rag or w.ko or w.climb or w.car or w.swim or w.sdive or (pistolDrawn and pistolDrawn(w))
 end
 -- (the game's own pointer has a control: it does it - both doing it would undo it)
-local function gameHasOne()
+local function gameHasOne(player)
+  if (tonumber(player) or 0) ~= 0 then return false end
   local vt = core_vehicleTriggers
   return vt and vt.state and vt.state.crosshairHasTarget == true
 end
@@ -62,7 +72,8 @@ local function useTitle(vd, t)
   return tostring(title)
 end
 
-local function useScan(w)
+local function useScan(w, player)
+  local u = useGet(player)
   local up = upOf(w)
   local chest = w.refPos + up * 0.35
   local fwd = fwdWorld(w, w.lagYaw or 0)
@@ -102,15 +113,14 @@ local function useScan(w)
     end
   end
   if best then
-    if useSel and useSel.vid == best.vid and useSel.t == best.t and useSel.title then best.title = useSel.title
+    if u.sel and u.sel.vid == best.vid and u.sel.t == best.t and u.sel.title then best.title = u.sel.title
     else best.title = useTitle(best.vd, best.t) end
     best.vd = nil
   end
   return best
 end
 
-local function useDraw(w)
-  local s = useSel
+local function useDraw(w, s)
   if not s then return end
   -- (it rides on the car: where it is this frame)
   local okC, c = pcall(function()
@@ -128,59 +138,67 @@ local function useDraw(w)
 end
 
 -- the car's own action for it, as a click on it does (down, then up)
-local function useFire(vid, t, value)
+local function useFire(vid, t, value, player)
   local vt = core_vehicleTriggers
   local vmd = core_vehicle_manager and core_vehicle_manager.getVehicleData(vid)
   local vd = vmd and vmd.vdata
   if not (vt and vt.triggerEvent and vd) then return false end
-  local ok, e = pcall(vt.triggerEvent, 'action0', value, t, vid, vd, 0)
+  local ok, e = pcall(vt.triggerEvent, 'action0', value, t, vid, vd, tonumber(player) or 0)
   if not ok then log('W', logTag, 'Using a control from outside: ' .. tostring(e)) end
   return ok
 end
 
--- the key (driverArmsUse)
-function M.useKey(down)
+-- the key (driverArmsUse); player: whose key (multiseat)
+function M.useKey(down, player)
+  local p = tonumber(player) or 0
   if not USE_ON then return end
+  local u = useGet(p)
   if not down then
-    if useHeld then useFire(useHeld.vid, useHeld.t, 0); useHeld = nil end
+    if u.held then useFire(u.held.vid, u.held.t, 0, p); u.held = nil end
     return
   end
-  local w = walkerOn()
-  if not (w and useSel) or busy(w) or gameHasOne() then return end
-  if useFire(useSel.vid, useSel.t, 1) then
-    useHeld = { vid = useSel.vid, t = useSel.t }
+  local w = walkerOn(p)
+  if not (w and u.sel) or busy(w) or gameHasOne(p) then return end
+  if useFire(u.sel.vid, u.sel.t, 1, p) then
+    u.held = { vid = u.sel.vid, t = u.sel.t }
     -- (his near hand out to it)
     local leftW = w.L * cos(w.lagYaw or 0) + w.B * sin(w.lagYaw or 0)
-    local side = (useSel.c - w.refPos):dot(leftW) >= 0 and 'Left' or 'Right'
-    w.reach = { vid = useSel.vid, t = useSel.t, p = useSel.c, side = side, t0 = os.clock() }
+    local side = (u.sel.c - w.refPos):dot(leftW) >= 0 and 'Left' or 'Right'
+    w.reach = { vid = u.sel.vid, t = u.sel.t, p = u.sel.c, side = side, t0 = os.clock() }
   end
 end
 
--- each frame on foot: the control in reach picked out and shown; his hand's reach timed
+-- each frame on foot: the control in reach picked out and shown; his hand's reach timed (every player)
 function useTick(dt)
-  if not USE_ON then useSel = nil; return end
-  local w = walkerOn()
-  if not w or busy(w) then useSel = nil; return end
-  useScanT = useScanT - (dt or 0.016)
-  if useScanT <= 0 then
-    useScanT = USE_SCAN_T
-    local okS, s = pcall(useScan, w)
-    if okS then useSel = s else useSel = nil; log('W', logTag, 'Looking for controls: ' .. tostring(s)) end
-  end
-  if useSel and not gameHasOne() then useDraw(w) end
-  local r = w.reach
-  if r then
-    local age = os.clock() - r.t0
-    if age > USE_REACH_T then w.reach = nil
+  if not USE_ON then for _, u in pairs(useBy) do u.sel = nil end; return end
+  for _, p in ipairs(darsPlayers()) do
+    local u = useGet(p)
+    local w = walkerOn(p)
+    if not w or busy(w) then
+      u.sel = nil
     else
-      local okC, c = pcall(function()
-        local v = getObjectByID and getObjectByID(r.vid)
-        local tr = v and v:getTrigger(r.t)
-        return tr and tr:getCenter()
-      end)
-      if okC and c then r.p = vec3(c.x, c.y, c.z) end
-      local u = age / USE_REACH_T
-      r.k = u < 0.4 and smooth(u / 0.4) or smooth(clampN((1 - u) / 0.6, 0, 1))
+      u.scanT = u.scanT - (dt or 0.016)
+      if u.scanT <= 0 then
+        u.scanT = USE_SCAN_T
+        local okS, s = pcall(useScan, w, p)
+        if okS then u.sel = s else u.sel = nil; log('W', logTag, 'Looking for controls: ' .. tostring(s)) end
+      end
+      if u.sel and not gameHasOne(p) then useDraw(w, u.sel) end
+      local r = w.reach
+      if r then
+        local age = os.clock() - r.t0
+        if age > USE_REACH_T then w.reach = nil
+        else
+          local okC, c = pcall(function()
+            local v = getObjectByID and getObjectByID(r.vid)
+            local tr = v and v:getTrigger(r.t)
+            return tr and tr:getCenter()
+          end)
+          if okC and c then r.p = vec3(c.x, c.y, c.z) end
+          local uu = age / USE_REACH_T
+          r.k = uu < 0.4 and smooth(uu / 0.4) or smooth(clampN((1 - uu) / 0.6, 0, 1))
+        end
+      end
     end
   end
 end

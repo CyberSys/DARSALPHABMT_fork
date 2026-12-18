@@ -180,3 +180,64 @@ input"); visual checks rely on the user looking at the game/Blender and on numer
   ALL OK (micro muzzleY threshold adjusted). tools/skins synced (add_weapons, blender_weapon_export,
   validate, weapon_models/, README), CREDITS-weapons.txt added, README controls updated.
 - In-game live test left the game paused with the weapon put away; needs user restart/check for bindings.
+
+## 2026-12-18 22:40 — local multiseat support (up to 4 players, split screen / multiple cameras)
+- Goal: DARS behaviour in BeamNG 0.40 local multiseat like single player, per player (own character,
+  controls, camera, car exit/enter, visibility, separate ammo/health/stamina, HUD).
+- Root causes in DARS: one global playerCtx / lastPlayerVid / walker / walk camera / CAR_PENDING /
+  CAR_HOLD / PAX_VID, only getPlayerVehicle(0)/be:getPlayerVehicleID(0)/getPlayerPresence(0), actions
+  called without the game's PLAYER index, one skinned model key ('walk'/'drv') shared, HUD drawn only
+  on the main viewport / player 0.
+- Implementation:
+  * New `lua/ge/driverArms/00_multiseat.lua` (loaded first): darsPlayers(), darsPlayerVeh/Vid/CtxId,
+    darsPlayerOfVeh, darsWalkerPlayer, darsDrvKey / darsWalkKey (drv/walk, drv1..3/walk1..3),
+    per-player camera getters (darsCamPos/Quat/Fwd/Right/Up/Fov/Name with the player's ctxId),
+    darsPlayerViewport (split-screen compositeRect + ImGui main viewport origin), darsIsPlayerCtx.
+  * 10_drivers.lua: preRenderAll loops all active players (per-player vehicle change detection,
+    passenger ctx per player, ctx state.player, own walkerFrame/onPreRender/walkCamHook, own
+    CAR_PENDING/CAR_HOLD, per-player lastVid / paxEnterT, AI pick skips every player's driven car
+    and keeps passenger/waiting cars, AI hide/status skip all player ctxs); fbdTick loops players
+    (per-player camera data/ctxId, driver camera names, passenger FOV); onUpdateInner hides the
+    snowman for every on-foot player; _msDump/_msJson debug helper for live tests.
+  * 30_skindrv.lua: per-player model keys (drvN/walkN) with their own cache/mesh prefixes and their
+    own Mixamo character for players 1..3 (darsCharForPlayer), skinDrvWanted/skinWalkWanted/
+    skinDrvHide/skinWalkState per player; fixed temp-file clean prefix collision (dars_drv matched
+    dars_drv1...) by using dars_<key>_<time>_<serial>; AI driver model released when a player takes
+    a car over (skinAiFollow requires state.isAI).
+  * 12_walker.lua: walkerFrame(dt, veh, firstPerson, player) stores w.player, uses walkN skin and
+    player cfg; walkerFirstPerson(veh, player) uses the player's ctx camera; walkerOnFoot(player);
+    first/third-person choice per player (walkThird[p]); walkCamHook(veh, player) wraps the
+    unicycle camera of the player's own context; trackCamMode remembers which player switched
+    (wrapped core_camera.setVehicleCameraByIndexOffset).
+  * 19_car.lua: carToggle(player), driverWalker(player), per-player CAR_PENDING_BY / CAR_HOLD_BY,
+    carSeatW/passengerCamOf with player ctx camera/driver data, carHasDriver skips any player's
+    car, carEnterFinish/getInVehicle/requestEnterSeat/requestUnseatedPresence/setOccupied with the
+    player, wrapper passes player to carToggle and orig.
+  * 39_occupant.lua: passengerSeatOf(vid, player), passengerCamOf(..., player) use the player's
+    presence and camera context.
+  * 03_vehicle / 08_frame / 06_reach / 22_emote / 34_pistol / 35_health / 44_use / 13_bot / 23_sfx /
+    09_ui / 28_posedit / 14_climb / 04_pieces: all remaining
+    getPlayerVehicle(0)/getPlayerPresence(0)/getActiveCamName(0)/core_camera.get*()/isDriverCam()
+    per-player assumptions replaced with the player's own vehicle/ctx/camera; action entry points
+    take (player or 0): weaponFire/Aim/Reload/Next/Prev/Scroll, toggleGun, playerWalker, camRay,
+    pistolOff (keeps every on-foot player's gun), pistolDrawHud + healthDrawHud draw per player
+    viewport, emote wheel state per player (emoteStates[p]), useKey/useTick per player, gesture /
+    crashRecover in the player's car ctx, walkerJump/Sprint/CrouchKey/Strafe/Aim per player.
+  * fullBodyDriver.lua / driverArmsLean.lua: ctxId from data.player for getCameraDataById /
+    getDriverCameraNameById / getCameraFov, and player passed to getCameraLean/getCameraAim.
+  * Actions driverArms.json: every DARS action passes PLAYER (the game's _replaceCmd replaces it
+    with the binding's player index); InputMap defaults unchanged.
+- Live verification via game MCP (run_lua, split screen 2 players):
+  * p0 LIAZ677 / p1 GAZELLE3221: both ctx=true, skinOn=true, separate models drv (leonard.dae) and
+    drv1 (bryce.dae); both on foot: walk / walk1 models visible, drv/drv1 hidden; old AI model
+    ai01 released when player took the car.
+  * p1 toggleWalkingMode(1) exits only p1 to his own unicycle (walker=true wplayer=1), p0 keeps his
+    car driver; p0 exit/enter tested (LIAZ -> unicycle -> walk to GAZELLE door -> seated).
+  * Per-player walk camera: walkCamToggle(1) toggled only p1's camera distance (~0.97 m <-> 3.08 m).
+  * Per-player guns: weaponNext/fire with player 1 changed only p1 ammo (15->14) while p0 stayed
+    15/off; then p0 drew/fired: p0 15->14, p1 unchanged; separate hp=100.
+  * No DARS errors/warnings in beamng.log after reload + tests; validate.py ALL OK; manifest re-hashed.
+- Note: reload_lua in this session resets the 'multiseat' setting to false (game-side test quirk);
+  re-set settings.multiseat=true + core_multiseat.getAssignedPlayers(devices,true,true) for tests.
+- Next: user runs 3-4 players with real devices and checks visuals; gamepad players bind DARS
+  actions on their pad in Controls.

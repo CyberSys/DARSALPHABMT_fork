@@ -13,12 +13,13 @@ function C:init()
   self.hidden = self.hidden == true
   self.icon = 'personSolid'
   self.canUseVehicleTriggerCrosshair = true
-  self.vid, self.van, self.vanName = nil, nil, nil
+  self.vid, self.ctxId, self.van, self.vanName = nil, nil, nil, nil
 end
 
--- this car's own driver camera (the seat's occupant camera, or an older car's 'onboard.driver')
+-- this car's own driver camera (the seat's occupant camera, or an older car's 'onboard.driver'); ctxId: the player's
+-- camera context (multiseat: each context has its own camera objects)
 function C:vanilla(vid, ctxId)
-  if self.vid ~= vid then self.vid, self.van, self.vanName = vid, nil, nil end
+  if self.vid ~= vid or self.ctxId ~= ctxId then self.vid, self.ctxId, self.van, self.vanName = vid, ctxId, nil, nil end
   -- (kept only while it's still a working camera: the game's Lua reloaded - Ctrl+L - rebuilds the car's cameras, and
   -- the one kept from before had no update any more: 'attempt to call a nil value' every frame till it was found again)
   if self.van and type(self.van.update) == 'function' then return self.van end
@@ -33,14 +34,15 @@ function C:vanilla(vid, ctxId)
 end
 
 function C:update(data)
-  local v = self:vanilla(data.vid)
+  local ctxId = core_camera.getContextIdForPlayer and core_camera.getContextIdForPlayer(data.player)
+  local v = self:vanilla(data.vid, ctxId)
   if v then
     if self.focusPending then self.focusPending = nil; if v.onCameraChanged then pcall(v.onCameraChanged, v, true) end end
     local r = v:update(data)
     -- (the field of view set on the DARS camera page, if one is: in place of the seat camera's own)
     local da = driverArms
     if da and da.getCameraFov and data.res then
-      local okF, f = pcall(da.getCameraFov)
+      local okF, f = pcall(da.getCameraFov, data.player)
       if okF and f then data.res.fov = f end
     end
     return r
@@ -56,7 +58,7 @@ function C:onCameraChanged(focused)
   if v and v.onCameraChanged then pcall(v.onCameraChanged, v, focused)
   elseif focused then self.focusPending = true end
 end
-function C:onVehicleCameraConfigChanged() self.van, self.vanName = nil, nil end
+function C:onVehicleCameraConfigChanged() self.van, self.vanName, self.ctxId = nil, nil, nil end
 function C:onVehicleResetted() local v = self.van; if v and v.onVehicleResetted then pcall(v.onVehicleResetted, v) end end
 function C:mouseLocked(locked) local v = self.van; if v and v.mouseLocked then pcall(v.mouseLocked, v, locked) end end
 function C:reset() local v = self.van; if v and v.reset then pcall(v.reset, v) end end

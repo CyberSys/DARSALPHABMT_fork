@@ -37,7 +37,7 @@
         ],
         [
             "CHANGES-skins-weapons.txt",
-            "fbf228783fa216e6"
+            "b28e8213ae2b1a7b"
         ],
         [
             "CREDITS-gear.txt",
@@ -57,11 +57,11 @@
         ],
         [
             "MODLOG.md",
-            "ff2afa90c15a53d5"
+            "c80ede213602db38"
         ],
         [
             "README.txt",
-            "a6c367827cb93d91"
+            "b1d12ff309783377"
         ],
         [
             "art/driverArms/camfx_vignette.png",
@@ -732,6 +732,10 @@
             "f8081c97c5c46f34"
         ],
         [
+            "lua/ge/driverArms/00_multiseat.lua",
+            "321ecd77239288a2"
+        ],
+        [
             "lua/ge/driverArms/01_config.lua",
             "9042e0617c712703"
         ],
@@ -741,11 +745,11 @@
         ],
         [
             "lua/ge/driverArms/03_vehicle.lua",
-            "4aba0a9caa7b62c0"
+            "e4ebe83bbde83b8e"
         ],
         [
             "lua/ge/driverArms/04_pieces.lua",
-            "fe4453a48e7e5b02"
+            "7f8b2dda626799bc"
         ],
         [
             "lua/ge/driverArms/05_body.lua",
@@ -753,7 +757,7 @@
         ],
         [
             "lua/ge/driverArms/06_reach.lua",
-            "85c4533afd4707c7"
+            "4ddea8ea49efd0cd"
         ],
         [
             "lua/ge/driverArms/07_crash.lua",
@@ -761,15 +765,15 @@
         ],
         [
             "lua/ge/driverArms/08_frame.lua",
-            "a04e7e028daf7ac6"
+            "0a3f00e3c86a9c44"
         ],
         [
             "lua/ge/driverArms/09_ui.lua",
-            "e2e0afc0e8cc44e0"
+            "9483c9ecd5c0ed56"
         ],
         [
             "lua/ge/driverArms/10_drivers.lua",
-            "80efd429441f9293"
+            "0c5d91793aae2a49"
         ],
         [
             "lua/ge/driverArms/11_aggro.lua",
@@ -777,15 +781,15 @@
         ],
         [
             "lua/ge/driverArms/12_walker.lua",
-            "7804ee2338a081ec"
+            "dccabd8e4a1ddfae"
         ],
         [
             "lua/ge/driverArms/13_bot.lua",
-            "2c1075ffe867eb9e"
+            "f5e489739cbe3fcc"
         ],
         [
             "lua/ge/driverArms/14_climb.lua",
-            "416be1558cef0cc4"
+            "a7a69bab166b3749"
         ],
         [
             "lua/ge/driverArms/15_ragdoll.lua",
@@ -805,7 +809,7 @@
         ],
         [
             "lua/ge/driverArms/19_car.lua",
-            "e8e5bb852377da13"
+            "6dc124a57ff1e250"
         ],
         [
             "lua/ge/driverArms/20_physrag.lua",
@@ -817,11 +821,11 @@
         ],
         [
             "lua/ge/driverArms/22_emote.lua",
-            "c1593044e0acc207"
+            "87d706f53777c581"
         ],
         [
             "lua/ge/driverArms/23_sfx.lua",
-            "1d7a3bc1e69492fc"
+            "0c403b8399ccba38"
         ],
         [
             "lua/ge/driverArms/24_mp.lua",
@@ -841,7 +845,7 @@
         ],
         [
             "lua/ge/driverArms/28_posedit.lua",
-            "e7c5aa12cc3de5f8"
+            "a9a0d6c46af393b9"
         ],
         [
             "lua/ge/driverArms/29_skins.lua",
@@ -849,7 +853,7 @@
         ],
         [
             "lua/ge/driverArms/30_skindrv.lua",
-            "4c633ba2231234b9"
+            "b8496f860b3b401f"
         ],
         [
             "lua/ge/driverArms/31_seatmove.lua",
@@ -865,11 +869,11 @@
         ],
         [
             "lua/ge/driverArms/34_pistol.lua",
-            "60ffaccfdec98d53"
+            "1a4c502d0b30efcf"
         ],
         [
             "lua/ge/driverArms/35_health.lua",
-            "c2b46d223a143a54"
+            "892d1e2ea83082b8"
         ],
         [
             "lua/ge/driverArms/36_handlebar.lua",
@@ -885,7 +889,7 @@
         ],
         [
             "lua/ge/driverArms/39_occupant.lua",
-            "7b792e852c65eb38"
+            "da42f24656c633a9"
         ],
         [
             "lua/ge/driverArms/40_bigwheel.lua",
@@ -901,7 +905,7 @@
         ],
         [
             "lua/ge/driverArms/44_use.lua",
-            "44d664cbde9e856c"
+            "4917bdc83aedf3cf"
         ],
         [
             "lua/ge/driverArms/luarag.lua",
@@ -917,19 +921,19 @@
         ],
         [
             "lua/ge/extensions/core/cameraModes/driverArmsLean.lua",
-            "28d80e42f62cee66"
+            "c248e4eea3ec9f58"
         ],
         [
             "lua/ge/extensions/core/cameraModes/fullBodyDriver.lua",
-            "f7dc6dd419a0c512"
+            "2db2d8c667ba6134"
         ],
         [
             "lua/ge/extensions/core/input/actions/driverArms.json",
-            "c30e1b6c7d8ff834"
+            "f5f9c2431b027e61"
         ],
         [
             "lua/ge/extensions/driverArms.lua",
-            "62e3f91e39e2b7bd"
+            "2a36506807b943c8"
         ],
         [
             "lua/vehicle/extensions/driverArmsSender.lua",

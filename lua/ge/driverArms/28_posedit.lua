@@ -695,14 +695,13 @@ local function wrapPi(a) while a > pi do a = a - 2 * pi end; while a < -pi do a 
 local V = {}
 local function viewUpdate(vp)
   if not (core_camera and core_camera.getPosition) then return false end
-  V.pos, V.f, V.r, V.u = core_camera.getPosition(), core_camera.getForward(), core_camera.getRight(), core_camera.getUp()
+  V.pos, V.f, V.r, V.u = darsCamPos(0), darsCamFwd(0), darsCamRight(0), darsCamUp(0)
   if not (V.pos and V.f and V.r and V.u) then return false end
   V.cx, V.cy = vp.Pos.x + vp.Size.x * 0.5, vp.Pos.y + vp.Size.y * 0.5
   V.x0, V.y0, V.x1, V.y1 = vp.Pos.x, vp.Pos.y, vp.Pos.x + vp.Size.x, vp.Pos.y + vp.Size.y
   -- (the screen's scale: from the camera's field of view this frame - a zoom or another camera changes it at once -
   -- times what the pointer's own ray says it really is, learned slowly: the handles stay on what they're drawn for)
-  local okF, fov = pcall(core_camera.getFovDeg)
-  fov = (okF and tonumber(fov)) or 60
+  local fov = darsCamFov(0) or 60
   local fFov = (vp.Size.y * 0.5) / math.tan(rad(fov) * 0.5)
   PE.fpxK = PE.fpxK or 1
   PE.fpx = fFov * PE.fpxK

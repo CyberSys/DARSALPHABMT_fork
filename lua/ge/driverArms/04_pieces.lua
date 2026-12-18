@@ -368,6 +368,13 @@ function onJbeamLoadingPhase2(loadingProgress, objID, vehicle)
   -- (yours: the car you're in - or the one the level starts you in (no player vehicle yet as it loads), or one
   -- spawned while you're on foot (the walker the player vehicle as it loads: it's yours to get into))
   local yours = objID == playerId or not playerId or playerId < 0
+  -- (multiseat: every active player's car is a player's car too - its driver's pieces / gear go in)
+  if not yours and darsPlayers then
+    for _, pl in ipairs(darsPlayers()) do
+      local id = darsPlayerVid(pl)
+      if id and id == objID then yours = true; break end
+    end
+  end
   if not yours and not isWalker and be and be.getObjectByID then
     local okP, pv = pcall(function() return be:getObjectByID(playerId) end)
     local jb = okP and pv and pv.getJBeamFilename and tostring(pv:getJBeamFilename()) or ''

@@ -36,29 +36,37 @@ function ctxFor(vid, create)
   end
   return c
 end
--- you as a passenger: your own context, by car (the car's ctxs[vid] stays its AI driver's)
-paxCtxs = {}
-PAX_VID = nil
+-- you as a passenger: your own context (the car's ctxs[vid] stays its AI driver's / driver's). Multiseat: per player
+playerCtxs = playerCtxs or {}            -- player index -> his driver context (own or passenger)
+lastPlayerVids = lastPlayerVids or {}    -- player index -> the vehicle he was last in
+PAX_BY = PAX_BY or {}                    -- player index -> { vid, ctx } while a passenger
+paxCtxs = {}                             -- player index -> passenger context
+paxEnterT = paxEnterT or {}              -- player index -> clock of his last vehicle change
+PAX_VID = nil                            -- player 0's passenger vehicle (compat)
 PAX_WAIT_VID = nil
 PROPS_RESEND_T = 2                       -- (s: AI cars' old pieces told shown / hidden again this often)
 propsResendAt = -99
 PAX_WAIT = 0.8                           -- (s: got into a car with an AI driver - waited at most this long for your seat)
-paxEnterT = -99
+PLAYER_VIDS, PAX_VIDS, WAIT_VIDS = {}, {}, {}   -- vid -> player / flags, refreshed each frame (pickAICars)
 -- left that seat (out of the car, to the wheel, another car): the game's occupant there handed back, the context dropped
-function paxLeave(vid)
-  local c = paxCtxs[vid]
-  PAX_VID = nil
+function paxLeave(player)
+  local p = tonumber(player) or 0
+  local E = PAX_BY[p]
+  local vid = E and E.vid
+  local c = paxCtxs[p] or (E and E.ctx)
+  PAX_BY[p] = nil
+  paxCtxs[p] = nil
+  if p == 0 then PAX_VID = nil end
   if not c then return end
-  paxCtxs[vid] = nil
-  local v = scenetree and scenetree.findObjectById and scenetree.findObjectById(vid)
+  local v = vid and scenetree and scenetree.findObjectById and scenetree.findObjectById(vid)
   if v then
     saveCtx(current); useCtx(c)
     pcall(occupantRestore, v)
     saveCtx(c)
   end
   -- (the car's own context: set up again as whoever's in it now - its AI driver, or you at the wheel)
-  local cc = ctxs[vid]
-  if cc and cc.state then cc.state.vid = nil end
+  local cc = vid and ctxs[vid]
+  if cc and cc.state and not darsIsPlayerCtx(cc) then cc.state.vid = nil end
 end
 -- run fn with vehicle vid's driver as the current one (callbacks from the vehicles)
 function inCtx(vid, fn, ...)
@@ -92,16 +100,18 @@ function pickAICars(pid, pc)
   if pc.aiDrivers == false then return out end
   local camPos
   if core_camera and core_camera.getPosition then
-    local okC, p = pcall(core_camera.getPosition); if okC and p then camPos = vec3(p.x, p.y, p.z) end
+    local p = darsCamPos(0)
+    if p then camPos = vec3(p.x, p.y, p.z) end
   end
   -- which way the camera looks (cars behind it only steer)
   local camFwd
   if core_camera then
-    local okF, f = pcall(function()
-      if core_camera.getForward then return core_camera.getForward() end
-      if core_camera.getQuat then return quat(core_camera.getQuat()) * vec3(0, 1, 0) end
-    end)
-    if okF and f and f.x then camFwd = vec3(f.x, f.y, f.z) end
+    local f = darsCamFwd(0)
+    if not (f and f.x) then
+      local q = darsCamQuat(0)
+      if q then f = quat(q) * vec3(0, 1, 0) end
+    end
+    if f and f.x then camFwd = vec3(f.x, f.y, f.z) end
   end
   local list, all = {}, {}
   local okV, vehs = pcall(function() return getAllVehicles and getAllVehicles() end)
@@ -114,7 +124,10 @@ function pickAICars(pid, pc)
   for _, v in ipairs(vehs) do
     local okI, vid = pcall(function() return v:getId() end)
     if okI and vid then all[#all + 1] = { v = v, vid = vid } end
-    if okI and vid and (vid ~= pid or PAX_VID == pid or PAX_WAIT_VID == pid) then
+    -- (multiseat: every player's own driven car skipped - a passenger's car / a car waiting for his seat kept)
+    local pv = okI and vid and PLAYER_VIDS[vid] or nil
+    local skip = pv ~= nil and not PAX_VIDS[vid] and not WAIT_VIDS[vid]
+    if okI and vid and not skip then
       local active = true
       pcall(function() active = v:getActive() ~= false end)
       local c = ctxs[vid]
@@ -131,7 +144,7 @@ function pickAICars(pid, pc)
         local okJ, jb = pcall(function() return v:getJBeamFilename() end)
         if okJ and tostring(jb):lower() == 'unicycle' then useless = true end
       end
-      if active and not useless and (mpDriven or vid == PAX_VID or vid == PAX_WAIT_VID or not isParked(v, vid) or (driverSeatTaken and driverSeatTaken(vid))) then
+      if active and not useless and (mpDriven or PAX_VIDS[vid] or WAIT_VIDS[vid] or not isParked(v, vid) or (driverSeatTaken and driverSeatTaken(vid))) then
         local vp = vec3(v:getPositionXYZ())
         local d = camPos and (vp - camPos):length() or 0
         local behind = camPos and camFwd and (vp - camPos):dot(camFwd) < -6 or false
@@ -183,106 +196,145 @@ function preRenderAll(dtReal, dtSim)
     end)
   end
   if M._unloading then return end
-  local pveh = getPlayerVehicle and getPlayerVehicle(0)
-  local pid = pveh and pveh:getId()
-  -- the player changed cars (or got out and walks): the car he left must not keep a frozen
-  -- driver - hide it now (an AI / traffic car gets its driver back below if it's picked);
-  -- left on foot: that car is empty, no driver in it at all until he gets back in
-  if pid ~= lastPlayerVid then
-    local oldVid = lastPlayerVid
-    lastPlayerVid = pid
-    paxEnterT = clock
-    local onFoot = false
-    pcall(function() onFoot = pveh and tostring(pveh:getJBeamFilename()):lower():find('unicycle') ~= nil end)
-    if oldVid then
-      local oc = ctxs[oldVid]
-      local ov = scenetree and scenetree.findObjectById and scenetree.findObjectById(oldVid)
-      if oc and ov then
-        saveCtx(current); useCtx(oc)
-        pcall(propsSendVisible, ov, false)
-        pcall(propsSendHead, ov, false)
-        saveCtx(oc)
-        if playerCtx then useCtx(playerCtx) end
-        oc.shown = false
+  local pveh0 = getPlayerVehicle and getPlayerVehicle(0)
+  local pid = pveh0 and pveh0:getId()
+  local players = darsPlayers()
+  -- (multiseat: every active player's vehicle change - the car he left must not keep a frozen driver: hide it now
+  -- (an AI / traffic car gets its driver back below if it's picked); left on foot: that car is empty, no driver in
+  -- it at all until he gets back in)
+  local anyChanged = false
+  for _, p in ipairs(players) do
+    local pveh = darsPlayerVeh(p)
+    local pvid = pveh and pveh:getId()
+    if pvid ~= lastPlayerVids[p] then
+      anyChanged = true
+      local oldVid = lastPlayerVids[p]
+      lastPlayerVids[p] = pvid
+      paxEnterT[p] = clock
+      local pcPrev = playerCtxs[p]
+      local onFoot = false
+      pcall(function() onFoot = pveh and tostring(pveh:getJBeamFilename()):lower():find('unicycle') ~= nil end)
+      if PAX_BY[p] and PAX_BY[p].vid ~= pvid then paxLeave(p) end
+      if oldVid then
+        local oc = ctxs[oldVid]
+        local ov = scenetree and scenetree.findObjectById and scenetree.findObjectById(oldVid)
+        local otherDrives = false
+        for _, q in ipairs(players) do
+          if q ~= p and darsPlayerVid(q) == oldVid then otherDrives = true; break end
+        end
+        -- (only the car he drove himself - not another player's car he was only a passenger in)
+        if oc and ov and pcPrev == oc and not otherDrives then
+          saveCtx(current); useCtx(oc)
+          pcall(propsSendVisible, ov, false)
+          pcall(propsSendHead, ov, false)
+          saveCtx(oc)
+          if playerCtx then useCtx(playerCtx) end
+          oc.shown = false
+          -- (only a car you drove: got out of the back of a taxi, its driver's still in it)
+          if onFoot and not (PAX_BY[p] and PAX_BY[p].vid == oldVid) then
+            SHARED.emptyCars[oldVid] = true
+            -- (noted on the car itself too: the mod reloaded (Ctrl+L) forgets its own list - the empty car got an AI
+            -- driver, the old cut pieces sitting in it)
+            if ov then pcall(function() ov:setField('darsEmptyCar', 0, '1') end) end
+          end
+        end
       end
-      -- (only a car you drove: got out of the back of a taxi, its driver's still in it)
-      if onFoot and PAX_VID ~= oldVid then
-        SHARED.emptyCars[oldVid] = true
-        -- (noted on the car itself too: the mod reloaded (Ctrl+L) forgets its own list - the empty car got an AI
-        -- driver, the old cut pieces sitting in it)
-        if ov then pcall(function() ov:setField('darsEmptyCar', 0, '1') end) end
+      if pvid then
+        SHARED.emptyCars[pvid] = nil
+        pcall(function() if pveh then pveh:setField('darsEmptyCar', 0, '0') end end)
       end
     end
-    if pid then
-      SHARED.emptyCars[pid] = nil
-      pcall(function() if pveh then pveh:setField('darsEmptyCar', 0, '0') end end)
-    end
-    aiPickAt = -99
   end
+  if anyChanged then aiPickAt = -99 end
   local t0 = tick()
-  -- the player's driver
-  if pid then
-    -- (you a passenger - a taxi's back seat: you get a driver context of your own, and the car's own one stays its
-    -- AI driver's, at the wheel - drawn with the AI drivers below. Back at the wheel / out: as before)
-    local paxSeat
-    if passengerSeatOf then
-      local okPS, ps = pcall(passengerSeatOf, pid)
-      paxSeat = okPS and ps or nil
-    end
-    if PAX_VID and (PAX_VID ~= pid or not paxSeat) then paxLeave(PAX_VID) end
-    -- (just got into a car that has an AI driver, the game not yet saying which seat you're in: not made your driver
-    -- yet - for a moment - so the car's AI driver isn't turned into you, then back (his pieces were left in the car))
-    local waitSeat = false
-    if not paxSeat and clock - (paxEnterT or -99) < PAX_WAIT then
-      local ac = ctxs[pid]
-      if ac and ac.state and ac.state.isAI then
-        local so = gameplay_seatOccupants
-        local okP, pr = pcall(function() return so and so.getPlayerPresence and so.getPlayerPresence(0) end)
-        local okU, uses = pcall(function() return so and so.usesSeatSystem and so.usesSeatSystem(pid) end)
-        if so and not (okU and uses == false) and not (okP and type(pr) == 'table' and pr.vehicleId == pid) then waitSeat = true end
-      end
-    end
+  -- the players' drivers (one context each: own car / unicycle or a passenger seat)
+  PLAYER_VIDS, PAX_VIDS, WAIT_VIDS = {}, {}, {}
+  local playersCtx = {}
+  for _, p in ipairs(players) do
+    local pveh = darsPlayerVeh(p)
+    local pvid = pveh and pveh:getId()
     local pc
-    if paxSeat then
-      pc = paxCtxs[pid]
-      if not pc then
-        pc = newCtx(); paxCtxs[pid] = pc
-        -- (the car's own context made yours a moment ago: set up again as its AI driver's)
-        local ac = ctxs[pid]
-        if ac and ac.state and not ac.state.isAI then ac.state.vid = nil end
+    if pvid then
+      -- (you a passenger - a taxi's back seat: you get a driver context of your own, and the car's own one stays its
+      -- AI driver's, at the wheel - drawn with the AI drivers below. Back at the wheel / out: as before)
+      local paxSeat
+      if passengerSeatOf then
+        local okPS, ps = pcall(passengerSeatOf, pvid, p)
+        paxSeat = okPS and ps or nil
       end
-      PAX_VID = pid
+      if PAX_BY[p] and (PAX_BY[p].vid ~= pvid or not paxSeat) then paxLeave(p) end
+      -- (just got into a car that has an AI driver, the game not yet saying which seat you're in: not made your driver
+      -- yet - for a moment - so the car's AI driver isn't turned into you, then back (his pieces were left in the car))
+      local waitSeat = false
+      if not paxSeat and clock - (paxEnterT[p] or -99) < PAX_WAIT then
+        local ac = ctxs[pvid]
+        if ac and ac.state and ac.state.isAI then
+          local so = gameplay_seatOccupants
+          local okP, pr = pcall(function() return so and so.getPlayerPresence and so.getPlayerPresence(p) end)
+          local okU, uses = pcall(function() return so and so.usesSeatSystem and so.usesSeatSystem(pvid) end)
+          if so and not (okU and uses == false) and not (okP and type(pr) == 'table' and pr.vehicleId == pvid) then waitSeat = true end
+        end
+      end
+      if paxSeat then
+        pc = paxCtxs[p]
+        if not pc then
+          pc = newCtx(); paxCtxs[p] = pc
+          -- (the car's own context made yours a moment ago: set up again as its AI driver's)
+          local ac = ctxs[pvid]
+          if ac and ac.state and not ac.state.isAI then ac.state.vid = nil end
+        end
+        PAX_BY[p] = { vid = pvid, ctx = pc }
+        if p == 0 then PAX_VID = pvid end
+        if not PLAYER_VIDS[pvid] then PLAYER_VIDS[pvid] = p; PAX_VIDS[pvid] = true end
+      else
+        pc = ctxFor(pvid, true)
+        if p == 0 then PAX_VID = nil end
+        PLAYER_VIDS[pvid] = p; PAX_VIDS[pvid] = nil
+      end
+      if waitSeat then
+        if not paxSeat then WAIT_VIDS[pvid] = true; PLAYER_VIDS[pvid] = p end   -- (its AI driver kept on meanwhile - pickAICars)
+        pc = nil
+      end
     else
-      pc = ctxFor(pid, true)
+      if PAX_BY[p] then paxLeave(p) end
     end
-    PAX_WAIT_VID = waitSeat and pid or nil                           -- (its AI driver kept on meanwhile - pickAICars)
-    if waitSeat then pc = nil end
     if pc then
-    playerCtx = pc
+      playerCtxs[p] = pc
+      if p == 0 then playerCtx = pc end
+      playersCtx[#playersCtx + 1] = { p = p, pc = pc, veh = pveh, vid = pvid }
+    else
+      playerCtxs[p] = nil
+      if p == 0 then playerCtx = nil end
+    end
+  end
+  for _, e in ipairs(playersCtx) do
+    local p, pc, pveh, pvid = e.p, e.pc, e.veh, e.vid
+    DARS_CUR_PLAYER = p
     saveCtx(current); useCtx(pc)
+    state.player = p
     state.isAI = false
     state.lite = false
     state.lod = 0
     local wk = walkerKind and walkerKind(pveh)
-    if wk == 'driver' then pcall(walkCamHook, pveh) end           -- third-person camera on foot (app / change-camera key) - the character only
+    if wk == 'driver' then pcall(walkCamHook, pveh, p) end    -- third-person camera on foot (app / change-camera key) - the character only
     if wk == 'driver' then
       -- on foot: the walking character
       local tH = perfT(); walkerHideSnowman(pveh); perfAdd('hiding the walker mesh', tH)
       -- (the garbage it makes: Lua's collector has to clear it later - a stutter when it does)
       local kb0 = collectgarbage('count')
-      local okW, errW = pcall(walkerFrame, dtReal or 0.016, pveh, walkerFirstPerson(pveh))
+      local okW, errW = pcall(walkerFrame, dtReal or 0.016, pveh, walkerFirstPerson(pveh, p), p)
       local kb = collectgarbage('count') - kb0
       if kb > 0 then perf.kb = (perf.kb or 0) + kb; perf.kbN = (perf.kbN or 0) + 1 end
       if not okW then log('E', logTag, 'Walking character: ' .. tostring(errW)) end
     elseif wk == 'snowman' then
-      if props.vid == pid then pcall(propsSendVisible, pveh, false) end
+      if props.vid == pvid then pcall(propsSendVisible, pveh, false) end
     else
       local ok, err = pcall(onPreRender, dtReal, dtSim, pveh)
       if not ok then log('E', logTag, 'Error: ' .. tostring(err)); state.ok = false end
     end
     saveCtx(pc)
-    end
   end
+  DARS_CUR_PLAYER = 0
   local t1 = tick()
   local pcfg = (playerCtx and playerCtx.cfg) or cfg
   if aiGlobalApply then aiGlobalApply(pcfg) end
@@ -294,7 +346,8 @@ function preRenderAll(dtReal, dtSim)
     local lvl = {}
     for _, e in ipairs(aiPick) do local _, lod = aiDetail(e); lvl[e.vid] = (lod >= 2) and 1 or 2 end
     for _, a in ipairs(all or {}) do
-      setSenderLive(a.v, a.vid, (a.vid == pid) and 3 or (lvl[a.vid] or 0))
+      local isPCar = PLAYER_VIDS[a.vid] ~= nil and not PAX_VIDS[a.vid]
+      setSenderLive(a.v, a.vid, isPCar and 3 or (lvl[a.vid] or 0))
     end
   end
   local want, due = {}, {}
@@ -346,7 +399,7 @@ function preRenderAll(dtReal, dtSim)
   perf.ai = perf.ai + ((t2 - t1) * 1000 - perf.ai) * 0.05
   -- drivers no longer picked (too far, parked, over the limit): hide them
   for vid, c in pairs(ctxs) do
-    if c ~= playerCtx and c.shown and not want[vid] and not c.mpWalker then
+    if (not darsIsPlayerCtx(c)) and c.shown and not want[vid] and not c.mpWalker then
       c.shown = false
       if c.state.react and c.state.react.horn then                  -- honking when it went out of range
         local hv = scenetree and scenetree.findObjectById and scenetree.findObjectById(vid)
@@ -369,7 +422,7 @@ function preRenderAll(dtReal, dtSim)
     propsResendAt = clock
     local cur = current
     for vid, c in pairs(ctxs) do
-      if c ~= playerCtx and c.props then
+      if (not darsIsPlayerCtx(c)) and c.props then
         c.props.visible, c.props.headVisible = nil, nil
         if not c.shown then
           local v = scenetree and scenetree.findObjectById and scenetree.findObjectById(vid)
@@ -385,7 +438,7 @@ function preRenderAll(dtReal, dtSim)
     if current ~= cur then saveCtx(current); useCtx(cur) end
   end
   local n, nOk = 0, 0
-  for vid, c in pairs(ctxs) do if c ~= playerCtx and c.shown then n = n + 1; if c.state.ok and c.props.stage == 'ready' then nOk = nOk + 1 end end end
+  for vid, c in pairs(ctxs) do if (not darsIsPlayerCtx(c)) and c.shown then n = n + 1; if c.state.ok and c.props.stage == 'ready' then nOk = nOk + 1 end end end
   M._aiStatus = string.format('%d cars with a driver', nOk) .. ((n > nOk) and string.format(' (%d more need a reload / respawn to get the driver pieces)', n - nOk) or '')
   M._perf = string.format('%.2f ms per frame: you %.2f, AI drivers %.2f', perf.player + perf.ai, perf.player, perf.ai)
   -- (every PERF_LOG_T seconds in beamng.log: the frame rate and what this mod costs of it)
@@ -400,7 +453,7 @@ function preRenderAll(dtReal, dtSim)
   if cfg.perfLog ~= false and perf.logT >= PERF_LOG_T then
     local nShown, nPieces = 0, 0
     for _, c in pairs(ctxs) do
-      if c ~= playerCtx and c.shown then nShown = nShown + 1; nPieces = nPieces + #(c.props and c.props.list or {}) end
+      if (not darsIsPlayerCtx(c)) and c.shown then nShown = nShown + 1; nPieces = nPieces + #(c.props and c.props.list or {}) end
     end
     local vSum, vCars = 0, 0
     for _, ms in pairs(SHARED.senderMs or {}) do vSum = vSum + ms; vCars = vCars + 1 end
@@ -458,7 +511,8 @@ function preRenderAll(dtReal, dtSim)
     PERF_PARTS = {}
     perf.logT, perf.fT, perf.fN, perf.sumP, perf.sumA = 0, 0, 0, 0, 0
   end
-  if playerCtx and current ~= playerCtx then saveCtx(current); useCtx(playerCtx) end
+  local restore = playerCtx or (playersCtx[1] and playersCtx[1].pc)
+  if restore and current ~= restore then saveCtx(current); useCtx(restore) end
   if fbdTick then local okF, eF = pcall(fbdTick); if not okF and not fbdErr then fbdErr = true; log('W', logTag, 'Full-body driver camera: ' .. tostring(eF)) end end
   -- THE GARBAGE, CLEARED A LITTLE EVERY FRAME: as much as the game's Lua made since the last frame - not let pile
   -- up for the collector to clear in one go (a 20-30 ms freeze now and then, more often the longer you play)
@@ -544,69 +598,79 @@ function fbdTrigWrap()
   log('I', logTag, 'Full-body driver camera: the game\'s vehicle triggers treat it as the car\'s own driver camera')
 end
 FBD_COCKPIT_UI = true                    -- the HUD apps set to hide in the cockpit hidden in the Full-body driver camera too
+local FBD_BY = {}                         -- player -> { vid, want, logged, uiN } (multiseat: per player)
 function fbdTick()
   if not (core_camera and core_camera.getCameraDataById and be) then return end
-  local vid = be:getPlayerVehicleID(0)
-  if not vid or vid < 0 then return end
-  local cams = core_camera.getCameraDataById(vid)
-  local mine = cams and cams[FBD_CAM]
-  if not mine then return end
-  local veh = getPlayerVehicle and getPlayerVehicle(0)
-  local walker = veh and tostring(veh:getJBeamFilename()) == 'unicycle'
-  local dn = core_camera.getDriverCameraNameById and core_camera.getDriverCameraNameById(vid)
-  local on = cfg and cfg.enabled ~= false and not walker and dn ~= nil
-  -- (you in another seat - a passenger: the full-body camera is the driver's seat's; that seat's own camera kept)
-  local ps, pcn
-  if passengerSeatOf then local okPS; okPS, ps, pcn = pcall(passengerSeatOf, vid); if not okPS then ps = nil end end
-  if ps then on = false end
-  mine.hidden = not on
-  local active = core_camera.getActiveCamName and core_camera.getActiveCamName(0)
-  if ps then
-    fbd.vid, fbd.want = vid, 0
-    local pname = pcn or ('occupant.' .. tostring(ps))
-    if ps == PAX_FAKE_SEAT then pname = 'driver' end                 -- (the made-up back seat: no camera of its own)
-    if active == FBD_CAM then pcall(core_camera.setByName, 0, pname) end
-    -- (that seat's camera given your field of view too (the DARS camera page), as the full-body camera has it)
-    local pc = cams[pname]
-    if type(pc) == 'table' and not rawget(pc, '_daFov') and type(pc.update) == 'function' then
-      local orig = pc.update
-      pc._daFov = true
-      pc.update = function(self, data, ...)
-        local r = orig(self, data, ...)
-        local da = driverArms
-        if da and da.getCameraFov and data and data.res then
-          local okF, f = pcall(da.getCameraFov)
-          if okF and f then data.res.fov = f end
+  -- (multiseat: every player's own view context / vehicle / driver camera)
+  for _, p in ipairs(darsPlayers()) do
+    local st = FBD_BY[p]
+    if not st then st = { vid = nil, want = 0, logged = {}, uiN = 0 }; FBD_BY[p] = st end
+    local ctxId = darsPlayerCtxId(p)
+    local vid = be:getPlayerVehicleID(p)
+    if vid and vid >= 0 then
+      local cams = core_camera.getCameraDataById(vid, ctxId)
+      local mine = cams and cams[FBD_CAM]
+      if mine then
+        local veh = darsPlayerVeh(p)
+        local walker = veh and tostring(veh:getJBeamFilename()) == 'unicycle'
+        local dn = core_camera.getDriverCameraNameById and core_camera.getDriverCameraNameById(vid, ctxId)
+        local cfgP = (playerCtxs and playerCtxs[p] and playerCtxs[p].cfg) or cfg
+        local on = cfgP and cfgP.enabled ~= false and not walker and dn ~= nil
+        -- (you in another seat - a passenger: the full-body camera is the driver's seat's; that seat's own camera kept)
+        local ps, pcn
+        if passengerSeatOf then local okPS; okPS, ps, pcn = pcall(passengerSeatOf, vid, p); if not okPS then ps = nil end end
+        if ps then on = false end
+        mine.hidden = not on
+        local active = core_camera.getActiveCamName and core_camera.getActiveCamName(p)
+        if ps then
+          st.vid, st.want = vid, 0
+          local pname = pcn or ('occupant.' .. tostring(ps))
+          if ps == PAX_FAKE_SEAT then pname = 'driver' end                 -- (the made-up back seat: no camera of its own)
+          if active == FBD_CAM then pcall(core_camera.setByName, p, pname) end
+          -- (that seat's camera given your field of view too (the DARS camera page), as the full-body camera has it)
+          local pc = cams[pname]
+          if type(pc) == 'table' and not rawget(pc, '_daFov') and type(pc.update) == 'function' then
+            local orig = pc.update
+            pc._daFov = true
+            pc.update = function(self, data, ...)
+              local r = orig(self, data, ...)
+              local da = driverArms
+              if da and da.getCameraFov and data and data.res then
+                local okF, f = pcall(da.getCameraFov, p)
+                if okF and f then data.res.fov = f end
+              end
+              return r
+            end
+          end
+        else
+          if vid ~= st.vid then st.vid, st.want = vid, (on and FBD_SET_FRAMES or 0) end
+          -- (the game's HUD apps set to hide in the cockpit - the tacho, the boost gauge, any you've marked: hidden in
+          -- ours too. The game's UI only counts its own driver / occupant cameras as the cockpit: its own app-layout
+          -- extension's report of the camera to the UI is wrapped (at run time, the game's file untouched) to call this
+          -- one a driver camera - told once as it switches, as the game does. Telling the UI every second instead made
+          -- its overlay - the vehicle trigger buttons with it - redraw over and over: flickering, and hitches)
+          if fbdTrigWrap then pcall(fbdTrigWrap) end
+          if FBD_COCKPIT_UI then
+            fbdUiWrap()
+            -- (a few times just after it switches - in case the game's own report lands after this one - then never)
+            if active == FBD_CAM then
+              st.uiN = (st.uiN or 0) + 1
+              local n = st.uiN
+              if (n == 1 or n == 3 or n == 10 or n == 30) and guihooks and guihooks.trigger then
+                pcall(guihooks.trigger, 'PlayerCameraModeChanged', { player = p, name = 'driver' })
+              end
+            else st.uiN = 0 end
+          end
+          if not on and active == FBD_CAM and dn then pcall(core_camera.setByName, p, dn)
+          elseif st.want > 0 then
+            st.want = st.want - 1
+            if on and active ~= FBD_CAM then
+              pcall(core_camera.setByName, p, FBD_CAM)
+              if not st.logged[vid] then st.logged[vid] = true; log('I', logTag, 'Full-body driver camera: on (built on the car\'s ' .. tostring(dn) .. ')') end
+            end
+          end
         end
-        return r
       end
-    end
-    return
-  end
-  if vid ~= fbd.vid then fbd.vid, fbd.want = vid, (on and FBD_SET_FRAMES or 0) end
-  -- (the game's HUD apps set to hide in the cockpit - the tacho, the boost gauge, any you've marked: hidden in
-  -- ours too. The game's UI only counts its own driver / occupant cameras as the cockpit: its own app-layout
-  -- extension's report of the camera to the UI is wrapped (at run time, the game's file untouched) to call this
-  -- one a driver camera - told once as it switches, as the game does. Telling the UI every second instead made
-  -- its overlay - the vehicle trigger buttons with it - redraw over and over: flickering, and hitches)
-  if fbdTrigWrap then pcall(fbdTrigWrap) end
-  if FBD_COCKPIT_UI then
-    fbdUiWrap()
-    -- (a few times just after it switches - in case the game's own report lands after this one - then never)
-    if active == FBD_CAM then
-      fbd.uiN = (fbd.uiN or 0) + 1
-      local n = fbd.uiN
-      if (n == 1 or n == 3 or n == 10 or n == 30) and guihooks and guihooks.trigger then
-        pcall(guihooks.trigger, 'PlayerCameraModeChanged', { player = 0, name = 'driver' })
-      end
-    else fbd.uiN = 0 end
-  end
-  if not on and active == FBD_CAM and dn then core_camera.setByName(0, dn); return end
-  if fbd.want > 0 then
-    fbd.want = fbd.want - 1
-    if on and active ~= FBD_CAM then
-      core_camera.setByName(0, FBD_CAM)
-      if not fbd.logged[vid] then fbd.logged[vid] = true; log('I', logTag, 'Full-body driver camera: on (built on the car\'s ' .. tostring(dn) .. ')') end
     end
   end
 end
@@ -873,9 +937,31 @@ M.onVehicleDestroyed = function(vid)
   local c = ctxs[vid]
   if c then
     inCtx(vid, function() propsReset(); state.vid = nil end)
-    if c ~= playerCtx then ctxs[vid] = nil end
+    if not darsIsPlayerCtx(c) then ctxs[vid] = nil end
   end
 end
+-- (debug / tests: the multiseat state as a table / JSON - player vehicles, contexts, walkers, guns, health)
+function M._msDump()
+  local out = { players = darsPlayers(), isMulti = darsIsMulti(), byPlayer = {}, frame = frameNo,
+                models = (skinDrvDebug and skinDrvDebug()) or {} }
+  for _, p in ipairs(out.players) do
+    local v = darsPlayerVeh(p)
+    local vid = v and v:getId()
+    local c = playerCtxs[p]
+    local w = vid and walkers and walkers[vid]
+    out.byPlayer[tostring(p)] = {
+      vid = vid, jb = v and tostring(v:getJBeamFilename()) or nil,
+      ctx = c ~= nil, isAI = c and c.state.isAI or nil, passenger = c and c.state.passenger or nil,
+      skinOn = c and c.state.skinOn or nil, walker = w ~= nil, wplayer = w and w.player or nil,
+      gun = w and w.gun and { want = w.gun.want, wi = w.gun.wi, ammo = w.gun.ammo, trigger = w.gun.trigger } or nil,
+      hp = w and w.hp or nil, dead = w and w.dead or nil,
+      cam = darsCamName(p), camCtx = darsPlayerCtxId(p),
+      pax = PAX_BY[p] and PAX_BY[p].vid or nil, pending = CAR_PENDING_BY[p] ~= nil, hold = CAR_HOLD_BY[p] ~= nil,
+    }
+  end
+  return out
+end
+function M._msJson() local ok, r = pcall(function() return jsonEncode(M._msDump()) end); return ok and r or ('err ' .. tostring(r)) end
 M.onExtensionLoaded = function() log('I', logTag, 'driverArms loaded') end
 
 -- the mod switched off in the mod manager: its files are gone, so put everything back the way
@@ -944,8 +1030,10 @@ function onUpdateInner(...)
   -- (on foot as the character: the snowman kept hidden here too - the game's walking mode shows
   -- the whole walker every frame in the free camera, and its update may come after ours)
   pcall(function()
-    local pv = getPlayerVehicle and getPlayerVehicle(0)
-    if pv and walkerKind and walkerKind(pv) == 'driver' then local tH = perfT(); walkerHideSnowman(pv); perfAdd('hiding the walker mesh', tH) end
+    for _, p in ipairs(darsPlayers()) do
+      local pv = darsPlayerVeh(p)
+      if pv and walkerKind and walkerKind(pv) == 'driver' then local tH = perfT(); walkerHideSnowman(pv); perfAdd('hiding the walker mesh', tH) end
+    end
   end)
   if prevOnUpdate then return prevOnUpdate(...) end
 end

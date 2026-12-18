@@ -16,14 +16,14 @@ function C:update(data)
   if data.openxrSessionRunning then return true end           -- leave VR head tracking alone
   local da = driverArms
   if not (da and da.getCameraLean) then return true end
-  local ok, off = pcall(da.getCameraLean, data.vid)
+  local ok, off = pcall(da.getCameraLean, data.vid, data.player)
   if ok and off then
     local pos0 = data.res.pos
     data.res.pos = pos0 + off
     -- (reaching for a control: the view turned by as much as the lean moved it off that control - it stays
     -- under the cursor / crosshair, so the game keeps it picked)
     local okA, P, rOff = false, nil, nil
-    if da.getCameraAim then okA, P, rOff = pcall(da.getCameraAim, data.vid, pos0) end
+    if da.getCameraAim then okA, P, rOff = pcall(da.getCameraAim, data.vid, pos0, data.player) end
     if okA and P and data.res.rot then
       pcall(function()
         -- (turned only for what the reach moved it: from where it'd be without the reach to where it is)

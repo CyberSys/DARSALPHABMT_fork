@@ -186,6 +186,26 @@ KEY BINDINGS (Options > Controls, search "DARS")
   - DARS: next / previous weapon, fire, aim (hold), reload, change weapon (mouse wheel) - on foot
 
 ================================================================================
+LOCAL MULTISEAT (split screen / several monitors, up to 4 players)
+================================================================================
+  - Every player in the game's local multiseat has his own character, own vehicle, own camera
+    (his split-screen view), own input device and his own state: entering / leaving cars, walking,
+    crouching, jumping, weapons/ammo, health and the pistol / health HUD are per player.
+  - Player 0 wears the character picked in Vehicle Config > Parts; players 1..3 get their own
+    Mixamo character from the list so the players are distinguishable. Each player's skinned model
+    is its own model (walk / walk1..3, drv / drv1..3), visible to everyone.
+  - DARS actions (fire, aim, reload, weapon next / previous / scroll, use, crouch, emote wheel, play
+    emote, walking camera, gesture, crash recover) are executed for the player whose input device
+    fired them (the game passes the player index through the action). Bind them to each device in
+    Options > Controls (search "DARS"): the keyboard / mouse defaults from the single-player setup
+    apply; a gamepad assigned to a player can have the same actions bound on that gamepad.
+  - Each player's walking camera first / third person choice, emote wheel, picked weapon and hand
+    reach are his own; the camera's field of view / distance settings stay shared.
+  - Passengers: riding another player's / an AI car draws your character in your seat with that
+    seat's own camera, separate from the driver's model.
+  - Single player behaves as before (player 0).
+
+================================================================================
 IF SOMETHING LOOKS WRONG
 ================================================================================
   - He's not there: check DARS is switched on in the app, then reload the car. "Show him in outside

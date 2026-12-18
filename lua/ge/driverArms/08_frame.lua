@@ -1,11 +1,12 @@
 -- DARS (c) 2026 BadmanTru / Harvey Birdman. All rights reserved. No redistribution or modification without permission - see LICENSE.txt.
 -- the camera's direction in the car's own frame (x his left, y back, z up) - for the gestures aimed where he looks
-function gestureCamLocal()
+function gestureCamLocal(player)
+  local p = player or DARS_CUR_PLAYER or 0
   local okR, r = pcall(function()
-    local veh = getPlayerVehicle and getPlayerVehicle(0)
+    local veh = getPlayerVehicle and getPlayerVehicle(p)
     if not (veh and core_camera) then return nil end
     local c
-    if core_camera.getForward then c = core_camera.getForward() elseif core_camera.getQuat then c = quat(core_camera.getQuat()) * vec3(0, 1, 0) end
+    if core_camera.getForward then c = darsCamFwd(p) elseif core_camera.getQuat then c = quat(darsCamQuat(p)) * vec3(0, 1, 0) end
     if not (c and c.x) then return nil end
     c = vec3(c.x, c.y, c.z)
     local f = vec3(veh:getDirectionVector()); local u = vec3(veh:getDirectionVectorUp())
@@ -102,7 +103,7 @@ function onPreRender(dtReal, dtSim, veh)
     state.seatChkT = (state.seatChkT or 0) - dt
     if state.seatChkT <= 0 then
       state.seatChkT = PASS_SEAT_CHECK
-      local okPS, ps = pcall(passengerSeatOf, state.vid)
+      local okPS, ps = pcall(passengerSeatOf, state.vid, state.player or 0)
       if okPS and (ps or '') ~= (state.seatKey or '') then
         pcall(occupantRestore, veh)
         if skinDrvHide then pcall(skinDrvHide) end
@@ -868,7 +869,7 @@ function onPreRender(dtReal, dtSim, veh)
   local driverCam = isDriverCam()
   -- (a passenger: his own seat's camera is his first-person view - his head kept out of it)
   if state.passenger and not state.isAI then
-    local an = core_camera and core_camera.getActiveCamName and core_camera.getActiveCamName(0)
+    local an = core_camera and core_camera.getActiveCamName and core_camera.getActiveCamName(state.player or 0)
     driverCam = an ~= nil and an == state.passengerCam
   end
   local visible = cfg.enabled and (cfg.showInAllCameras or driverCam)

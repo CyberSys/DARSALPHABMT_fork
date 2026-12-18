@@ -69,8 +69,11 @@ local ZONE_NAME = { head = 'head', neck = 'neck', chest = 'chest', stomach = 'st
   upperarm = 'upper arm', forearm = 'forearm', hand = 'hand', upperleg = 'upper leg', lowerleg = 'lower leg', foot = 'foot' }
 
 local function hLog(s) if HEALTH_LOG then log('I', logTag, 'Health: ' .. s) end end
-local function pcfg() return (playerCtx and playerCtx.cfg) or cfg or {} end
-function healthOn() return pcfg().health ~= false end
+local function pcfg(player)
+  local pc = playerCtxs and playerCtxs[player or 0]
+  return (pc and pc.cfg) or (playerCtx and playerCtx.cfg) or cfg or {}
+end
+function healthOn(player) return pcfg(player).health ~= false end
 local function nowC() return os.clock() end
 local function playerVidNow() local ok, id = pcall(function() return be:getPlayerVehicleID(0) end); return ok and id or nil end
 local function whoOf(w) return (w.vid == playerVidNow() and 'you') or (w.remote and tostring(w.name or 'another player')) or ('walker ' .. tostring(w.vid)) end
@@ -253,7 +256,7 @@ end
 
 -- damage with no hit of a body part (a car, a hard landing)
 function healthDamage(w, dmg, why, dirW)
-  if not (w and healthOn()) or w.dead or (dmg or 0) <= 0 then return end
+  if not (w and healthOn(w.player or 0)) or w.dead or (dmg or 0) <= 0 then return end
   hpInit(w)
   w.hp = w.hp - dmg
   w.hpHitT, w.hpShowT = nowC(), nowC()
@@ -335,7 +338,7 @@ end
 -- A BULLET (34_pistol fire): through everyone in its way, from the muzzle o along d (unit) to tStop (the wall /
 -- car it hits)
 function healthBullet(shooter, o, d, tStop, mul)
-  if not healthOn() then return end
+  if not healthOn((shooter and shooter.player) or 0) then return end
   local hits = rayBodies(o, d, tStop, shooter)
   -- (one body's parts overlap - the neck runs into the head, the shoulder into the chest: a part whose way in is
   -- still inside the last part hit of that body is the same wound - unless it's a worse part (out of the arm into
@@ -370,7 +373,7 @@ function healthTick(w, vid, dt, pose, ref, L, B, U)
   w.hitFr = w.hitFr or {}
   local H = w.hitFr
   H.F, H.ref, H.L, H.B, H.U = pose and pose.bot, ref, L, B, U
-  if not healthOn() then w.hp = HEALTH_MAX; return end
+  if not healthOn(w.player or 0) then w.hp = HEALTH_MAX; return end
   local now = nowC()
   -- coming back on its own
   if not w.dead and w.hp < HEALTH_MAX and now - (w.hpHitT or -99) > HEALTH_REGEN_DELAY then
@@ -494,14 +497,14 @@ end
 function healthDown(w) return w and w.dead == true or false end
 
 ---------------------------------------------------------------- the bars
-local function viewNow(vp)
+local function viewNow(vp, player)
   if not (core_camera and core_camera.getPosition) then return nil end
+  local p = tonumber(player) or 0
   local V = {}
-  V.pos, V.f, V.r, V.u = core_camera.getPosition(), core_camera.getForward(), core_camera.getRight(), core_camera.getUp()
+  V.pos, V.f, V.r, V.u = darsCamPos(p), darsCamFwd(p), darsCamRight(p), darsCamUp(p)
   if not (V.pos and V.f and V.r and V.u) then return nil end
   V.pos, V.f, V.r, V.u = vec3(V.pos.x, V.pos.y, V.pos.z), vec3(V.f.x, V.f.y, V.f.z), vec3(V.r.x, V.r.y, V.r.z), vec3(V.u.x, V.u.y, V.u.z)
-  local okF, fov = pcall(core_camera.getFovDeg)
-  fov = (okF and tonumber(fov)) or 60
+  local fov = darsCamFov(p) or 60
   V.fpx = (vp.Size.y * 0.5) / math.tan(rad(fov) * 0.5)
   V.cx, V.cy = vp.Pos.x + vp.Size.x * 0.5, vp.Pos.y + vp.Size.y * 0.5
   return V
@@ -517,69 +520,76 @@ local function barCol(k)
   return 0.95, 0.25 + k * 1.2, 0.2
 end
 function healthDrawHud()
-  if not (im and healthOn()) or pcfg().healthBars == false then return end
-  local okV, vp = pcall(im.GetMainViewport)
-  if not (okV and vp) then return end
-  local pid = playerVidNow()
-  local me = pid and walkers and walkers[pid]
-  local onFoot = me and walkerOnFoot and walkerOnFoot()
-  -- (anyone else on foot - another character drawn by 12_walker: a bar over his head)
-  local anyF = false
-  for vid, ww in pairs(walkers or {}) do if vid ~= pid and ww.hitFr then anyF = true end end
-  local others = mpHitBodies and mpHitBodies() or {}
-  if #others > 0 then anyF = true end
-  if not (onFoot or anyF) then return end
-  local flags = bit.bor(im.WindowFlags_NoDecoration or 0, im.WindowFlags_NoInputs or 0, im.WindowFlags_NoBackground or 0,
-    im.WindowFlags_NoSavedSettings or 0, im.WindowFlags_NoFocusOnAppearing or 0, im.WindowFlags_NoNav or 0)
-  im.SetNextWindowPos(im.ImVec2(vp.Pos.x, vp.Pos.y))
-  im.SetNextWindowSize(im.ImVec2(vp.Size.x, vp.Size.y))
-  im.Begin('##darsHealthHud', nil, flags)
-  pcall(function()
-    local dl = im.GetWindowDrawList()
-    local function col(r, g_, b_, a_) return im.GetColorU322(im.ImVec4(r, g_, b_, a_)) end
-    local function bar(x, y, wd, ht, k, a)
-      im.ImDrawList_AddRectFilled(dl, im.ImVec2(x - 1, y - 1), im.ImVec2(x + wd + 1, y + ht + 1), col(0, 0, 0, 0.55 * a), 2)
-      local r, g_, b_ = barCol(k)
-      if k > 0 then im.ImDrawList_AddRectFilled(dl, im.ImVec2(x, y), im.ImVec2(x + wd * k, y + ht), col(r, g_, b_, 0.9 * a), 2) end
-    end
-    -- yours: bottom middle
-    if onFoot and me then
-      local k = clampN((me.hp or HEALTH_MAX) / HEALTH_MAX, 0, 1)
-      local wd, ht = 260, 12
-      local x, y = vp.Pos.x + vp.Size.x * 0.5 - wd * 0.5, vp.Pos.y + vp.Size.y - 64
-      bar(x, y, wd, ht, k, 1)
-      local txt = me.dead and 'DOWN - reset (R) to get up' or string.format('%d', math.floor((me.hp or HEALTH_MAX) + 0.5))
-      im.ImDrawList_AddText1(dl, im.ImVec2(x + 1, y - 17 + 1), col(0, 0, 0, 0.6), txt)
-      im.ImDrawList_AddText1(dl, im.ImVec2(x, y - 17), me.dead and col(1, 0.4, 0.3, 1) or col(1, 1, 1, 0.9), txt)
-    end
-    -- anyone else's: over his head - shown while hurt, and a few seconds after a hit
-    local V = anyF and viewNow(vp)
-    if V then
-      local list = {}
-      for fid, fw in pairs(walkers or {}) do if fid ~= pid then list[#list + 1] = fw end end
-      for _, e in ipairs(others) do list[#list + 1] = e end
-      for _, fw in ipairs(list) do
-        local Hf = fw and fw.hitFr
-        local f = Hf and Hf.F and Hf.F.Head
-        if f and f.o then
-          local k = clampN((fw.hp or HEALTH_MAX) / HEALTH_MAX, 0, 1)
-          local since = nowC() - (fw.hpShowT or -99)
-          local a = (k < 0.999 or fw.dead) and 1 or clampN(1 - (since - 3) / 1, 0, 1)
-          if a > 0.01 then
-            local hw = Hf.ref + Hf.L * f.o.x + Hf.B * f.o.y + Hf.U * f.o.z + vec3(0, 0, 0.32)
-            local sx, sy, z = proj(V, hw)
-            if sx and z < 80 then
-              local wd = clampN(500 / z, 40, 110)
-              local ht = clampN(60 / z, 4, 8)
-              bar(sx - wd * 0.5, sy - ht, wd, ht, k, a)
-              if fw.dead then
-                im.ImDrawList_AddText1(dl, im.ImVec2(sx - 18, sy - ht - 16), col(1, 0.4, 0.3, a), 'DOWN')
+  if not im then return end
+  -- (multiseat: each player's own viewport - his own bar at its bottom, the others' bars over their heads)
+  for _, p in ipairs(darsPlayers()) do
+    if healthOn(p) and pcfg(p).healthBars ~= false then
+      local vp = darsPlayerViewport(p)
+      if vp then
+        local pid = darsPlayerVid(p)
+        local me = pid and walkers and walkers[pid]
+        local onFoot = me and darsPlayerOnFoot(p)
+        -- (anyone else on foot - another character drawn by 12_walker: a bar over his head)
+        local anyF = false
+        for vid, ww in pairs(walkers or {}) do if vid ~= pid and ww.hitFr then anyF = true end end
+        local others = mpHitBodies and mpHitBodies() or {}
+        if #others > 0 then anyF = true end
+        if onFoot or anyF then
+          local flags = bit.bor(im.WindowFlags_NoDecoration or 0, im.WindowFlags_NoInputs or 0, im.WindowFlags_NoBackground or 0,
+            im.WindowFlags_NoSavedSettings or 0, im.WindowFlags_NoFocusOnAppearing or 0, im.WindowFlags_NoNav or 0)
+          im.SetNextWindowPos(im.ImVec2(vp.Pos.x, vp.Pos.y))
+          im.SetNextWindowSize(im.ImVec2(vp.Size.x, vp.Size.y))
+          im.Begin('##darsHealthHud' .. (p == 0 and '' or tostring(p)), nil, flags)
+          pcall(function()
+            local dl = im.GetWindowDrawList()
+            local function col(r, g_, b_, a_) return im.GetColorU322(im.ImVec4(r, g_, b_, a_)) end
+            local function bar(x, y, wd, ht, k, a)
+              im.ImDrawList_AddRectFilled(dl, im.ImVec2(x - 1, y - 1), im.ImVec2(x + wd + 1, y + ht + 1), col(0, 0, 0, 0.55 * a), 2)
+              local r, g_, b_ = barCol(k)
+              if k > 0 then im.ImDrawList_AddRectFilled(dl, im.ImVec2(x, y), im.ImVec2(x + wd * k, y + ht), col(r, g_, b_, 0.9 * a), 2) end
+            end
+            -- yours: bottom middle
+            if onFoot and me then
+              local k = clampN((me.hp or HEALTH_MAX) / HEALTH_MAX, 0, 1)
+              local wd, ht = 260, 12
+              local x, y = vp.Pos.x + vp.Size.x * 0.5 - wd * 0.5, vp.Pos.y + vp.Size.y - 64
+              bar(x, y, wd, ht, k, 1)
+              local txt = me.dead and 'DOWN - reset (R) to get up' or string.format('%d', math.floor((me.hp or HEALTH_MAX) + 0.5))
+              im.ImDrawList_AddText1(dl, im.ImVec2(x + 1, y - 17 + 1), col(0, 0, 0, 0.6), txt)
+              im.ImDrawList_AddText1(dl, im.ImVec2(x, y - 17), me.dead and col(1, 0.4, 0.3, 1) or col(1, 1, 1, 0.9), txt)
+            end
+            -- anyone else's: over his head - shown while hurt, and a few seconds after a hit
+            local V = anyF and viewNow(vp, p)
+            if V then
+              local list = {}
+              for fid, fw in pairs(walkers or {}) do if fid ~= pid then list[#list + 1] = fw end end
+              for _, e in ipairs(others) do list[#list + 1] = e end
+              for _, fw in ipairs(list) do
+                local Hf = fw and fw.hitFr
+                local f = Hf and Hf.F and Hf.F.Head
+                if f and f.o then
+                  local k = clampN((fw.hp or HEALTH_MAX) / HEALTH_MAX, 0, 1)
+                  local since = nowC() - (fw.hpShowT or -99)
+                  local a = (k < 0.999 or fw.dead) and 1 or clampN(1 - (since - 3) / 1, 0, 1)
+                  if a > 0.01 then
+                    local hw = Hf.ref + Hf.L * f.o.x + Hf.B * f.o.y + Hf.U * f.o.z + vec3(0, 0, 0.32)
+                    local sx, sy, z = proj(V, hw)
+                    if sx and z < 80 then
+                      local wd = clampN(500 / z, 40, 110)
+                      local ht = clampN(60 / z, 4, 8)
+                      bar(sx - wd * 0.5, sy - ht, wd, ht, k, a)
+                      if fw.dead then
+                        im.ImDrawList_AddText1(dl, im.ImVec2(sx - 18, sy - ht - 16), col(1, 0.4, 0.3, a), 'DOWN')
+                      end
+                    end
+                  end
+                end
               end
             end
-          end
+          end)
+          im.End()
         end
       end
     end
-  end)
-  im.End()
+  end
 end

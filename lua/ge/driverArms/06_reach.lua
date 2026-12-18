@@ -263,6 +263,7 @@ function reachAimRemember(R, ref, L, B, U)
   local vt = core_vehicleTriggers
   local h = vt and vt.state and vt.state.hoveredHitPosWorld
   if not (h and h.x and core_camera and core_camera.getPosition) then return end
+  local _p = DARS_CUR_PLAYER or 0
   local hw = vec3(h.x, h.y, h.z)
   -- (the control's own middle, not the game's hover point: that's its 20-a-second raycast, from where the car was a
   -- moment ago - moving, it jumped about on the car tens of cm, and the view, turned to keep it under the cursor,
@@ -271,12 +272,12 @@ function reachAimRemember(R, ref, L, B, U)
     local okC, c = pcall(triggerCenterLocal, R.cur.v, R.cur.t, ref, L, B, U)
     if okC and c then hw = ref + L * c.x + B * c.y + U * c.z end
   end
-  local eye0 = core_camera.getPosition() - camLeanWorld()
+  local eye0 = darsCamPos(_p) - camLeanWorld()
   local d = hw - eye0
   local n = d:length()
   if n < 1e-4 then return end
   d = d * (1 / n)
-  local f, r, u = core_camera.getForward(), core_camera.getRight(), core_camera.getUp()
+  local f, r, u = darsCamFwd(_p), darsCamRight(_p), darsCamUp(_p)
   local rel = hw - ref
   local mx, my = mousePos()
   R.aim = { a = d:dot(r), b = d:dot(f), c = d:dot(u), hit = vec3(rel:dot(L), rel:dot(B), rel:dot(U)),
@@ -286,14 +287,15 @@ function reachAimKeeps(R, ref, L, B, U)
   local A = R.aim
   local vt = core_vehicleTriggers
   if not (A and core_camera and core_camera.getPosition) then return false end
+  local _p = DARS_CUR_PLAYER or 0
   if (vt and vt.state and vt.state.useCursorCoordinates and true or false) ~= A.cursor then return false end
   if A.cursor then
     local mx, my = mousePos()
     if mx and A.mx and math.sqrt((mx - A.mx) ^ 2 + (my - A.my) ^ 2) > REACH_AIM_MOUSE then return false end
   end
-  local f, r, u = core_camera.getForward(), core_camera.getRight(), core_camera.getUp()
+  local f, r, u = darsCamFwd(_p), darsCamRight(_p), darsCamUp(_p)
   local dir = r * A.a + f * A.b + u * A.c
-  local eye0 = core_camera.getPosition() - camLeanWorld()
+  local eye0 = darsCamPos(_p) - camLeanWorld()
   local p = ref + L * A.hit.x + B * A.hit.y + U * A.hit.z          -- where the aim was on the control, as the car is now
   local v = p - eye0
   local along = v:dot(dir)

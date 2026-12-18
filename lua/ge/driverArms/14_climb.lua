@@ -2041,11 +2041,25 @@ local function vehBoxes()
   local list = {}
   local okV, vehs = pcall(function() return getAllVehicles and getAllVehicles() or {} end)
   -- (near the player's walker only - every vehicle's box every frame was a cost with traffic about)
-  local me
-  pcall(function() local pv = be:getPlayerVehicle(0); if pv then me = vec3(pv:getPosition()) end end)
+  local me = {}
+  pcall(function()
+    for _, pl in ipairs(darsPlayers()) do
+      local pv = darsPlayerVeh(pl)
+      if pv then local ok, p = pcall(function() return vec3(pv:getPosition()) end); if ok and p then me[#me + 1] = p end end
+    end
+  end)
   for _, v in ipairs(okV and vehs or {}) do
     local near = true
-    if me then pcall(function() local x, y, z = v:getPositionXYZ(); local dx, dy, dz = x - me.x, y - me.y, z - me.z; near = dx * dx + dy * dy + dz * dz < CLIMB_BOX_RANGE * CLIMB_BOX_RANGE end) end
+    if #me > 0 then
+      near = false
+      pcall(function()
+        local x, y, z = v:getPositionXYZ()
+        for i = 1, #me do
+          local dx, dy, dz = x - me[i].x, y - me[i].y, z - me[i].z
+          if dx * dx + dy * dy + dz * dz < CLIMB_BOX_RANGE * CLIMB_BOX_RANGE then near = true; break end
+        end
+      end)
+    end
     local okB, id, c, ax, ex = false
     if near and climbVehOk(v) then okB, id, c, ax, ex = pcall(function()
       local bb = vehOOBB(v); local e = vec3(bb:getHalfExtents())

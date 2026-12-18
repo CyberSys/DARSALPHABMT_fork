@@ -49,20 +49,30 @@ EMOTES = {
 }
 local function emoteDef(id) for _, e in ipairs(EMOTES) do if e.id == id then return e end end end
 
-emoteState = emoteState or { open = false, px = 0, py = 0, hover = nil, selected = 'finger', rot0 = nil }
+-- multiseat: the wheel / picked emote per player
+emoteStates = emoteStates or {}
+function emoteStateFor(player)
+  local p = tonumber(player) or 0
+  local E = emoteStates[p]
+  if not E then E = { open = false, px = 0, py = 0, hover = nil, selected = 'finger', rot0 = nil }; emoteStates[p] = E end
+  return E
+end
+function emoteStatesInit() emoteState = emoteStateFor(0) end
+emoteState = emoteState or emoteStateFor(0)
 local emoteCool = {}
 
-local function playerWalkerW()
-  local okV, v = pcall(getPlayerVehicle, 0)
+local function playerWalkerW(player)
+  local okV, v = pcall(darsPlayerVeh, tonumber(player) or 0)
   if not (okV and v) then return nil end
   return walkers and walkers[v:getId()]
 end
 
 -- the wheel's key: held, the wheel's open; let go, the emote the mouse is toward is picked and done at
 -- once (the emote key repeats it after). Let go in the middle: nothing
-function M.emoteWheelKey(down)
-  local w = playerWalkerW()
-  local E = emoteState
+function M.emoteWheelKey(down, player)
+  local p = tonumber(player) or 0
+  local w = playerWalkerW(p)
+  local E = emoteStateFor(p)
   if down == nil then down = not E.open end                       -- (an old binding: press to open / close)
   if down then
     if not w or E.open then return end
@@ -74,15 +84,16 @@ function M.emoteWheelKey(down)
   if E.hover and EMOTES[E.hover] then
     E.selected = EMOTES[E.hover].id
     log('I', logTag, 'Emote picked: ' .. EMOTES[E.hover].name)
-    M.emotePlayKey()
+    M.emotePlayKey(p)
   end
 end
 
 -- the play key: the emote picked, on foot
-function M.emotePlayKey()
-  local w = playerWalkerW()
+function M.emotePlayKey(player)
+  local p = tonumber(player) or 0
+  local w = playerWalkerW(p)
   if not w or w.rag or w.ko or w.climb or w.car then return end
-  local id = emoteState.selected
+  local id = emoteStateFor(p).selected
   local def = id and emoteDef(id)
   if not def then return end
   if w.emote and w.emote.id == id then
@@ -282,15 +293,15 @@ end
 
 -- the walking camera while the wheel's open (from walkCamApply's wrapper): its turn read as the pointer's
 -- movement and taken back again - the camera stays where it was
-function emoteCamPre(cam)
-  local E = emoteState
+function emoteCamPre(cam, player)
+  local E = emoteStateFor(player or 0)
   if not (E and E.open) then return nil end
   local rv = cam.rotVec
   if not rv then return nil end
   return vec3(rv.x, rv.y, rv.z)
 end
-function emoteCamPost(cam, data, saved)
-  local E = emoteState
+function emoteCamPost(cam, data, saved, player)
+  local E = emoteStateFor(player or 0)
   if not (E and E.open and saved and cam.rotVec) then return end
   local d = cam.rotVec - saved
   E.px = E.px + d.x * EMOTE_MOUSE_K
@@ -343,23 +354,30 @@ local function wheelArc(dl, cx, cy, r, a0, a1, col, th)
   im.ImDrawList_PathStroke(dl, col, 0, th)
 end
 function emoteDrawWheel()
-  local E = emoteState
-  if not (E and E.open and im) then return end
-  if not playerWalkerW() then E.open = false; return end
-  local okV, vp = pcall(im.GetMainViewport)
-  if not (okV and vp) then return end
-  -- (its own window: the whole screen, see-through, taking no input - the mouse still turns the camera)
+  if not im then return end
   local flags = bit.bor(im.WindowFlags_NoDecoration or 0, im.WindowFlags_NoInputs or 0, im.WindowFlags_NoBackground or 0,
     im.WindowFlags_NoSavedSettings or 0, im.WindowFlags_NoFocusOnAppearing or 0, im.WindowFlags_NoNav or 0)
-  im.SetNextWindowPos(im.ImVec2(vp.Pos.x, vp.Pos.y))
-  im.SetNextWindowSize(im.ImVec2(vp.Size.x, vp.Size.y))
-  im.Begin('##driverArmsEmoteWheel', nil, flags)
-  local okD, err = pcall(emoteDrawWheelIn, vp)
-  im.End()
-  if not okD then error(err) end
+  for _, pl in ipairs(darsPlayers()) do
+    local E = emoteStates[pl]
+    if E and E.open then
+      if not playerWalkerW(pl) then E.open = false
+      else
+        local vp = darsPlayerViewport(pl)
+        if vp then
+          -- (its own window: the player's view, see-through, taking no input - the mouse still turns the camera)
+          im.SetNextWindowPos(im.ImVec2(vp.Pos.x, vp.Pos.y))
+          im.SetNextWindowSize(im.ImVec2(vp.Size.x, vp.Size.y))
+          im.Begin('##driverArmsEmoteWheel' .. (pl == 0 and '' or tostring(pl)), nil, flags)
+          local okD, err = pcall(emoteDrawWheelIn, vp, pl)
+          im.End()
+          if not okD then error(err) end
+        end
+      end
+    end
+  end
 end
-function emoteDrawWheelIn(vp)
-  local E = emoteState
+function emoteDrawWheelIn(vp, player)
+  local E = emoteStateFor(player or 0)
   local dl = im.GetWindowDrawList()
   local cx, cy = vp.Pos.x + vp.Size.x * 0.5, vp.Pos.y + vp.Size.y * 0.5
   local R = vp.Size.y * EMOTE_RADIUS
@@ -427,9 +445,10 @@ end
 -- what the camera's aimed at: the world under its centre (the static world, the cars near the line), else a
 -- point along it EMOTE_AIM_RANGE away
 function emoteAimPoint(w)
+  local wp = (w and w.player) or 0
   local okC, cp, cf = pcall(function()
-    local p = core_camera.getPosition and core_camera.getPosition()
-    local f = core_camera.getForward and core_camera.getForward()
+    local p = darsCamPos(wp)
+    local f = darsCamFwd(wp)
     if not (p and f) then return nil end
     return vec3(p.x, p.y, p.z), vec3(f.x, f.y, f.z)
   end)

@@ -128,11 +128,13 @@ end
 function onUpdate()
   if mmPrewarm then pcall(mmPrewarm) end
   if botGroupsPrewarm and walkers then
-    local okV, v = pcall(getPlayerVehicle, 0)
-    local w = okV and v and walkers[v:getId()]
-    if w then
-      local okG, eG = pcall(botGroupsPrewarm, w.clock or 0)
-      if not okG and not botGroupsErr then botGroupsErr = true; log('W', logTag, 'Reading clips ahead: ' .. tostring(eG)) end
+    for _, pl in ipairs(darsPlayers()) do
+      local v = darsPlayerVeh(pl)
+      local w = v and walkers[v:getId()]
+      if w then
+        local okG, eG = pcall(botGroupsPrewarm, w.clock or 0)
+        if not okG and not botGroupsErr then botGroupsErr = true; log('W', logTag, 'Reading clips ahead: ' .. tostring(eG)) end
+      end
     end
   end
   if camFxDraw then pcall(camFxDraw) end

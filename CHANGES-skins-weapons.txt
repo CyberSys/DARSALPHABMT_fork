@@ -147,3 +147,24 @@ Weapon models (7 placeholders replaced; original Pistol unchanged):
     lever/mag (real mags/bolts/pump where the model has them, tiny hidden dummies otherwise), textures
     exported (17 files, 20 per-weapon materials dars_weapon_<key>) and injected into skin.dae, racer.dae
     and all 29 character DAEs. Lua WEAPONS table muzzle/sight/foregrip values updated; validate ALL OK.
+
+LOCAL MULTISEAT (2026-12-18)
+-----------------------------
+BeamNG 0.40 local multiseat (split screen / several cameras, up to 4 players) now works like single
+player for every player:
+  - every active player (core_multiseat.getPlayers) gets his own driver context, own unicycle walker,
+    own camera context (splitscreen0..3), own input device; preRenderAll / fbdTick loop all players;
+  - characters: player 0 uses the selected skin, players 1..3 their own Mixamo character; skinned
+    models are per player (walk/walk1..3, drv/drv1..3) and visible in every player's view; AI driver
+    models are released when a player takes the car;
+  - cameras: walking third/first person is per player (walkCamHook wraps each player's unicycle
+    camera; core_camera getters use the player's ctxId; fullBodyDriver/lean filter use data.player);
+  - in/out of cars: carToggle(player), per-player get-out/get-in pending/hold state, seats and
+    doorway/camera data from the player's presence and ctx, wrapper passes PLAYER to the game;
+  - actions pass PLAYER from the action definitions: fire/aim/reload/weapon next/prev/scroll/use/
+    crouch/emote wheel/play emote/walking camera/gesture/crash recover apply to the pressing
+    player; walker jump/sprint/strafe/aim per player;
+  - separate state: ammo/weapon per walker, health per walker, HUD (crosshair/ammo, health bars,
+    emote wheel) drawn in each player's split-screen viewport; use/emote wheel state per player.
+Single player unchanged. Verified live with 2 players via the game MCP (contexts, models, exit/enter,
+camera toggle, separate ammo); validate.py ALL OK.

@@ -246,8 +246,9 @@ local function lerpFr(fa, fb, t, field, sub)
 end
 
 ---------------------------------------------------------------- the weapon's state, per walker
-local function playerWalker()
-  local okV, v = pcall(getPlayerVehicle, 0)
+local function playerWalker(player)
+  local p = tonumber(player) or 0
+  local okV, v = pcall(darsPlayerVeh, p)
   if not (okV and v) then return nil, nil end
   if not (walkerKind and walkerKind(v) == 'driver') then return nil, v end
   return walkers and walkers[v:getId()], v
@@ -294,8 +295,8 @@ local function selectWeapon(G, i)
   if PISTOL_LOG then log('I', logTag, 'Weapon: ' .. WEAPONS[i].name .. ' (' .. tostring(G.ammo) .. '/' .. tostring(WEAPONS[i].mag) .. ')') end
   return true
 end
-local function toggleGun(dir)
-  local w = playerWalker()
+local function toggleGun(dir, player)
+  local w = playerWalker(player)
   if not w or not data() then return end
   local G = gunOf(w)
   dir = dir or 1
@@ -312,20 +313,22 @@ local function toggleGun(dir)
     if PISTOL_LOG then log('I', logTag, 'Weapon: put away') end
   end
 end
-function M.weaponNext() toggleGun(1) end
-function M.weaponPrev() toggleGun(-1) end
+function M.weaponNext(player) toggleGun(1, player) end
+function M.weaponPrev(player) toggleGun(-1, player) end
 -- the mouse wheel (an axis: each notch a value, + or -): a notch either way - next / previous weapon; notches close
 -- together (one flick of the wheel) count once
-function M.weaponScroll(v)
+function M.weaponScroll(v, player)
+  local p = tonumber(player) or 0
   v = tonumber(v) or 0
   if math.abs(v) < 1e-3 then return end
   local now = os.clock()
-  if P.scrollT and now - P.scrollT < 0.2 then P.scrollT = now; return end
-  P.scrollT = now
-  toggleGun(v > 0 and 1 or -1)
+  P.scrollT = P.scrollT or {}
+  if P.scrollT[p] and now - P.scrollT[p] < 0.2 then P.scrollT[p] = now; return end
+  P.scrollT[p] = now
+  toggleGun(v > 0 and 1 or -1, p)
 end
-function M.weaponAim(down)
-  local w = playerWalker()
+function M.weaponAim(down, player)
+  local w = playerWalker(player)
   if PISTOL_LOG then log('I', logTag, 'Pistol: the aim key ' .. tostring(down) .. (w and '' or ' (not on foot)')) end
   if not w then return end
   gunOf(w).aimHeld = down == true or down == 1
@@ -346,8 +349,8 @@ local function startReload(w, G)
   G.reload = { key = key, t = 0, ev = 1, rate = def.reloadK or 1 }
   if PISTOL_LOG then log('I', logTag, 'Weapon: reloading ' .. def.name .. ' (' .. (G.ammo > 0 and (G.ammo .. ' left in it') or 'empty') .. ')') end
 end
-function M.weaponReload()
-  local w = playerWalker(); if not w then return end
+function M.weaponReload(player)
+  local w = playerWalker(player); if not w then return end
   local G = gunOf(w)
   if G.ready and G.busyK < 0.5 then startReload(w, G) end
 end
@@ -364,8 +367,8 @@ local function tryFire(w, G)
   G.lastShot, G.shotT, G.ammo = now, 0, G.ammo - 1
   G.fireNow = true                                                -- (done in pistolFrame, with the gun where it is)
 end
-function M.weaponFire(down)
-  local w = playerWalker(); if not w then return end
+function M.weaponFire(down, player)
+  local w = playerWalker(player); if not w then return end
   local G = gunOf(w)
   if down == false or down == 0 then G.trigger = false; return end
   G.trigger = true
@@ -374,10 +377,15 @@ function M.weaponFire(down)
 end
 
 ---------------------------------------------------------------- where the eye looks: the crosshair's point
-local function camRay()
-  local okP, cp = pcall(core_camera.getPosition)
-  local okQ, cq = pcall(core_camera.getQuat)
-  if not (okP and cp and okQ and cq) then return nil end
+local function camRay(player)
+  local p = tonumber(player) or 0
+  local cp, cq = darsCamPos(p), darsCamQuat(p)
+  if not (cp and cq) then
+    local okP, cp0 = pcall(core_camera.getPosition)
+    local okQ, cq0 = pcall(core_camera.getQuat)
+    if not (okP and cp0 and okQ and cq0) then return nil end
+    cp, cq = cp0, cq0
+  end
   local o = vec3(cp.x, cp.y, cp.z)
   local f = quat(cq) * vec3(0, 1, 0)
   return o, f:normalized()
@@ -408,7 +416,7 @@ local function rayCars(o, d, len, skip)
   return best, bestId, bestN, bestTri
 end
 local function aimPoint(w)
-  local o, d = camRay()
+  local o, d = camRay(w and w.player or 0)
   if not o then return nil end
   local range = (w and w.gun and wpnDef(w.gun).range) or PISTOL_RANGE
   -- (from level with him on: nothing between the camera and him - third person, behind him - counts)
@@ -1101,8 +1109,8 @@ function pistolFx()
   P.fxT = now
   local D = P.dust
   if D and #D.live > 0 then
-    local okC, cp = pcall(core_camera.getPosition)
-    local cam = okC and cp and vec3(cp.x, cp.y, cp.z) or nil
+    local cp = darsCamPos(0)
+    local cam = cp and vec3(cp.x, cp.y, cp.z) or nil
     for i = #D.live, 1, -1 do
       local e = D.live[i]
       e.t = e.t + dt
@@ -1255,7 +1263,7 @@ function pistolFrame(w, F, ref, L, B, U, dt)
   local dk = G.drawK * (1 - G.busyK)
   -- (the right mouse button too: the game takes it for its free look in first person and a key bound to it never
   -- comes - aiming goes along with the free look, M.onMouseLocked)
-  local rmb = PISTOL_AIM_RMB and P.mouseLocked == true and w == playerWalker()
+  local rmb = PISTOL_AIM_RMB and P.mouseLocked == true and w == (playerWalker(0))
   local aimWant = ((G.aimHeld or rmb) and G.ready and dk > 0.9 and not G.reload) and 1 or 0
   if PISTOL_LOG and (G.aimHeld or rmb) and aimWant == 0 then
     local now = os.clock()
@@ -1275,7 +1283,7 @@ function pistolFrame(w, F, ref, L, B, U, dt)
   -- (now and then while it's out: what the skinned character's doing - he went missing with the gun out)
   if PISTOL_LOG and skinWalkState then
     P.diagT = (P.diagT or 0) + dt
-    local st = skinWalkState()
+    local st = skinWalkState(w.player or 0)
     local key = st and string.format('%s/%s/%s', tostring(st.hidden), tostring(st.failed), tostring(st.objHidden)) or 'none'
     if P.diagT > 2 or key ~= P.diagKey then
       P.diagT = 0
@@ -1291,7 +1299,7 @@ function pistolFrame(w, F, ref, L, B, U, dt)
   local okA, ap = pcall(aimPoint, w)
   perfAdd('pistol: where the crosshair is (rays)', tA)
   G.aimP = okA and ap or nil
-  local cO, cF = camRay()
+  local cO, cF = camRay(w.player or 0)
   G.camP, G.camF = cO, cF
   -- the shot's kick and the reload move on (the view's kick and the spread settling back)
   G.shotT = G.shotT + dt
@@ -1357,49 +1365,60 @@ function pistolAdsEye(w, vel, age)
   if vel and age then e = e + vel * age end
   return e
 end
--- (not on foot any more - in a car, the walker gone: the gun put away at once)
+-- (not on foot any more - in a car, the walker gone: the gun put away at once. Multiseat: each player's own
+-- walker kept - only walkers no player is walking now put away)
 function pistolOff()
-  local w = playerWalker()
-  for _, ww in pairs(walkers or {}) do if ww.gun and ww ~= w then ww.gun.want, ww.gun.drawT, ww.gun.drawK, ww.gun.reload, ww.gun.vis, ww.gun.gunF = false, 0, 0, nil, nil, nil end end
+  local mine = {}
+  for _, p in ipairs(darsPlayers()) do
+    local w = playerWalker(p)
+    if w then mine[w] = true end
+  end
+  for _, ww in pairs(walkers or {}) do
+    if ww.gun and not mine[ww] then ww.gun.want, ww.gun.drawT, ww.gun.drawK, ww.gun.reload, ww.gun.vis, ww.gun.gunF = false, 0, 0, nil, nil, nil end
+  end
 end
 
 ---------------------------------------------------------------- the crosshair and the rounds left
 function pistolDrawHud()
   if not im then return end
-  local w = playerWalker()
-  local G = w and w.gun
-  if not (G and G.drawK > 0.9 and G.busyK < 0.5) then return end
   if not (walkCam and walkCam.crosshair ~= false) then return end
-  local okV, vp = pcall(im.GetMainViewport)
-  if not (okV and vp) then return end
   local flags = bit.bor(im.WindowFlags_NoDecoration or 0, im.WindowFlags_NoInputs or 0, im.WindowFlags_NoBackground or 0,
     im.WindowFlags_NoSavedSettings or 0, im.WindowFlags_NoFocusOnAppearing or 0, im.WindowFlags_NoNav or 0)
-  im.SetNextWindowPos(im.ImVec2(vp.Pos.x, vp.Pos.y))
-  im.SetNextWindowSize(im.ImVec2(vp.Size.x, vp.Size.y))
-  im.Begin('##darsPistolHud', nil, flags)
-  pcall(function()
-    local dl = im.GetWindowDrawList()
-    local cx, cy = vp.Pos.x + vp.Size.x * 0.5, vp.Pos.y + vp.Size.y * 0.5
-    local function col(r, g_, b_, a_) return im.GetColorU322(im.ImVec4(r, g_, b_, a_)) end
-    local gap = 4 + 10 * (1 - (G.aimK or 0)) + 8 * max(0, 1 - G.shotT / 0.15)
-    local len = 7
-    local c, sh = col(1, 1, 1, 0.9), col(0, 0, 0, 0.55)
-    for _, s in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
-      local x0, y0 = cx + s[1] * gap, cy + s[2] * gap
-      local x1, y1 = cx + s[1] * (gap + len), cy + s[2] * (gap + len)
-      im.ImDrawList_AddLine(dl, im.ImVec2(x0 + 1, y0 + 1), im.ImVec2(x1 + 1, y1 + 1), sh, 2)
-      im.ImDrawList_AddLine(dl, im.ImVec2(x0, y0), im.ImVec2(x1, y1), c, 2)
+  for _, p in ipairs(darsPlayers()) do
+    local w = playerWalker(p)
+    local G = w and w.gun
+    if G and G.drawK > 0.9 and G.busyK < 0.5 then
+      local vp = darsPlayerViewport(p)
+      if vp then
+        im.SetNextWindowPos(im.ImVec2(vp.Pos.x, vp.Pos.y))
+        im.SetNextWindowSize(im.ImVec2(vp.Size.x, vp.Size.y))
+        im.Begin('##darsPistolHud' .. (p == 0 and '' or tostring(p)), nil, flags)
+        pcall(function()
+          local dl = im.GetWindowDrawList()
+          local cx, cy = vp.Pos.x + vp.Size.x * 0.5, vp.Pos.y + vp.Size.y * 0.5
+          local function col(r, g_, b_, a_) return im.GetColorU322(im.ImVec4(r, g_, b_, a_)) end
+          local gap = 4 + 10 * (1 - (G.aimK or 0)) + 8 * max(0, 1 - G.shotT / 0.15)
+          local len = 7
+          local c, sh = col(1, 1, 1, 0.9), col(0, 0, 0, 0.55)
+          for _, s in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+            local x0, y0 = cx + s[1] * gap, cy + s[2] * gap
+            local x1, y1 = cx + s[1] * (gap + len), cy + s[2] * (gap + len)
+            im.ImDrawList_AddLine(dl, im.ImVec2(x0 + 1, y0 + 1), im.ImVec2(x1 + 1, y1 + 1), sh, 2)
+            im.ImDrawList_AddLine(dl, im.ImVec2(x0, y0), im.ImVec2(x1, y1), c, 2)
+          end
+          im.ImDrawList_AddCircleFilled(dl, im.ImVec2(cx, cy), 1.5, c, 8)
+          -- (the rounds left, bottom right of it, and the weapon's name)
+          local wd = wpnDef(G)
+          local txt = G.reload and 'reloading' or string.format('%d / %d', G.ammo, wd.mag)
+          im.ImDrawList_AddText1(dl, im.ImVec2(cx + 26 + 1, cy + 18 + 1), sh, txt)
+          im.ImDrawList_AddText1(dl, im.ImVec2(cx + 26, cy + 18), (G.ammo == 0 and not G.reload) and col(1, 0.4, 0.3, 0.95) or c, txt)
+          im.ImDrawList_AddText1(dl, im.ImVec2(cx + 26 + 1, cy + 34 + 1), sh, wd.name)
+          im.ImDrawList_AddText1(dl, im.ImVec2(cx + 26, cy + 34), col(0.85, 0.85, 0.85, 0.85), wd.name)
+        end)
+        im.End()
+      end
     end
-    im.ImDrawList_AddCircleFilled(dl, im.ImVec2(cx, cy), 1.5, c, 8)
-    -- (the rounds left, bottom right of it, and the weapon's name)
-    local wd = wpnDef(G)
-    local txt = G.reload and 'reloading' or string.format('%d / %d', G.ammo, wd.mag)
-    im.ImDrawList_AddText1(dl, im.ImVec2(cx + 26 + 1, cy + 18 + 1), sh, txt)
-    im.ImDrawList_AddText1(dl, im.ImVec2(cx + 26, cy + 18), (G.ammo == 0 and not G.reload) and col(1, 0.4, 0.3, 0.95) or c, txt)
-    im.ImDrawList_AddText1(dl, im.ImVec2(cx + 26 + 1, cy + 34 + 1), sh, wd.name)
-    im.ImDrawList_AddText1(dl, im.ImVec2(cx + 26, cy + 34), col(0.85, 0.85, 0.85, 0.85), wd.name)
-  end)
-  im.End()
+  end
 end
 
 -- (the mod unloaded / a new map: the gun, its flashes and the holes go)

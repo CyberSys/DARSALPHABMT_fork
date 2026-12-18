@@ -45,17 +45,53 @@ local function skDestroy(key)
     if o then pcall(function() o:delete() end) end
   end
   SKI[key] = nil
-  pcall(skClean, 'dars_' .. key)
+  pcall(skClean, 'dars_' .. tostring(key) .. '_')
 end
 function skinDrvDestroy() for k in pairs(SKI) do skDestroy(k) end end
+-- (debug / tests: the skinned models loaded - hidden, seen, posed when)
+function skinDrvDebug()
+  local out = {}
+  for k, S in pairs(SKI) do
+    out[k] = { hidden = S.hidden == true, seen = S.seen == true, src = tostring(S.src or ''):match('[^/]+$'), vid = S.vid,
+               posedAt = S.posedAt, tick = S.tick, meshHidden = S.mh and next(S.mh) ~= nil }
+  end
+  return out
+end
 
 -- (the model a key wears: your driver in the car with the exact steering on, the driving model; else the walking one)
+-- (multiseat: each player's own character - player 0 wears what was picked in Vehicle Config, players 1..3 get
+-- their own Mixamo character from the list - 29_skins)
+function darsCharForPlayer(p)
+  p = tonumber(p) or 0
+  local base = charSelected and charSelected() or 'driver'
+  if p == 0 then return base end
+  local list = SKD_SKINS
+  if not (list and #list > 0) then return base end
+  local n = #list
+  local start = ((p - 1) * 7 + 3) % n
+  for k = 0, n - 1 do
+    local s = list[((start + k) % n) + 1]
+    if s and s.id ~= base then return s.id end
+  end
+  return base
+end
+local function keyPlayer(key)
+  local k = tostring(key or '')
+  local p = k:match('^drv(%d)$') or k:match('^walk(%d)$')
+  return tonumber(p) or 0
+end
+local function keyBase(key)
+  local k = tostring(key or '')
+  if k == 'walk' or k:match('^walk%d$') then return 'walk' end
+  if k == 'drv' or k:match('^drv%d$') then return 'drv' end
+  return k
+end
 local function skSrcFor(key)
-  local exact = key == 'drv' and carExactOn and carExactOn()
+  local exact = (key == 'drv' or (type(key) == 'string' and key:match('^drv%d$') ~= nil)) and carExactOn and carExactOn()
   -- (yours only - on foot and in the car; the AI drivers are the driver): the racer, or one of the Mixamo
   -- characters (29_skins)
-  if not key:match('^ai%d%d$') and charSelected then
-    local who = charSelected()
+  if type(key) == 'string' and not key:match('^ai%d%d$') and charSelected then
+    local who = darsCharForPlayer(keyPlayer(key))
     if who == 'racer' and FS:fileExists(SKD_RACER) then
       if exact and FS:fileExists(SKD_RACER_DRV) then return SKD_RACER_DRV end
       return SKD_RACER
@@ -130,9 +166,9 @@ local function skCreate(key)
   local srcPath = skSrcFor(key)
   local asset = skCached(key, srcPath)
   FS:directoryCreate(SKD_TMP, true)
-  skClean('dars_' .. key)
+  skClean('dars_' .. tostring(key) .. '_')
   skdSerial = skdSerial + 1
-  local tag = 'dars_' .. key .. os.time() .. '_' .. skdSerial
+  local tag = 'dars_' .. tostring(key) .. '_' .. os.time() .. '_' .. skdSerial
   local stem = SKD_TMP .. tag
   if loadJsonMaterialsFile then pcall(loadJsonMaterialsFile, SKD_MATS) end
   if loadJsonMaterialsFile then pcall(loadJsonMaterialsFile, '/vehicles/common/driverArms/pistol/main.materials.json') end   -- (the pistol in his hand - 34_pistol)
@@ -177,21 +213,26 @@ local function skCreate(key)
   if gearColors then pcall(gearColors, 'the skinned character loaded') end
 end
 
-local function playerVid()
-  local okP, pv = pcall(function() return be:getPlayerVehicleID(0) end)
+local function playerVid(p)
+  local okP, pv = pcall(function() return be:getPlayerVehicleID(tonumber(p) or 0) end)
   return okP and pv or nil
 end
+-- the player this context belongs to (set by 10_drivers; 0 for the single player / older callers)
+local function ctxPlayer() return (state and state.player) or 0 end
 -- the skinned driver for this car? (your car only, the pieces' switch on, nothing gone wrong)
 function skinDrvWanted()
   if not CAR_SKIN or not cfg.useMeshes then return false end
   if state.isAI then return skinAiWanted(state.vid) end
-  if skFailed.drv then return false end
-  return playerVid() == state.vid
+  local p = ctxPlayer()
+  if skFailed[darsDrvKey(p)] then return false end
+  return playerVid(p) == state.vid
 end
--- the skinned walking character? (you on foot)
-function skinWalkWanted(vid)
-  if not WALK_SKIN or skFailed.walk then return false end
-  return playerVid() == vid
+-- the skinned walking character? (any player on foot - his own model)
+function skinWalkWanted(vid, p)
+  local pl = p or (walkers and walkers[vid] and walkers[vid].player) or darsWalkerPlayer(vid) or 0
+  if not WALK_SKIN or skFailed[darsWalkKey(pl)] then return false end
+  if p then return darsWalkerPlayer(vid) ~= nil end
+  return playerVid(pl) == vid
 end
 
 local function skHide(key)
@@ -204,16 +245,17 @@ function skinDrvHide()
     if k then skHide(k) end
     return
   end
-  skHide('drv')
+  skHide(darsDrvKey(ctxPlayer()))
 end
 -- (what the walking character's doing - 34_pistol's check)
-function skinWalkState()
-  local S = SKI.walk
+function skinWalkState(p)
+  local key = darsWalkKey(p or ctxPlayer())
+  local S = SKI[key]
   local oh
   if S and S.obj then pcall(function() oh = S.obj:isHidden() end) end
-  return { hidden = S and S.hidden or nil, failed = skFailed.walk or false, objHidden = oh, exists = S ~= nil }
+  return { hidden = S and S.hidden or nil, failed = skFailed[key] or false, objHidden = oh, exists = S ~= nil, key = key }
 end
-function skinWalkHide() skHide('walk') end
+function skinWalkHide(p) skHide(darsWalkKey(p or ctxPlayer())) end
 
 -- (each frame, GE onUpdate: a model not posed since the last check - its car gone, out of it, back in a car:
 -- hidden)
@@ -368,7 +410,7 @@ local function rotAbout(v, ax, c, s_)                -- (v turned round the unit
 end
 local function wristFrames(key, F, s, Bd, xb)
   local meta = skinMetaGet(key)
-  local sh = meta and type(meta.wristShift) == 'table' and tonumber(meta.wristShift[isAiKey(key) and 'drv' or key]) or 0
+  local sh = meta and type(meta.wristShift) == 'table' and tonumber(meta.wristShift[isAiKey(key) and 'drv' or keyBase(key)]) or 0
   if sh == 0 then return F end
   local F2 = setmetatable({}, { __index = F })
   for _, sd in ipairs({ 'Right', 'Left' }) do
@@ -606,7 +648,7 @@ function skinDrvUpdate(F, ref, L, B, U, show)
     local hel = aiOpt('aiHelmet') == true
     return skinPose(key, F, ref, L, B, U, CD_SCALE or 1, { head = not hel, neck = true, helmet = hel, worn = SKA_WORN })
   end
-  return skinPose('drv', F, ref, L, B, U, CD_SCALE or 1, show)
+  return skinPose(darsDrvKey(ctxPlayer()), F, ref, L, B, U, CD_SCALE or 1, show)
 end
 
 -------------------------------------------------------------------------------
@@ -687,6 +729,12 @@ end
 function skinPrebuild()
   if not CAR_SKIN then return end
   local keys = { 'walk', 'drv' }
+  -- (multiseat: the other players' models built up front too - not one after another in the middle of play)
+  if darsIsMulti and darsIsMulti() then
+    for _, p in ipairs(darsPlayers()) do
+      if p ~= 0 then keys[#keys + 1] = darsWalkKey(p); keys[#keys + 1] = darsDrvKey(p) end
+    end
+  end
   if aiOpt('aiDrivers') ~= false then for i = 1, skaCap() do keys[#keys + 1] = skaKey(i) end end
   for _, k in ipairs(keys) do
     if not SKI[k] and not (isAiKey(k) and skFailed.ai) and not skFailed[k] then
@@ -725,7 +773,7 @@ function skinAiFollow()
     local S = SKI[skaKey(sl)]
     local c = ctxs and ctxs[vid]
     local gone = not (scenetree and scenetree.findObjectById and scenetree.findObjectById(vid))
-    if gone or not (S and c and c.shown and c.state and c.state.skinOn) or sl > cap then
+    if gone or not (S and c and c.shown and c.state and c.state.isAI and c.state.skinOn) or sl > cap then
       skaRelease(vid)
     elseif not S.hidden then
       if S.loc and S.posedAt ~= frameNo then

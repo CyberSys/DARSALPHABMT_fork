@@ -713,8 +713,11 @@ function walkerClipPose(anim, C, blend, g)
   return pose
 end
 
--- one frame of the walking character (player context; veh = the unicycle)
-function walkerFrame(dt, veh, firstPerson)
+-- one frame of the walking character (player context; veh = the unicycle; player = whose player view - multiseat)
+function walkerFrame(dt, veh, firstPerson, player)
+  local pl = tonumber(player) or darsWalkerPlayer(veh:getId()) or 0
+  DARS_CUR_PLAYER = pl
+  state.player = pl
   -- on foot you're the walking character (13_bot); without it, the driver walks (older steps)
   local Bd = botData and botData()
   local BC = Bd and botClips()
@@ -749,7 +752,7 @@ function walkerFrame(dt, veh, firstPerson)
   if anim.bot and walkPaintsCheck then pcall(walkPaintsCheck, vid, dt) end
   state.time = (state.time or 0) + dt
   -- (you on foot as the one skinned model - 30_skindrv: his cut pieces and gear then hidden)
-  local skinOn = (anim.bot and skinWalkWanted and skinWalkWanted(vid)) and true or false
+  local skinOn = (anim.bot and skinWalkWanted and skinWalkWanted(vid, pl)) and true or false
   if state.skinOn ~= skinOn then state.skinOn = skinOn; if propsDirty then pcall(propsDirty) end end
   if not pcall(ensureProps, veh, anim) then return end
   if props.stage ~= 'ready' then return end
@@ -768,6 +771,7 @@ function walkerFrame(dt, veh, firstPerson)
   if vel.x ~= vel.x or vel.y ~= vel.y or vel.z ~= vel.z or vel:length() > 40 then vel = vec3(0, 0, 0) end
   local vl = vec3(vel:dot(L), vel:dot(B), 0)                     -- along the ground, walker frame
   local w = walkers[vid] or { phase = 0, v = vec3(0, 0, 0), air = 0, land = 0, groundZ = WALK_GROUND, prevYaw = nil, turn = 0 }
+  w.player = pl
   walkers[vid] = w
   w.v = w.v + (vl - w.v) * min(1, dt * 8)
   if w.v.x ~= w.v.x or w.v.y ~= w.v.y or w.v:length() > 40 then w.v = vec3(0, 0, 0) end
@@ -942,7 +946,7 @@ function walkerFrame(dt, veh, firstPerson)
   -- (moved a long way in one frame, not by the mod: the game's reset - R, or back home. Whatever he was
   -- doing is dropped - a ragdoll above all, else it pulled him back to where it lay, thrashing)
   if w.prevRef and (ref - w.prevRef):length() > WALK_TELEPORT_D and (w.clock or 0) - (w.modMoveT or -9) > 0.2
-     and not CAR_PENDING and not w.car and botOnReset then
+     and not (carPendingOf and carPendingOf(w.player or 0)) and not w.car and botOnReset then
     log('I', logTag, string.format('Walker: moved %.1f m in one frame by the game - a reset', (ref - w.prevRef):length()))
     pcall(botOnReset, w)
     w.resetAt = w.clock or 0
@@ -1183,7 +1187,7 @@ function walkerFrame(dt, veh, firstPerson)
     -- (first person: his head and what he wears on it hidden - the camera's in it; his neck shown, the camera in
     -- front of it at his eyes - hidden, you looked down through it into his chest)
     local gv = walkers[vid] and walkers[vid].gun and walkers[vid].gun.vis
-    local okS, rS = pcall(skinPose, 'walk', pose.bot, ref, L, B, U, 1, { head = not firstPerson, neck = true, gearHead = not firstPerson,
+    local okS, rS = pcall(skinPose, darsWalkKey(pl), pose.bot, ref, L, B, U, 1, { head = not firstPerson, neck = true, gearHead = not firstPerson,
       gun = gv and true or false, gunMag = gv and gv.mag, gunMag2 = gv and gv.mag2, gunMesh = gv and gv.mesh })
     if not okS then log('W', logTag, 'Skinned character (on foot): ' .. tostring(rS)) end
     if not (okS and rS) then state.skinOn = false; if propsDirty then pcall(propsDirty) end end
@@ -1309,14 +1313,15 @@ end
 function walkerHideReset(vid) walkerOwnMeshes[vid] = nil; walkerHideN[vid] = nil end
 
 -- is the camera at the walker's eyes (first person)?
-function walkerFirstPerson(veh)
+function walkerFirstPerson(veh, player)
   -- (the camera put at his eyes by us - walkCamApply: first person, though it's moved off the walker's eye point)
   local okW, wv = pcall(function() return walkers[veh:getId()] end)
   if okW and wv and wv.fpCamT and os.clock() - wv.fpCamT < 0.3 then return true end
   local fp = false
+  local pl = player or (okW and wv and wv.player) or DARS_CUR_PLAYER or 0
   pcall(function()
-    local camPos = core_camera.getPosition()
-    local driverNode = core_camera.getDriverDataById(veh:getId())
+    local camPos = darsCamPos(pl)
+    local driverNode = core_camera.getDriverDataById(veh:getId(), darsPlayerCtxId(pl))
     local dp = veh:getPosition() + veh:getNodePosition(driverNode or 0)
     fp = vec3(camPos.x, camPos.y, camPos.z):distance(vec3(dp.x, dp.y, dp.z)) < 0.35
   end)
@@ -1333,6 +1338,7 @@ end
 -- change-camera key while on foot; the choice is kept in settings/DARS/walker.json.
 -------------------------------------------------------------------------------
 walkCam = { third = true, dist = 2.6, side = 0.4, fovOn = false, fov = 80, crosshair = true, loaded = false }   -- (by default: third person, over the shoulder)
+walkThird = walkThird or {}              -- player -> true (third person) / false (first person); player 0 kept in walkCam.third
 local WALKCAM_FILE = SETTINGS_DIR .. 'walker.json'
 local walkCamWrapped = {}                                         -- camera objects we wrapped
 
@@ -1447,29 +1453,39 @@ function walkPaintsCheck(vid, dt)
 end
 
 -- is the player on foot (the walker)?
-function walkerOnFoot()
-  local okV, v = pcall(getPlayerVehicle, 0)
+function walkerOnFoot(player)
+  local okV, v = pcall(darsPlayerVeh, tonumber(player) or 0)
   if not (okV and v) then return false end
   local okJ, jb = pcall(function() return v:getJBeamFilename() end)
   return okJ and tostring(jb):lower() == 'unicycle', v
 end
-
-function walkCamSet(what, value)
+-- first / third person choice per player (multiseat: each his own); defaults to the kept setting
+function walkCamThird(player)
+  local p = tonumber(player) or 0
+  if not walkCam.loaded then pcall(walkCamLoad) end
+  local v = walkThird and walkThird[p]
+  if v ~= nil then return v == true end
+  return walkCam.third == true
+end
+function walkCamSet(what, value, player)
+  local p = tonumber(player) or 0
   walkCamLoad()
-  if what == 'toggle' then walkCam.third = not walkCam.third
-  elseif what == 'third' then walkCam.third = true
-  elseif what == 'first' then walkCam.third = false
-  elseif what == 'dist' then walkCam.dist = clampN(tonumber(value) or walkCam.dist, 1.2, 6)
-  elseif what == 'side' then walkCam.side = clampN(tonumber(value) or 0, -0.6, 0.6)
-  elseif what == 'fovOn' then walkCam.fovOn = value == true or value == 'true' or value == 1
-  elseif what == 'fov' then walkCam.fov = clampN(tonumber(value) or walkCam.fov or 80, 40, 120)
-  elseif what == 'crosshair' then walkCam.crosshair = value == true or value == 'true' or value == 1 end
-  walkCamSave()
+  if what == 'toggle' or what == 'third' or what == 'first' then
+    local now = walkCamThird(p)
+    if what == 'toggle' then now = not now elseif what == 'third' then now = true else now = false end
+    walkThird = walkThird or {}
+    walkThird[p] = now
+    if p == 0 then walkCam.third = now; walkCamSave() end
+  elseif what == 'dist' then walkCam.dist = clampN(tonumber(value) or walkCam.dist, 1.2, 6); walkCamSave()
+  elseif what == 'side' then walkCam.side = clampN(tonumber(value) or 0, -0.6, 0.6); walkCamSave()
+  elseif what == 'fovOn' then walkCam.fovOn = value == true or value == 'true' or value == 1; walkCamSave()
+  elseif what == 'fov' then walkCam.fov = clampN(tonumber(value) or walkCam.fov or 80, 40, 120); walkCamSave()
+  elseif what == 'crosshair' then walkCam.crosshair = value == true or value == 'true' or value == 1; walkCamSave() end
   if what == 'fovOn' or what == 'fov' or what == 'crosshair' then return end                  -- (nothing to say on screen for these)
   if what == 'toggle' or what == 'third' or what == 'first' then
     pcall(function()
       guihooks.trigger('Message', { ttl = 2, category = 'driverArmsWalkCam', icon = 'videocam',
-        msg = walkCam.third and 'Walking camera: third person' or 'Walking camera: first person' })
+        msg = walkCamThird(p) and 'Walking camera: third person' or 'Walking camera: first person' })
     end)
   end
 end
@@ -1716,6 +1732,8 @@ end
 
 local function walkCamApply(cam, data)
   if not walkCam.loaded then pcall(walkCamLoad) end           -- (your first / third person choice, from the start - not only once DARS was opened)
+  local pl = (data and data.player) or 0
+  local cfgP = (playerCtxs and playerCtxs[pl] and playerCtxs[pl].cfg) or cfg or {}
   local res = data.res
   if not (res and res.pos and res.rot) then return end
   local dt = data.dtReal or data.dtSim or 0.016
@@ -1726,7 +1744,7 @@ local function walkCamApply(cam, data)
     if abs(f.x) + abs(f.y) > 1e-4 then w.camFwd = vec3(f.x, f.y, 0):normalized(); w.camT = w.clock or 0 end
     w.camPitch = math.asin(math.max(-1, math.min(1, f.z / math.max(1e-6, f:length()))))
   end
-  if M._unloading or cfg.enabled == false then cam._daDist, cam._daEye = nil, nil; return end
+  if M._unloading or cfgP.enabled == false then cam._daDist, cam._daEye = nil, nil; return end
   -- (the pistol's kick - 34_pistol: each shot the view thrown up and a little aside, settling back - quick shots
   -- climb; aim on through it)
   if okW and w and pistolViewKick and quatFromDir then
@@ -1850,7 +1868,7 @@ local function walkCamApply(cam, data)
   end
   cam._daEye = se
   res.pos = se
-  if not walkCam.third then
+  if not walkCamThird(pl) then
     cam._daDist = nil
     -- FIRST PERSON: at his eyes, as his head is drawn - its bob, lean, crouch, turn - not the walker's own eye point
     -- (that sat in his neck: looking down you saw into his chest). In front of the head bone by WALK_FP_FWD (the
@@ -1941,20 +1959,23 @@ local function walkCamApply(cam, data)
   res.pos = pivot + dir * cur
 end
 
--- wraps the walker's camera (once per camera object)
-function walkCamHook(veh)
+-- wraps the walker's camera (once per camera object - in multiseat each player's own context has its own)
+function walkCamHook(veh, player)
   if M._unloading then return end
-  local okC, cd = pcall(core_camera.getCameraDataById, veh:getId())
+  local pl = tonumber(player) or DARS_CUR_PLAYER or 0
+  local okC, cd = pcall(core_camera.getCameraDataById, veh:getId(), darsPlayerCtxId(pl))
   local cam = okC and cd and cd.unicycle
   if not cam or rawget(cam, '_daWrap') then return end
   local orig = cam.update
   if type(orig) ~= 'function' then return end
   cam._daWrap = true
+  cam._daPlayer = pl
   cam.update = function(self, data)
+    local dp = (data and data.player) or pl
     -- (the emote wheel open: the camera's turn becomes its pointer, the camera held still)
-    local emSaved = (emoteCamPre and not M._unloading) and emoteCamPre(self) or nil
+    local emSaved = (emoteCamPre and not M._unloading) and emoteCamPre(self, dp) or nil
     local r = orig(self, data)
-    if emSaved and emoteCamPost then pcall(emoteCamPost, self, data, emSaved) end
+    if emSaved and emoteCamPost then pcall(emoteCamPost, self, data, emSaved, dp) end
     if not M._unloading then
       local okA, eA = pcall(walkCamApply, self, data)
       if not okA and not walkCamErr then walkCamErr = eA; log('W', logTag, 'Walking camera: ' .. tostring(eA)) end
@@ -1972,12 +1993,25 @@ function walkCamUnhook()
   walkCamWrapped = {}
 end
 
-function M.walkCamToggle() walkCamSet('toggle') end
+function M.walkCamToggle(player) walkCamSet('toggle', nil, tonumber(player) or 0) end
 
 -- the normal change-camera key (C) while on foot switches first / third person
+function darsWrapCameraSwitch()
+  local cc = core_camera
+  if not (cc and type(cc.setVehicleCameraByIndexOffset) == 'function') or cc._darsSwitchWrapped then return end
+  local orig = cc.setVehicleCameraByIndexOffset
+  cc.setVehicleCameraByIndexOffset = function(player, ...)
+    DARS_LAST_CAM_PLAYER = tonumber(player) or 0
+    return orig(player, ...)
+  end
+  cc._darsSwitchWrapped = true
+end
 M.trackCamMode = function()
   if M._unloading then return end
-  if walkerOnFoot() then walkCamSet('toggle') end
+  pcall(darsWrapCameraSwitch)
+  local p = DARS_LAST_CAM_PLAYER
+  if p and walkerOnFoot(p) then walkCamSet('toggle', nil, p); return end
+  for _, pl in ipairs(darsPlayers()) do if walkerOnFoot(pl) then walkCamSet('toggle', nil, pl); return end end
 end
 
 M._walkerPose = walkerPose

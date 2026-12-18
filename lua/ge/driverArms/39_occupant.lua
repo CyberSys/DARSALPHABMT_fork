@@ -89,12 +89,12 @@ local function noSeats(so, vid)
   local okS, seats = pcall(function() return so.getSeats and so.getSeats(vid) end)
   return not (okS and type(seats) == 'table' and #seats > 0)
 end
-function passengerSeatOf(vid)
+function passengerSeatOf(vid, player)
   local so = gameplay_seatOccupants
   if not vid then return nil end
   if paxFakeFor then local okF, f = pcall(paxFakeFor, vid); if okF and f then return PAX_FAKE_SEAT end end
   if not (so and so.getPlayerPresence) then return nil end
-  local okP, p = pcall(so.getPlayerPresence, 0)
+  local okP, p = pcall(so.getPlayerPresence, tonumber(player) or 0)
   if okP and type(p) == 'table' and p.vehicleId == vid and not p.seatId and p.permissionMode == 'passenger' and noSeats(so, vid) then
     return PAX_FAKE_SEAT
   end
@@ -111,14 +111,15 @@ function passengerSeatOf(vid)
   return nil
 end
 -- that seat's camera: its node (he's seated from it, as the driver from the driver's camera) and its name
-function passengerCamOf(vid, seatId, camName)
+function passengerCamOf(vid, seatId, camName, player)
+  local ctxId = darsPlayerCtxId(player or 0)
   -- (the made-up back seat: the driver's camera - moved back and across by whoever uses it (paxFakeLocal); no camera of its own)
   if seatId == PAX_FAKE_SEAT then
     local v = scenetree.findObjectById(vid)
-    local okD, cid = pcall(function() return v and core_camera.getDriverData(v) end)
+    local okD, cid = pcall(function() return v and core_camera.getDriverData(v, ctxId) end)
     return okD and cid or nil, nil
   end
-  local okC, cams = pcall(function() return core_camera.getCameraDataById(vid) end)
+  local okC, cams = pcall(function() return core_camera.getCameraDataById(vid, ctxId) end)
   if not (okC and cams) then return nil end
   local name = camName or ('occupant.' .. tostring(seatId))
   local c = cams[name]

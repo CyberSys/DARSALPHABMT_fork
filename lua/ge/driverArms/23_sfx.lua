@@ -444,8 +444,10 @@ function sfxTick(w, dt)
   if not (SFX_ON and w and w.refPos) then return end
   -- (not on foot - you're in a car: the walker's put away, riding along with it - every loop of his silenced, and
   -- nothing new started: the wind loop took the car's speed for his own, flying, and roared while you drove)
-  local okP, pv = pcall(function() return be:getPlayerVehicleID(0) end)
-  if okP and pv and pv ~= w.vid then
+  -- (multiseat: each walker's own player - the one he belongs to; a walker no player walks is put away)
+  local wp = w.player or darsWalkerPlayer(w.vid)
+  local okP, pv = pcall(function() return be:getPlayerVehicleID(wp or 0) end)
+  if wp == nil or (okP and pv and pv ~= w.vid) then
     sfxSilence(w)
     return
   end

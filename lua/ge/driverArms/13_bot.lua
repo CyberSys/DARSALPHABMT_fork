@@ -1734,8 +1734,9 @@ function M.onWalkerJumpKey(vid)
   if mpRemote and mpRemote(vid) then return end
   if not botJumpKey(vid, true, true) then botJumpImpulse({ vid = vid }, 1) end
 end
-function M.walkerJump(down)
-  local okV, v = pcall(getPlayerVehicle, 0)
+function M.walkerJump(down, player)
+  local p = tonumber(player) or 0
+  local okV, v = pcall(darsPlayerVeh, p)
   if not (okV and v) then return end
   local vid = v:getId()
   if not walkers[vid] then return end
@@ -1743,31 +1744,33 @@ function M.walkerJump(down)
 end
 
 -- Unreal-style movement's own keys (input actions): run while held, walk on / off
-local function walkerSenderCmd(cmd)
-  local okV, v = pcall(getPlayerVehicle, 0)
+local function walkerSenderCmd(cmd, player)
+  local p = tonumber(player) or 0
+  local okV, v = pcall(darsPlayerVeh, p)
   if not (okV and v) or not walkers[v:getId()] then return end
   v:queueLuaCommand('local s = extensions.driverArmsSender; if s then ' .. cmd .. ' end')
 end
-function M.walkerSprint(down) walkerSenderCmd(string.format('if s.setSprint then s.setSprint(%s) end', tostring(down == true or down == 1))) end
-function M.walkerWalkToggle() walkerSenderCmd('if s.toggleWalk then s.toggleWalk() end') end
+function M.walkerSprint(down, player) walkerSenderCmd(string.format('if s.setSprint then s.setSprint(%s) end', tostring(down == true or down == 1)), player) end
+function M.walkerWalkToggle(player) walkerSenderCmd('if s.toggleWalk then s.toggleWalk() end', player) end
 -- crouch on foot (held) - running, a slide - a key of its own (the game's own crouch is Shift + C
 -- often clashing: with the run key held that's the free camera)
 -- tapped: crouch toggled (crouched till tapped again); pressed running / sprinting: a slide for as long
 -- as it's held, standing again when let go (WALK_CROUCH_TOGGLE false: crouched only while held, as before)
 WALK_CROUCH_TOGGLE = true
 local crouchKeyHold = {}
-function M.walkerCrouchKey(down)
+function M.walkerCrouchKey(down, player)
+  local p = tonumber(player) or 0
   local on = down == true or down == 1
-  local function send(c) walkerSenderCmd(string.format('local s = extensions.driverArmsSender; if s and s.modCrouch then s.modCrouch(%d) end', c and -1 or 1)) end
+  local function send(c) walkerSenderCmd(string.format('local s = extensions.driverArmsSender; if s and s.modCrouch then s.modCrouch(%d) end', c and -1 or 1), p) end
   if not WALK_CROUCH_TOGGLE then send(on); return end
-  local okV, v = pcall(getPlayerVehicle, 0)
+  local okV, v = pcall(darsPlayerVeh, p)
   local vid = okV and v and v:getId() or nil
   local w = vid and walkers[vid]
   -- (a tap - let go within WALK_CROUCH_TAP_T: crouched / up again; held longer: crouched - sliding if he's
   -- going fast - for as long as it's held, up again when let go)
   if on then
     if w then w.ckDown, w.ckHeld, w.ckFast = w.clock or 0, false, nil end
-    crouchKeyHold[vid or 0] = { send = send }
+    crouchKeyHold[vid or ('p' .. tostring(p))] = { send = send }
     if not w then send(not (vid and walkerCrouch[vid] == true)) end
     -- (pressed going fast, on the ground: the slide at once - not after the tap's wait: crouching then
     -- slowed him under the slide's speed before it could start. Held, it lasts; let go, it ends)
@@ -1779,8 +1782,8 @@ function M.walkerCrouchKey(down)
       send(true)
     end
   else
-    local h = crouchKeyHold[vid or 0]
-    crouchKeyHold[vid or 0] = nil
+    local h = crouchKeyHold[vid or ('p' .. tostring(p))]
+    crouchKeyHold[vid or ('p' .. tostring(p))] = nil
     if w and w.ckFast and (w.clock or 0) - (w.ckDown or -9) < WALK_CROUCH_TAP_T then
       -- (a quick tap going fast: the slide ends; crouched on, as a tap does)
       w.ckHeld, w.ckDown, w.crouchKeyHeld, w.slideUsed, w.ckFast = false, nil, nil, nil, nil
@@ -1804,21 +1807,21 @@ function botCrouchKeyTick(w)
   if walkerCrouch[w.vid] ~= true then h.send(true) end
 end
 -- the rotation mode: strafe on / off (toggle), aiming (held: strafing, the aim offset on)
-local function playerWalker()
-  local okV, v = pcall(getPlayerVehicle, 0)
+local function playerWalker(player)
+  local okV, v = pcall(darsPlayerVeh, tonumber(player) or 0)
   if not (okV and v) then return nil end
   return walkers[v:getId()] and v:getId() or nil
 end
-function M.walkerStrafeToggle()
-  local vid = playerWalker()
+function M.walkerStrafeToggle(player)
+  local vid = playerWalker(player)
   if not vid then return end
   local cur = walkerStrafe[vid]
   if cur == nil then cur = WALK_STRAFE_DEFAULT end
   walkerStrafe[vid] = not cur
   log('I', logTag, 'Walker: ' .. (walkerStrafe[vid] and 'strafing (facing the camera)' or 'facing the way he goes'))
 end
-function M.walkerAim(down)
-  local vid = playerWalker()
+function M.walkerAim(down, player)
+  local vid = playerWalker(player)
   if not vid then return end
   walkerAim[vid] = (down == true or down == 1) or nil
 end
@@ -4511,7 +4514,7 @@ function botOnReset(w)
   if not w then return end
   -- (just put by the car's door to get out / just starting to: the game's own placing - not a reset to
   -- drop that for; only his sounds started over)
-  local carNow = CAR_PENDING or (w.car and (w.car.t or 0) < 1.0)
+  local carNow = (carPendingOf and carPendingOf(w.player or 0)) or (w.car and (w.car.t or 0) < 1.0)
   if carNow then
     w.sfxLoops, w.sfxWindK, w.sfxScr = {}, 0, nil
     return

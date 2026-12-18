@@ -3,7 +3,7 @@
     "cat": "vehicle",
     "order": 200,
     "ctx": "elua",
-    "onDown": "if driverArms then driverArms.crashRecover() end",
+    "onDown": "if driverArms then driverArms.crashRecover(PLAYER) end",
     "title": "DARS: recover after a crash",
     "desc": "Puts the driver's hands back on the steering wheel after a crash"
   },
@@ -11,7 +11,7 @@
     "cat": "vehicle",
     "order": 201,
     "ctx": "elua",
-    "onDown": "if driverArms then driverArms.gesture('flip') end",
+    "onDown": "if driverArms then driverArms.gesture('flip', nil, PLAYER) end",
     "title": "DARS: flip off the car in front",
     "desc": "The driver raises a hand at the windshield and shows the middle finger"
   },
@@ -19,7 +19,7 @@
     "cat": "vehicle",
     "order": 202,
     "ctx": "elua",
-    "onDown": "if driverArms then driverArms.walkCamToggle() end",
+    "onDown": "if driverArms then driverArms.walkCamToggle(PLAYER) end",
     "title": "DARS: walking camera first / third person",
     "desc": "On foot (walking mode): switches between first and third person (the normal change-camera key does it too)"
   },
@@ -27,8 +27,8 @@
     "cat": "vehicle",
     "order": 206,
     "ctx": "elua",
-    "onDown": "if driverArms and driverArms.walkerCrouchKey then driverArms.walkerCrouchKey(true) end",
-    "onUp": "if driverArms and driverArms.walkerCrouchKey then driverArms.walkerCrouchKey(false) end",
+    "onDown": "if driverArms and driverArms.walkerCrouchKey then driverArms.walkerCrouchKey(true, PLAYER) end",
+    "onUp": "if driverArms and driverArms.walkerCrouchKey then driverArms.walkerCrouchKey(false, PLAYER) end",
     "title": "DARS: crouch / slide on foot",
     "desc": "Walking mode: a tap crouches / stands him up again; running or sprinting, held, he slides for as long as it's held. Bind it to a key that doesn't clash (the game's Shift + C with the run key held is the free camera)"
   },
@@ -36,8 +36,8 @@
     "cat": "vehicle",
     "order": 207,
     "ctx": "elua",
-    "onDown": "if driverArms and driverArms.emoteWheelKey then driverArms.emoteWheelKey(true) end",
-    "onUp": "if driverArms and driverArms.emoteWheelKey then driverArms.emoteWheelKey(false) end",
+    "onDown": "if driverArms and driverArms.emoteWheelKey then driverArms.emoteWheelKey(true, PLAYER) end",
+    "onUp": "if driverArms and driverArms.emoteWheelKey then driverArms.emoteWheelKey(false, PLAYER) end",
     "title": "DARS: emote wheel (on foot)",
     "desc": "Walking mode: hold to open the emote wheel, move the mouse toward an emote, let go to do it (the emote key then repeats it)"
   },
@@ -45,7 +45,7 @@
     "cat": "vehicle",
     "order": 208,
     "ctx": "elua",
-    "onDown": "if driverArms and driverArms.emotePlayKey then driverArms.emotePlayKey() end",
+    "onDown": "if driverArms and driverArms.emotePlayKey then driverArms.emotePlayKey(PLAYER) end",
     "title": "DARS: play emote (on foot)",
     "desc": "Walking mode: plays the emote picked on the emote wheel (the middle finger works walking and running too)"
   },
@@ -61,7 +61,7 @@
     "cat": "vehicle",
     "order": 210,
     "ctx": "elua",
-    "onDown": "if driverArms and driverArms.weaponNext then driverArms.weaponNext() end",
+    "onDown": "if driverArms and driverArms.weaponNext then driverArms.weaponNext(PLAYER) end",
     "title": "DARS: next weapon (on foot)",
     "desc": "On foot: the next weapon - with the last one out, the gun is put away"
   },
@@ -69,7 +69,7 @@
     "cat": "vehicle",
     "order": 211,
     "ctx": "elua",
-    "onDown": "if driverArms and driverArms.weaponPrev then driverArms.weaponPrev() end",
+    "onDown": "if driverArms and driverArms.weaponPrev then driverArms.weaponPrev(PLAYER) end",
     "title": "DARS: previous weapon (on foot)",
     "desc": "On foot: the previous weapon - with the first one out, the gun is put away"
   },
@@ -77,8 +77,8 @@
     "cat": "vehicle",
     "order": 212,
     "ctx": "elua",
-    "onDown": "if driverArms and driverArms.weaponFire then driverArms.weaponFire(true) end",
-    "onUp": "if driverArms and driverArms.weaponFire then driverArms.weaponFire(false) end",
+    "onDown": "if driverArms and driverArms.weaponFire then driverArms.weaponFire(true, PLAYER) end",
+    "onUp": "if driverArms and driverArms.weaponFire then driverArms.weaponFire(false, PLAYER) end",
     "title": "DARS: fire (on foot)",
     "desc": "On foot, a weapon drawn: fires it at the crosshair (left mouse button by default; automatic weapons fire while held)"
   },
@@ -86,8 +86,8 @@
     "cat": "vehicle",
     "order": 213,
     "ctx": "elua",
-    "onDown": "if driverArms and driverArms.weaponAim then driverArms.weaponAim(true) end",
-    "onUp": "if driverArms and driverArms.weaponAim then driverArms.weaponAim(false) end",
+    "onDown": "if driverArms and driverArms.weaponAim then driverArms.weaponAim(true, PLAYER) end",
+    "onUp": "if driverArms and driverArms.weaponAim then driverArms.weaponAim(false, PLAYER) end",
     "title": "DARS: aim (hold, on foot)",
     "desc": "On foot, a weapon drawn: hold to aim down its sights (right mouse button by default)"
   },
@@ -95,7 +95,7 @@
     "cat": "vehicle",
     "order": 214,
     "ctx": "elua",
-    "onDown": "if driverArms and driverArms.weaponReload then driverArms.weaponReload() end",
+    "onDown": "if driverArms and driverArms.weaponReload then driverArms.weaponReload(PLAYER) end",
     "title": "DARS: reload (on foot)",
     "desc": "On foot, a weapon drawn: reloads it (G by default)"
   },
@@ -103,7 +103,7 @@
     "cat": "vehicle",
     "order": 215,
     "ctx": "elua",
-    "onChange": "if driverArms and driverArms.weaponScroll then driverArms.weaponScroll(VALUE) end",
+    "onChange": "if driverArms and driverArms.weaponScroll then driverArms.weaponScroll(VALUE, PLAYER) end",
     "isCentered": true,
     "title": "DARS: change weapon (mouse wheel, on foot)",
     "desc": "On foot: the mouse wheel cycles the weapons"
@@ -112,8 +112,8 @@
     "cat": "vehicle",
     "order": 215,
     "ctx": "elua",
-    "onDown": "if driverArms and driverArms.useKey then driverArms.useKey(true) end",
-    "onUp": "if driverArms and driverArms.useKey then driverArms.useKey(false) end",
+    "onDown": "if driverArms and driverArms.useKey then driverArms.useKey(true, PLAYER) end",
+    "onUp": "if driverArms and driverArms.useKey then driverArms.useKey(false, PLAYER) end",
     "title": "DARS: use a car's door / trunk / tailgate on foot",
     "desc": "Walking mode: works the car control picked out next to him (a dot on it) - a door, the trunk, a tailgate, the hood, cargo doors - as clicking it would"
   }

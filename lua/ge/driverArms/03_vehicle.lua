@@ -398,14 +398,14 @@ function setupVehicle(veh)
   end
   state.hb = { w = 0, onT = 0, offT = 99, fullT = 0, parked = false }
   state.hbFoot, state.hbFootUp, state.hbFootPress = nil, nil, nil       -- (a foot-operated parking brake - 05_body)
-  local camId, rhd = core_camera.getDriverData(veh)
+  local camId, rhd = core_camera.getDriverData(veh, darsPlayerCtxId(state.player or 0))
   -- (you in another seat - a taxi's back seat: seated from that seat's own camera, as the driver from the driver's;
   -- no wheel, pedals or levers for him there - 08_frame passengerHands, 05_body buildLegs)
   state.passenger, state.passengerCam = nil, nil
   if not state.isAI and passengerSeatOf then
-    local ps, pcn = passengerSeatOf(state.vid)
+    local ps, pcn = passengerSeatOf(state.vid, state.player or 0)
     local node, name
-    if ps then node, name = passengerCamOf(state.vid, ps, pcn) end
+    if ps then node, name = passengerCamOf(state.vid, ps, pcn, state.player or 0) end
     if node then
       camId, rhd = node, false
       state.passenger, state.passengerCam = ps, name
@@ -739,20 +739,22 @@ end
 -- the views: ours - "Full-body driver" (core/cameraModes/fullBodyDriver), the driver drawn, the lean, the
 -- helmet kept out of the view - and the game's own driver camera, plain vanilla (our driver off in it)
 FBD_CAM = 'fullBodyDriver'
-function isDriverCam()
-  local name = core_camera and core_camera.getActiveCamName and core_camera.getActiveCamName(0) or ''
+function isDriverCam(player)
+  local p = player or DARS_CUR_PLAYER or 0
+  local name = core_camera and core_camera.getActiveCamName and core_camera.getActiveCamName(p) or ''
   return name == FBD_CAM
 end
-function isVanillaDriverCam()
-  local name = core_camera and core_camera.getActiveCamName and core_camera.getActiveCamName(0) or ''
+function isVanillaDriverCam(player)
+  local p = player or DARS_CUR_PLAYER or 0
+  local name = core_camera and core_camera.getActiveCamName and core_camera.getActiveCamName(p) or ''
   if type(name) ~= 'string' or name == FBD_CAM then return false end
   if name == 'driver' or name:find('driver', 1, true) ~= nil then return true end
   -- (0.40: the driver camera is the driver's seat's occupant camera - "occupant.FL" and the like; another
   -- seat's isn't)
   if name:find('^occupant%.') then
     local okD, dn = pcall(function()
-      local vid = be:getPlayerVehicleID(0)
-      return core_camera.getDriverCameraNameById and core_camera.getDriverCameraNameById(vid)
+      local vid = be:getPlayerVehicleID(p)
+      return core_camera.getDriverCameraNameById and core_camera.getDriverCameraNameById(vid, darsPlayerCtxId(p))
     end)
     if okD and dn then return dn == name end
     return true
@@ -847,7 +849,7 @@ end
 -- RLS draws its taxi / job passengers every frame)
 OCC_ALL_FRAME_NEAR = 45
 local function occHideFrame()
-  local okC, cp = pcall(function() return core_camera.getPosition() end)
+  local okC, cp = pcall(function() return darsCamPos(0) end)
   if not (okC and cp) then return end
   local cam = vec3(cp.x, cp.y, cp.z)
   for vid in pairs(occAll.hidden) do
@@ -855,7 +857,7 @@ local function occHideFrame()
     local list = occAll.meshes[vid]
     if v and list and list.n > 0 then
       local okP, vp = pcall(function() return vec3(v:getPositionXYZ()) end)
-      if okP and vp and (vp - cam):length() < OCC_ALL_FRAME_NEAR then
+      if okP and vp and (darsCamNear(vp, OCC_ALL_FRAME_NEAR) or (vp - cam):length() < OCC_ALL_FRAME_NEAR) then
         for i = 1, list.n do pcall(v.setMeshAlpha, v, 0, list[i], false) end
       end
     end
@@ -870,7 +872,7 @@ function occHideAllTick()
   local on = occAllOn()
   local okS, setOn = pcall(function() return settings.getValue('enableSeatOccupants', true) end)
   local live = {}
-  local okC, cp = pcall(function() return core_camera.getPosition() end)
+  local okC, cp = pcall(function() return darsCamPos(0) end)
   local cam = okC and cp and vec3(cp.x, cp.y, cp.z) or nil
   local pid = be and be.getPlayerVehicleID and be:getPlayerVehicleID(0)
   for _, v in ipairs(getAllVehicles and getAllVehicles() or {}) do
@@ -883,7 +885,7 @@ function occHideAllTick()
         local near = false
         if cam and vid ~= pid then
           local okP, vp = pcall(function() return vec3(v:getPositionXYZ()) end)
-          near = okP and vp and (vp - cam):length() < OCC_ALL_NEAR or false
+          near = okP and vp and (darsCamNear(vp, OCC_ALL_NEAR) or (vp - cam):length() < OCC_ALL_NEAR) or false
         end
         local due = not occAll.hidden[vid] or occAll.gen[vid] ~= occGen or now - (occAll.t[vid] or -99) > OCC_ALL_AGAIN_T
           or (dT and now - dT < OCC_DIRTY_T) or near
