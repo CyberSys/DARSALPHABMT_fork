@@ -17,6 +17,7 @@ info = json.load(open(INFO, encoding='utf-8'))
 man = {p.replace('\\', '/'): h for p, h in info['hashes']}
 files = []
 for dp, dn, fn in os.walk(MOD):
+    dn[:] = [d for d in dn if d != '.git']
     for f in fn:
         rel = os.path.relpath(os.path.join(dp, f), MOD).replace('\\', '/')
         if rel.startswith('mod_info/'):

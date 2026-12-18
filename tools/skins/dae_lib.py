@@ -87,13 +87,18 @@ class Geometry:
         vtx = find(me, 'vertices')
         self.vertex_pos_source = None
         self.vertex_norm_source = None
+        self.vertices_id = vtx.attrib.get('id') if vtx is not None else None
+        self.vertices_inputs = {}
         if vtx is not None:
             for i in kids(vtx, 'input'):
-                if i.attrib['semantic'] == 'POSITION':
-                    self.vertex_pos_source = i.attrib['source'][1:]
-                if i.attrib['semantic'] == 'NORMAL':
-                    self.vertex_norm_source = i.attrib['source'][1:]
-        self.tris = []  # list of (material, np.array(n,3) indices into per-source arrays) -> resolved later
+                sem_ = i.attrib['semantic']
+                src_ = i.attrib['source'][1:]
+                self.vertices_inputs[sem_] = src_
+                if sem_ == 'POSITION':
+                    self.vertex_pos_source = src_
+                if sem_ == 'NORMAL':
+                    self.vertex_norm_source = src_
+        self.tris = []  # list of (material, sem, np.array(3, stride) corner indices) -> resolved later
         self.polys = []
         for t in kids(me, 'triangles'):
             self._read_prim(t, is_poly=False)
@@ -102,11 +107,21 @@ class Geometry:
 
     def _read_prim(self, prim, is_poly):
         sem = {}
-        for i in kids(prim, 'input'):
-            sem[i.attrib['semantic']] = (i.attrib['source'][1:], int(i.attrib.get('offset', 0)))
+        inputs = kids(prim, 'input')
+        # keep TEXCOORD set 0 (the base UV map); the other sets are extra maps
+        for i in inputs:
+            semantic = i.attrib['semantic']
+            sid = i.attrib['source'][1:]
+            off = int(i.attrib.get('offset', 0))
+            if semantic == 'TEXCOORD':
+                st = i.attrib.get('set', '0')
+                if 'TEXCOORD' not in sem or st == '0':
+                    sem['TEXCOORD'] = (sid, off)
+            else:
+                sem[semantic] = (sid, off)
         p = ints(kids(prim, 'p')[0].text) if kids(prim, 'p') else np.zeros(0, dtype=int)
         vc = ints(kids(prim, 'vcount')[0].text) if is_poly and kids(prim, 'vcount') else None
-        stride = max(o for _, o in sem.values()) + 1
+        stride = max((int(i.attrib.get('offset', 0)) for i in inputs), default=0) + 1
         idx = p.reshape(-1, stride)
         mat = prim.attrib.get('material') or prim.attrib.get('symbol') or 'm0'
         if is_poly:

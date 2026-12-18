@@ -288,17 +288,16 @@ def build(src_path, key, outdir, max_tex=1024):
             continue
         if gid.lower().startswith('eyelashes'):
             continue
-        # per vertex arrays
-        pos_src = g.sources[g.vertex_pos_source]
-        nrm_src = g.sources.get(g.vertex_norm_source) if g.vertex_norm_source else None
-        uvs = None
+        # per-source arrays: positions come through <vertices>; in Mixamo/Blender Collada the primitive
+        # NORMAL and TEXCOORD inputs have their OWN index streams (the UV array often has fewer entries
+        # than the position array and a different index per corner) - taking uv[pos_index] scrambles the
+        # texture, so every corner must use its own uv/normal index.
+        pos = g.sources[g.vertex_pos_source].reshape(-1, 3)
+        fallback_uv = None
         for k, v in g.sources.items():
             if 'uv' in k.lower() or 'map' in k.lower():
-                uvs = v
+                fallback_uv = v.reshape(-1, 2)
                 break
-        pos = pos_src.reshape(-1, 3)
-        nrm = nrm_src.reshape(-1, 3) if nrm_src is not None else None
-        uv = uvs.reshape(-1, 2) if uvs is not None else None
         # dominant region per source vertex
         jnames = [jname(j) for j in sk.joint_names]
         vreg = []
@@ -312,20 +311,68 @@ def build(src_path, key, outdir, max_tex=1024):
         # (some Mixamo exports repeat the same primitive once per material with an identical index list;
         # keep the first copy of each triangle so faces are not drawn several times on top of each other)
         tris = []
-        seen_tris = set()
+        seen_tris = {}
+        norm_map = {}
+        def mat_score(mat_name, reg):
+            ml = mat_name.lower()
+            s = 0
+            if 'eyelash' in ml:
+                s -= 2
+            if reg == 'head' and 'head' in ml:
+                s += 3
+            if reg != 'head' and 'head' in ml:
+                s -= 1
+            if 'body' in ml:
+                s += 1
+            return s
         for mat, sem, idx in g.tris:
-            vtx = idx[:, sem['VERTEX'][1]]
-            tkey = tuple(sorted(int(x) for x in vtx))
-            if tkey in seen_tris:
-                continue
-            seen_tris.add(tkey)
+            pidx = idx[:, sem['VERTEX'][1]].astype(int)
+            uidx = None
+            uarr = None
+            if 'TEXCOORD' in sem:
+                sid_, off_ = sem['TEXCOORD']
+                if sid_ == g.vertices_id:
+                    sid_ = g.vertices_inputs.get('TEXCOORD')
+                if sid_ in g.sources:
+                    uidx = idx[:, off_].astype(int)
+                    uarr = g.sources[sid_].reshape(-1, 2)
+            if uarr is None and fallback_uv is not None:
+                uidx, uarr = pidx, fallback_uv
+            if uarr is None:
+                uidx = pidx
+            nidx = None
+            narr = None
+            if 'NORMAL' in sem:
+                sid_, off_ = sem['NORMAL']
+                if sid_ == g.vertices_id:
+                    sid_ = g.vertices_inputs.get('NORMAL')
+                if sid_ in g.sources:
+                    nidx = idx[:, off_].astype(int)
+                    narr = g.sources[sid_].reshape(-1, 3)
+            if narr is None:
+                nidx = pidx
+            else:
+                # weld equal normals (Mixamo writes one normal index per corner; shared smooth corners
+                # have identical vectors) so the mesh does not grow to 3 vertices per triangle
+                nidx = np.array([norm_map.setdefault(tuple(np.round(narr[int(k_)] * 1e4).astype(int)), int(k_))
+                                 for k_ in nidx], dtype=int)
+            nkey = nidx if narr is not None else np.zeros(len(pidx), dtype=int)
+            tkey = tuple(sorted((int(a_), int(b_), int(c_)) for a_, b_, c_ in zip(pidx, uidx, nkey)))
             # region score
             score = {}
-            for vi in vtx:
-                r = vreg[vi]
+            for vi in pidx:
+                r = vreg[int(vi)]
                 score[r] = score.get(r, 0) + 1
             reg = max(score, key=score.get)
-            tris.append((reg, mat, vtx))
+            if tkey in seen_tris:
+                # duplicate primitive (same triangle under another material): keep the material that
+                # fits this region (e.g. SWAT's head mesh lists body and head materials; use the head one)
+                pi = seen_tris[tkey]
+                if mat_score(mat, reg) > mat_score(tris[pi][1], reg):
+                    tris[pi] = (reg, mat, pidx, uidx, nidx, uarr, narr)
+                continue
+            seen_tris[tkey] = len(tris)
+            tris.append((reg, mat, pidx, uidx, nidx, uarr, narr))
         # primitive symbols -> the real material ids (the bind_material target)
         symmap = src.symbol_target.get(gid, {})
         def real_mat(sym):
@@ -340,9 +387,9 @@ def build(src_path, key, outdir, max_tex=1024):
             tex, rgb = material_texture(src, rm)
             hair = 'hair' in rm.lower()
             materials.setdefault(outname, {'map': tex, 'rgb': rgb, 'hair': hair, 'src': rm})
-        for reg, mat, vtx in tris:
+        for reg, mat, pidx, uidx, nidx, uarr, narr in tris:
             gouts.append({'region': reg, 'mat': ('driverArms_%s_%s' % (key, clean(real_mat(mat)))).lower(),
-                          'vtx': vtx, 'gid': gid, 'pos': pos, 'nrm': nrm, 'uv': uv,
+                          'p': pidx, 'u': uidx, 'n': nidx, 'gid': gid, 'pos': pos, 'nrm': narr, 'uv': uarr,
                           'infl': sk.influences, 'jnames': jnames})
     # merge output geoms per region
     regions = {}
@@ -355,24 +402,31 @@ def build(src_path, key, outdir, max_tex=1024):
     mesh_tris = {}
     for reg, gos in regions.items():
         meshname = (key + '_dars_skin') if reg == 'body' else (key + '_dars_skin_' + reg)
-        # gather unique source vertices
+        # gather unique source corners: one output vertex per (position, uv, normal) index triple
         verts = {}
         order_v = []
         per = {}
+        has_nrm = True
+        has_uv = True
         for go in gos:
             per[go['gid']] = go
-            for vi in go['vtx'].ravel():
-                key_v = (go['gid'], int(vi))
+            if go['nrm'] is None:
+                has_nrm = False
+            if go['uv'] is None:
+                has_uv = False
+            nvals = go['n'] if go['nrm'] is not None else np.zeros(len(go['p']), dtype=int)
+            for a_, u_, n_ in zip(go['p'], go['u'], nvals):
+                key_v = (go['gid'], int(a_), int(u_), int(n_))
                 if key_v not in verts:
                     verts[key_v] = len(order_v)
                     order_v.append(key_v)
-        vpos = np.array([per[gid_]['pos'][vi] for gid_, vi in order_v])
+        vpos = np.array([per[x[0]]['pos'][x[1]] for x in order_v])
         vnrm = None
-        if per[order_v[0][0]]['nrm'] is not None:
-            vnrm = np.array([per[gid_]['nrm'][vi] for gid_, vi in order_v])
+        if has_nrm:
+            vnrm = np.array([per[x[0]]['nrm'][x[3]] for x in order_v])
         vuv = None
-        if per[order_v[0][0]]['uv'] is not None:
-            vuv = np.array([per[gid_]['uv'][vi] for gid_, vi in order_v])
+        if has_uv:
+            vuv = np.array([per[x[0]]['uv'][x[2]] for x in order_v])
         # transform
         vpos = (M[:3, :3] @ vpos.T).T + M[:3, 3]
         if vnrm is not None:
@@ -380,10 +434,10 @@ def build(src_path, key, outdir, max_tex=1024):
             ln = np.linalg.norm(vnrm, axis=1)
             ln[ln < 1e-9] = 1
             vnrm = vnrm / ln[:, None]
-        # joints and weights
+        # joints and weights (skin weights are indexed by the POSITION vertex index)
         influences = []
         used = []
-        for gid_, vi in order_v:
+        for gid_, vi, _u_, _n_ in order_v:
             infl = per[gid_]['infl'][vi]
             row = []
             for ji, w in infl:
@@ -416,7 +470,13 @@ def build(src_path, key, outdir, max_tex=1024):
         for go in gos:
             m = go['mat']
             mats.setdefault(m, [])
-            mats[m].append([verts[(go['gid'], int(x))] for x in go['vtx']])
+            if go['nrm'] is not None:
+                tri_idx = [verts[(go['gid'], int(a_), int(u_), int(n_))]
+                           for a_, u_, n_ in zip(go['p'], go['u'], go['n'])]
+            else:
+                tri_idx = [verts[(go['gid'], int(a_), int(u_), 0)]
+                           for a_, u_ in zip(go['p'], go['u'])]
+            mats[m].append(tri_idx)
         syms = []
         for m, tris in mats.items():
             sym = 'm%d' % len(syms)

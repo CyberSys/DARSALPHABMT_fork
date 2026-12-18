@@ -116,3 +116,16 @@ IN-GAME CONFIRMATION (2026-12-18)
 User tested after the float_array count fix: the stretched black fans are gone on the added skins.
 Remaining: wrong textures on the added Mixamo skins (under investigation).
 Repository: https://github.com/CyberSys/DARSALPHABMT_fork (first push of this mod version).
+
+TEXTURE FIX (2026-12-18): Mixamo UV / NORMAL per-corner indices
+---------------------------------------------------------------
+Mixamo Collada gives VERTEX, NORMAL and TEXCOORD each their own index stream in every primitive.
+Our bake only used the VERTEX index and indexed the UV array with it (and wrote no normals), so every
+added skin had scrambled UVs (wrong textures) and no normals. dae_lib also let the last TEXCOORD set
+overwrite set 0 on SWAT (UV0/UV1/UV2) and computed stride from the collapsed input dict.
+Fixed: dae_lib keeps TEXCOORD set 0 and strides from all primitive inputs; bake_skin reads per-corner
+VERTEX (position), NORMAL (its own source) and TEXCOORD (UV0 source) indices, splits output vertices per
+(position, uv, normal), welds equal normals (1e-4) to limit vertex growth, transforms/writes normals and
+keeps skin weights on the position index. Duplicate Mixamo primitives now choose the material that fits
+the triangle's region (SWAT head -> Soldier_head6 / Soldier_head_diffuse). All 29 skins re-baked, validated
+with corrected counts and uv+nrm checks; Blender previews (gasmask, swat, elizabeth, james) render clean.

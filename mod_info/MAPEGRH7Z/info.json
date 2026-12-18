@@ -37,7 +37,7 @@
         ],
         [
             "CHANGES-skins-weapons.txt",
-            "5ac129d3bb99e8af"
+            "c04b046b8078a3ee"
         ],
         [
             "CREDITS-gear.txt",
@@ -53,7 +53,7 @@
         ],
         [
             "MODLOG.md",
-            "8383f6de3c2bf222"
+            "c3cb43ced9e13fee"
         ],
         [
             "README.txt",
@@ -941,7 +941,7 @@
         ],
         [
             "tools/skins/README.txt",
-            "9964f2e11bc483a4"
+            "1905299b34554cfb"
         ],
         [
             "tools/skins/add_weapons.py",
@@ -953,7 +953,7 @@
         ],
         [
             "tools/skins/bake_skin.py",
-            "a7021a825950d526"
+            "fa5a158603af59f1"
         ],
         [
             "tools/skins/blender_weapons.py",
@@ -965,7 +965,7 @@
         ],
         [
             "tools/skins/dae_lib.py",
-            "42fd599e1dd92ccc"
+            "f511c88bb6503dd7"
         ],
         [
             "tools/skins/fix_accessors.py",
@@ -973,7 +973,7 @@
         ],
         [
             "tools/skins/fix_manifest.py",
-            "2e48f4287cf6f1f9"
+            "614f8dd0c4498f3b"
         ],
         [
             "tools/skins/make_sounds.py",
@@ -981,7 +981,7 @@
         ],
         [
             "tools/skins/validate.py",
-            "1c59d5c6b7e4936e"
+            "1d6faf27e77154e9"
         ],
         [
             "tools/skins/weapons.py",
@@ -1485,7 +1485,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/adam/adam.dae",
-            "a3e09bbe74ebc6d5"
+            "5422bad1bc2cc651"
         ],
         [
             "vehicles/common/driverArms/skins/adam/adam.json",
@@ -1509,7 +1509,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/alex/alex.dae",
-            "ae476ba113892736"
+            "aa1022b5634cc1d9"
         ],
         [
             "vehicles/common/driverArms/skins/alex/alex.json",
@@ -1525,7 +1525,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/brian/brian.dae",
-            "000106964b0334bc"
+            "8102f782056c3e27"
         ],
         [
             "vehicles/common/driverArms/skins/brian/brian.json",
@@ -1541,7 +1541,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/bryce/bryce.dae",
-            "a8495ccff6c82520"
+            "c488f466f5f623c4"
         ],
         [
             "vehicles/common/driverArms/skins/bryce/bryce.json",
@@ -1561,7 +1561,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/chad/chad.dae",
-            "ec5a6b202326a8ad"
+            "607a1734303b4d97"
         ],
         [
             "vehicles/common/driverArms/skins/chad/chad.json",
@@ -1581,7 +1581,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/david/david.dae",
-            "bc7c93c6e42487f3"
+            "72c99fdcb81e0d0d"
         ],
         [
             "vehicles/common/driverArms/skins/david/david.json",
@@ -1597,7 +1597,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/elizabeth/elizabeth.dae",
-            "769e331d9d5dc38a"
+            "090909e48af56b46"
         ],
         [
             "vehicles/common/driverArms/skins/elizabeth/elizabeth.json",
@@ -1617,7 +1617,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/gasmask/gasmask.dae",
-            "0c5a169857cd99ec"
+            "1c9524aff90157dd"
         ],
         [
             "vehicles/common/driverArms/skins/gasmask/gasmask.json",
@@ -1641,7 +1641,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/james/james.dae",
-            "f5c05f1c1950dbfc"
+            "9a50ac2019ddeadf"
         ],
         [
             "vehicles/common/driverArms/skins/james/james.json",
@@ -1661,7 +1661,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/jody/jody.dae",
-            "2340c1980411839f"
+            "55a9b9e6b5a8aa42"
         ],
         [
             "vehicles/common/driverArms/skins/jody/jody.json",
@@ -1681,7 +1681,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/joe/joe.dae",
-            "12cc8d8f6e6e1c4c"
+            "74b14c3402d1c85e"
         ],
         [
             "vehicles/common/driverArms/skins/joe/joe.json",
@@ -1701,7 +1701,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/josh/josh.dae",
-            "5136885cbe180c88"
+            "f2492ee29ee21674"
         ],
         [
             "vehicles/common/driverArms/skins/josh/josh.json",
@@ -1721,7 +1721,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/kate/kate.dae",
-            "8f743fa06cbbaeb6"
+            "0acf1d7f1015bd34"
         ],
         [
             "vehicles/common/driverArms/skins/kate/kate.json",
@@ -1741,7 +1741,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/leonard/leonard.dae",
-            "2b51dee488778f2c"
+            "f407ef1569ea2316"
         ],
         [
             "vehicles/common/driverArms/skins/leonard/leonard.json",
@@ -1761,7 +1761,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/lewis/lewis.dae",
-            "f3bc5ac8a2bb2f09"
+            "aa8a245a30f3e3a9"
         ],
         [
             "vehicles/common/driverArms/skins/lewis/lewis.json",
@@ -1777,7 +1777,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/louise/louise.dae",
-            "3e71c2bd720a21fc"
+            "1608b16d1a5db8c3"
         ],
         [
             "vehicles/common/driverArms/skins/louise/louise.json",
@@ -1797,7 +1797,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/martha/martha.dae",
-            "80ba61a49d986a82"
+            "a7be6c1a2e12a558"
         ],
         [
             "vehicles/common/driverArms/skins/martha/martha.json",
@@ -1817,7 +1817,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/maynard/maynard.dae",
-            "00e6d2a1cb42845e"
+            "4032516559bce6ce"
         ],
         [
             "vehicles/common/driverArms/skins/maynard/maynard.json",
@@ -1837,7 +1837,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/megan/megan.dae",
-            "3c34c0b98b8f48e3"
+            "638fb302172814b0"
         ],
         [
             "vehicles/common/driverArms/skins/megan/megan.json",
@@ -1857,7 +1857,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/pete/pete.dae",
-            "02100d0229ce5a63"
+            "823d0b26d6724952"
         ],
         [
             "vehicles/common/driverArms/skins/pete/pete.json",
@@ -1877,7 +1877,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/roth/roth.dae",
-            "d07f387f39d40362"
+            "229618923f6e0137"
         ],
         [
             "vehicles/common/driverArms/skins/roth/roth.json",
@@ -1897,7 +1897,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/shannon/shannon.dae",
-            "8d67a6d304f4d99c"
+            "04e67f848dcf7c71"
         ],
         [
             "vehicles/common/driverArms/skins/shannon/shannon.json",
@@ -1917,7 +1917,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/sophie/sophie.dae",
-            "2d56b10f66016db1"
+            "648cd4fe3aa32910"
         ],
         [
             "vehicles/common/driverArms/skins/sophie/sophie.json",
@@ -1937,7 +1937,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/steve/steve.dae",
-            "198b9ebee070112b"
+            "222195072a12aa92"
         ],
         [
             "vehicles/common/driverArms/skins/steve/steve.json",
@@ -1957,7 +1957,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/suzie/suzie.dae",
-            "cd707ad75a4fc50d"
+            "de87a2c016c30d01"
         ],
         [
             "vehicles/common/driverArms/skins/suzie/suzie.json",
@@ -1977,7 +1977,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/swat/swat.dae",
-            "e5ff8e06141ff7bc"
+            "d9f002fa71587309"
         ],
         [
             "vehicles/common/driverArms/skins/swat/swat.json",
@@ -1985,7 +1985,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/swat/swat.materials.json",
-            "3cac91fa20ee1a5e"
+            "78e925eaf9f7d3d8"
         ],
         [
             "vehicles/common/driverArms/skins/swat/textures/Soldier_Body_diffuse.png",
@@ -1997,7 +1997,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/swatguy/swatguy.dae",
-            "3b5c1dbdb063597e"
+            "432a430100df5ce0"
         ],
         [
             "vehicles/common/driverArms/skins/swatguy/swatguy.json",
@@ -2017,7 +2017,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/xbot/xbot.dae",
-            "f5453b3f5ce07f73"
+            "667e947ba52d6f4a"
         ],
         [
             "vehicles/common/driverArms/skins/xbot/xbot.json",
@@ -2029,7 +2029,7 @@
         ],
         [
             "vehicles/common/driverArms/skins/ybot/ybot.dae",
-            "803cdc1ae01f19d3"
+            "f49d1e4132574836"
         ],
         [
             "vehicles/common/driverArms/skins/ybot/ybot.json",

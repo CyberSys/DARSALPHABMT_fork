@@ -122,3 +122,28 @@ input"); visual checks rely on the user looking at the game/Blender and on numer
   C:\Users\CyberSys\.universal-modder\backups\beamng-dars-settings\.
 - Verification commands: `uv run --with numpy --with pillow python validate.py` (from R:\TMP\dars-work) -> ALL OK;
   `uv run --with xxhash python fix_manifest.py --write` after any mod file edit.
+
+## 2026-12-18 10:10 — texture artifacts fixed: Mixamo UV/normal index streams
+- User reported that the fans are gone (confirmed) but the added skins' TEXTURES are wrong in game (5 screenshots:
+  camo/armour characters, SWAT, women — colours/patterns scrambled, "textures not in place").
+- Root cause: Mixamo/Blender Collada has SEPARATE index streams for VERTEX, NORMAL and TEXCOORD in every
+  primitive (`p` has 3 indices per corner: VERTEX offset 0 -> position, NORMAL offset 1 -> per-corner normal,
+  TEXCOORD offset 2 -> per-corner UV0; e.g. GasMask Position 21100 verts, UV0 24635, Normal0 370539).
+  bake_skin.py only read the VERTEX column and used uv[vertex_index] / no normals, so every baked UV was
+  wrong -> scrambled textures; normals were missing entirely. dae_lib also overwrote TEXCOORD set 0 with
+  the last TEXCOORD set on characters with UV0/UV1/UV2 (SWAT) and computed the primitive stride from the
+  collapsed sem dict.
+- Fix: dae_lib.py keeps TEXCOORD set 0 and computes stride from all inputs; bake_skin.py reads per-corner
+  VERTEX/NORMAL/TEXCOORD columns and their own source arrays, emits one output vertex per (position, uv,
+  normal) corner, welds equal normals (rounded 1e-4) to keep vertex counts close to the old ones, transforms
+  and writes normals, and matches skin weights by the POSITION index. Verified numerically: baked corner
+  UVs/normals equal the source corners (0 mismatches on sampled/all checked triangles) and arrays have
+  correct counts. Blender 5.3 previews of gasmask, swat, elizabeth, james render with correct textures
+  (VLM check: no artifacts; SWAT uses Soldier_head_diffuse on the head, Soldier_Body_diffuse on the body).
+- Duplicate Mixamo primitives (identical index lists under several materials): keeping first per triangle
+  now picks by region/material score, so SWAT's head mesh uses Soldier_head6 (head texture) instead of the
+  first body material; eyelash materials are deprioritised. All 29 skins re-baked, synced to mod skins/,
+  validate.py extended (requires uv+nrm arrays on dars_skin meshes) -> ALL OK, tools/skins/ synced.
+- Manifest re-hashed after the commit that pushed the mod to https://github.com/CyberSys/DARSALPHABMT_fork
+  (first push commit 540cb19 on main). This texture fix is the next commit on the same branch.
+- Next: user restarts/reloads and checks textures in game; confirm with a screenshot.

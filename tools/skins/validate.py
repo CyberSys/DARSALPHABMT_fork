@@ -46,6 +46,9 @@ for key in folders:
         ps = re.findall(r'<p>([^<]*)</p>', m_.group(2))
         if len(ps) != len(set(ps)):
             errs.append(key + ' duplicate triangle primitives in ' + m_.group(1))
+        if m_.group(1).startswith(key + '_dars_skin'):
+            if '-uv-a' not in m_.group(2) or '-nrm-a' not in m_.group(2):
+                errs.append(key + ' mesh missing uv/normal: ' + m_.group(1))
     for want in ('dars_skin', 'dars_skin_head', 'dars_skin_hands', 'dars_skin_feet', 'dars_gun_body', 'dars_gear_helmet'):
         if key + '_' + want + '-mesh' not in doc.geometries:
             errs.append(key + ' missing mesh ' + want)

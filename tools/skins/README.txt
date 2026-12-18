@@ -20,6 +20,12 @@ bake_skin.py         Mixamo .dae -> DARS character .dae:
                        - adds the missing LeftEye/RightEye bones from the template (older/newer Mixamo rigs)
                        - copies the helmet + the pistol from the mod's own walker_skin/skin.dae and renames them
                          with the skin's prefix
+                       - reads per-corner VERTEX / NORMAL / TEXCOORD indices (Mixamo has separate index
+                         streams; UV0 set 0 is used), splits output vertices per (position, uv, normal),
+                         welds equal normals and writes transformed normals; skin weights stay on the
+                         position index
+                       - dedupes Mixamo primitives with identical index lists under several materials,
+                         choosing the material that fits the triangle region (SWAT head material etc.)
                        - resolves each material's diffuse texture through the sampler -> surface -> image
                          chain (newer Mixamo exports chain newparam -> newparam), downscales to 1024 px into
                          textures/ and writes <id>.materials.json
