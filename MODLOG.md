@@ -289,3 +289,44 @@ input"); visual checks rely on the user looking at the game/Blender and on numer
   * Restored test state to p0 lada2101, p1 mate30, p2 Niva (each driving own car, skins posed).
 - Note: game crashed once during testing with Vulkan device lost (GPU driver), not a Lua/DARS error; after
   user relaunch reload_lua reset settings.multiseat to false once - re-set true + getAssignedPlayers to test.
+
+## 2026-12-19 — passenger-seat bug in single player, no automatic driver promotion, per-config seats editor, walker carry, real MP checks
+- Bug report (single player): sitting in a passenger seat while the driver's seat was occupied showed a flickering extra
+  character (looked like an NPC driver); after getting out he stayed in the car and trying to sit again froze the game.
+- Cause: DARS's own AI driver. `pickAICars` allowed any car in `PAX_VIDS` (a car a local player rides in as a passenger)
+  to be picked for an AI driver, so `ai01` was created on the player's car while he sat in `occupant.RL` of the Burnside
+  Special. Getting out from a passenger seat also never marked the car empty (`SHARED.emptyCars`/`darsEmptyCar`). RLS
+  Vehicle Theft 080 does not put an NPC character in the cabin (checked its code).
+- Fix:
+  * 10_drivers: `carHasNonPlayerDriver(vid)` (traffic / dummy / hired / remote driven) and `pickAICars` only keeps a
+    passenger's car if it has a real non-player driver; otherwise it is skipped. Leaving a passenger seat now marks a
+    driverless car empty and clears its stale context/props; `waitSeat` only applies to real AI cars. Also fixed
+    wiping the driver's context state when a second local player joins a locally driven car.
+  * 39_occupant + 45_seats (new part): unified DARS virtual seats (fake `dars_rear*`, custom `dars_seat*`, carry
+    `dars_carry`). `darsSeatlessTick` no longer promotes the next passenger when the driver leaves; seatless cars
+    stay driverless until someone explicitly takes the wheel. New bookkeeping maps `DARS_PAX_SLOT` (player -> seat slot),
+    `DARS_PENDING_SEAT` (climbing-in reservation), `DARS_SEAT_PREV` (newcomer in an empty car takes the wheel).
+  * 19_car: `carChooseSeat` delegates to `darsChooseSeat` (seatless: empty car -> driver, occupied -> passenger; custom
+    seats: configured count/positions; game-seat cars: game seats as before or custom places when enabled). `carSeatW`
+    uses the configured eye positions; entering custom seats sets passenger permission and records the slot.
+    `ejectKey`/`carUpdate` only track `SEATLESS_DRIVER` for seatless/custom-seat cars (not normal game-seat cars).
+  * Explicit seat switching: new action `driverArmsSeatKey` (keyboard default H) -> `driverArms.seatKey`: on foot picks
+    up / puts down a carried player; in a DARS-seat car takes the driver's seat (swap if occupied) or moves to a free
+    passenger seat; in a game-seat car calls the game's `switchSeat`.
+  * Per-config Seats editor: `01_config.lua` adds `seatCustom` / `seatList` (deep-copied/merged/saved with each car's
+    config in settings/DARS/configs); `09_ui.lua` adds `seats` to the UI status and `seat:...` actions; new Vue "Seats"
+    page (`ui/ui-vue/mods/dars/schema.js` + `SettingsCard.vue`) edits the number of places and each eye position
+    (x left, y back, z up, metres from the ref node), with more than 4 allowed. `cfgCopy`/`cfgDirty`/`cfgDiscard`/
+    `resetKeys` handle table settings. `45_seats.lua` holds the seat geometry (`darsSeatEyeLocal`, `darsSeatWorldOffset`),
+    UI actions and `darsSeatUIInfo`; `fullBodyDriver`/`getPaxSeatOffset` use any DARS virtual seat.
+  * Walker (unicycle) carry seat: `PAX_CARRY_SEAT='dars_carry'` on the carrier's unicycle (eye at `DARS_CARRY_EYE`);
+    `darsSeatMount`/`darsSeatDismount` move another local player onto the walker / back to his own walker; `10_drivers`
+    treats him as a passenger context (no walkerFrame), `03_vehicle` sets up the unicycle frame/carry eye, `08_frame`
+    hides his head in his own view, `12_walker` moves his camera to the carry place and excludes riders from
+    `walkerOnFoot`; `34_pistol`/`44_use` ignore riders. Unicycle config is loaded for the walker (seats editable on foot).
+  * Real multiplayer / >4 players: `DARS_MAX_PLAYERS` 4 -> 64 (local multiseat loop); `24_mp.lua` pose-send timer is
+    per walker (was shared by all local players) and `mpDoorGhost` works per local on-foot player; remote players were
+    never bounded by the local 4-player list.
+- Static verification: Lua parser clean for all edited parts; validate.py ALL OK; JSON action/binding files valid.
+- In-game verification: pending (game closed; user to launch and test the passenger-seat scenario, explicit seat
+  switch / seats editor, walker carry, and real multiplayer with >4 players).

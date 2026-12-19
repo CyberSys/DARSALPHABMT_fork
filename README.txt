@@ -207,14 +207,31 @@ LOCAL MULTISEAT (split screen / several monitors, up to 4 players)
     seat's own camera, separate from the driver's model.
   - Getting into a car where another player sits: DARS picks a FREE place - the driver's if it is
     free, else a free passenger seat. Old cars without a seat system get made-up passenger places
-    behind / across from the driver (up to 3: dars_rear, dars_rear2, dars_rear3), each with its own
-    view; only the driver's controls work for the driver (passengers' driving controls are blocked).
-    If the driver leaves or is pulled out, the first remaining player takes the wheel. A full car
-    says so instead of putting a player into another's seat.
+    behind / across from the driver (3 by default: dars_rear, dars_rear2, dars_rear3), each with its
+    own view; only the driver's controls work for the driver (passengers' driving controls are blocked).
+    A passenger is NEVER promoted to driver by himself: when the driver leaves or is pulled out the
+    passengers stay passengers until someone explicitly takes the wheel. A full car says so instead of
+    putting a player into another's seat.
+  - Seats editor: the DARS pause menu "Seats" page edits this vehicle config's passenger places - how
+    many and where (metres in the car's frame: left/right, back/forward, up/down from its reference
+    node; more than 4 places are allowed, e.g. a bus; the walker/unicycle has its carry place). Saved
+    with "Save for this car" into the same per-car config as the other DARS settings.
+  - Switch seat / take the wheel: "DARS: switch seat / take the wheel / carry someone on foot" (H on the
+    keyboard by default, bindable) - in a DARS-seat car explicitly takes the driver's seat (swapping
+    with the driver) or moves back to a free passenger seat; in a game-seat car it uses the game's own
+    switchSeat (next seat).
+  - Carry someone on the walker: DARS's walking character (the unicycle) has a passenger place on its
+    back / shoulders (dars_carry). On foot next to another player on foot, H picks him up; H again while
+    carried gets off. The carrier's walking character keeps walking; the rider has his own view from the
+    carry place.
   - Pull a player out (GTA style): "DARS: pull a player out of a car and take his place (on foot)"
     - Y on the keyboard by default (bindable per device in Controls) - next to an occupied car pulls
     the driver (else the passenger) out with a shove and takes that place. Works for all 4 players.
-  - Single player behaves as before (player 0).
+  - Single player behaves as before (player 0). Sitting in a passenger seat of a car with nobody driving
+    it no longer gives that car an AI driver of its own (and a parked passenger car is left cleanly when
+    you get out).
+  - Real multiplayer (BeamMP) is not limited to 4 players: local multiseat keeps its own indexes while
+    remote players are tracked per vehicle/owner (walking poses, hits, doors per local player).
 
 ================================================================================
 IF SOMETHING LOOKS WRONG

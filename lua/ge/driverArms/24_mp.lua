@@ -191,18 +191,20 @@ function mpPoseDecode(Bd, s)
   return { hips = vec3(hx / 1000, hy / 1000, hz / 1000), Q = Q, hand = hand }
 end
 
--- ON FOOT HERE: sent, so many a second (walkerFrame, after the pieces are placed)
-local sendAcc = 0
+-- ON FOOT HERE: sent, so many a second (walkerFrame, after the pieces are placed). One timer per walker: in local
+-- multiseat every player on foot sends his own character (and in real multiplayer there is no 4-player limit).
+local sendAcc = {}
 function mpPoseSend(veh, pose, w, dt)
   if not mpOn() then return end
   if not TriggerServerEvent then mpWhy('no TriggerServerEvent (BeamMP\'s networking not loaded)'); return end
-  sendAcc = sendAcc + (dt or 0)
-  if sendAcc < 1 / MP_POSE_HZ then return end
+  local vid = veh:getId()
+  local acc = (sendAcc[vid] or 0) + (dt or 0)
+  if acc < 1 / MP_POSE_HZ then sendAcc[vid] = acc; return end
   -- (the time over carried on, not dropped: at 30 fps a pose every 2 frames is 15 a second, not 20; a long
   -- frame or a pause not made up for in a burst)
-  sendAcc = sendAcc - 1 / MP_POSE_HZ
-  if sendAcc > 1 / MP_POSE_HZ then sendAcc = 0 end
-  local vid = veh:getId()
+  acc = acc - 1 / MP_POSE_HZ
+  if acc > 1 / MP_POSE_HZ then acc = 0 end
+  sendAcc[vid] = acc
   local v = MPVehicleGE.getVehicleByGameID(vid)
   if not v then mpWhy('BeamMP doesn\'t know this walker (' .. tostring(vid) .. ') yet'); return end
   if v.isLocal == false then mpWhy('this walker (' .. tostring(vid) .. ') is someone else\'s'); return end
@@ -702,54 +704,64 @@ end
 -- Ours passes through cars while he's at one near us, solid again once he's done and we're clear of it
 MP_DOOR_NEAR = 5.0                       -- (m: his car this near our walker)
 MP_DOOR_HOLD = 0.8                       -- (s: kept after he's done)
-local doorGhost = nil
+local doorGhosts = {}                    -- walker vid -> { id, veh, until_, mine } (per local player on foot)
 function mpDoorGhost()
   if not mpOn() then return end
-  local okP, pv = pcall(getPlayerVehicle, 0)
-  if not (okP and pv) then return end
-  local pid = pv:getId()
-  local w = walkers and walkers[pid]
-  if not (w and w.refPos) then
-    doorGhost = nil
-    return
-  end
   local now = os.clock()
-  local near
-  for _, e in pairs(mpPoses) do
-    if e.car and now - (e.carAt or -9) < 0.5 then
-      local okV, v = pcall(MPVehicleGE.getVehicleByServerID, e.car)
-      local veh = okV and v and v.gameVehicleID and scenetree.findObjectById(v.gameVehicleID)
-      if veh and (vec3(veh:getPositionXYZ()) - w.refPos):length() < MP_DOOR_NEAR then near = { id = v.gameVehicleID, veh = veh, name = e.name } end
-    end
-  end
-  if near then
-    if not doorGhost then
-      doorGhost = { id = near.id, veh = near.veh, until_ = now + MP_DOOR_HOLD }
-      if not w.ghost then
-        climbGhost(w, true); doorGhost.mine = true
-        log('I', logTag, string.format('Multiplayer: %s getting in / out of his car beside us - passing through cars meanwhile (his door left to him)', tostring(near.name)))
+  local active = {}
+  for _, p in ipairs(darsPlayers()) do
+    local pv = darsPlayerVeh(p)
+    local pid = pv and pv:getId()
+    if pid and pv and tostring(pv:getJBeamFilename()):lower() == 'unicycle' and not (darsPlayerIsRider and darsPlayerIsRider(p)) then
+      local w = walkers and walkers[pid]
+      if w and w.refPos then
+        active[pid] = true
+        local dg = doorGhosts[pid]
+        local near
+        for _, e in pairs(mpPoses) do
+          if e.car and now - (e.carAt or -9) < 0.5 then
+            local okV, v = pcall(MPVehicleGE.getVehicleByServerID, e.car)
+            local veh = okV and v and v.gameVehicleID and scenetree.findObjectById(v.gameVehicleID)
+            if veh and (vec3(veh:getPositionXYZ()) - w.refPos):length() < MP_DOOR_NEAR then near = { id = v.gameVehicleID, veh = veh, name = e.name } end
+          end
+        end
+        if near then
+          if not dg then
+            dg = { id = near.id, veh = near.veh, until_ = now + MP_DOOR_HOLD }
+            doorGhosts[pid] = dg
+            if not w.ghost then
+              climbGhost(w, true); dg.mine = true
+              log('I', logTag, string.format('Multiplayer: %s getting in / out of his car beside player %s - passing through cars meanwhile (his door left to him)', tostring(near.name), tostring(p)))
+            end
+          end
+          dg.until_ = now + MP_DOOR_HOLD
+          dg.id, dg.veh = near.id, near.veh
+        elseif dg and now > dg.until_ then
+          -- (solid again only once clear of his car - not from inside its door)
+          local clear = true
+          pcall(function()
+            local c, ax, ex = vehBoxNow(dg.id, dg.veh)
+            if c then
+              local d = w.refPos - c
+              if math.abs(d:dot(ax[1])) < ex[1] + 0.4 and math.abs(d:dot(ax[2])) < ex[2] + 0.4 and math.abs(d:dot(ax[3])) < ex[3] + 0.6 then clear = false end
+            end
+          end)
+          if clear then
+            if dg.mine and w.ghost and not w.climb and not w.rag then
+              climbGhost(w, false)
+              log('I', logTag, 'Multiplayer: solid to cars again (clear of his car)')
+            end
+            doorGhosts[pid] = nil
+          end
+        end
       end
     end
-    doorGhost.until_ = now + MP_DOOR_HOLD
-    doorGhost.id, doorGhost.veh = near.id, near.veh
-    return
   end
-  if doorGhost and now > doorGhost.until_ then
-    -- (solid again only once clear of his car - not from inside its door)
-    local clear = true
-    pcall(function()
-      local c, ax, ex = vehBoxNow(doorGhost.id, doorGhost.veh)
-      if c then
-        local d = w.refPos - c
-        if math.abs(d:dot(ax[1])) < ex[1] + 0.4 and math.abs(d:dot(ax[2])) < ex[2] + 0.4 and math.abs(d:dot(ax[3])) < ex[3] + 0.6 then clear = false end
-      end
-    end)
-    if clear then
-      if doorGhost.mine and w.ghost and not w.climb and not w.rag then
-        climbGhost(w, false)
-        log('I', logTag, 'Multiplayer: solid to cars again (clear of his car)')
-      end
-      doorGhost = nil
+  for pid, dg in pairs(doorGhosts) do
+    if not active[pid] then
+      local w = walkers and walkers[pid]
+      if w and dg.mine and w.ghost and not w.climb and not w.rag then pcall(climbGhost, w, false) end
+      doorGhosts[pid] = nil
     end
   end
 end

@@ -15,6 +15,41 @@
     </div>
     <div v-if="!loaded" class="dars-wait">Waiting for the game...</div>
     <div v-else class="dars-body">
+      <!-- (the Seats page: this vehicle config's passenger places - count and eye positions - 45_seats) -->
+      <div v-if="section === 'seats'" class="dars-group dars-seats">
+        <div class="dars-gh">
+          <span class="dars-gt">Passenger seats - {{ (st.seats && st.seats.model) || st.model || "this car" }}</span>
+        </div>
+        <div class="dars-row">
+          <span class="dars-lbl">Seats: {{ st.seats && st.seats.custom ? "custom places" : "automatic" }}</span>
+          <div class="dars-seg">
+            <span class="dars-opt" :class="{ on: !(st.seats && st.seats.custom) }" @click="seatAct('auto')">Automatic</span>
+            <span class="dars-opt" :class="{ on: !!(st.seats && st.seats.custom) }" @click="seatAct('customise')">Customise</span>
+          </div>
+        </div>
+        <div class="dars-seat-note">{{ (st.seats && st.seats.builtinDesc) || "" }}</div>
+        <template v-if="st.seats && st.seats.custom">
+          <div v-for="(s, i) in (st.seats.list || [])" :key="i" class="dars-seat">
+            <div class="dars-seat-head">
+              <b>Seat {{ i + 1 }}</b>
+              <BngButton accent="outlined" @click="seatAct('remove:' + (i + 1))">Remove</BngButton>
+            </div>
+            <div v-for="ax in AXES" :key="ax.i" class="dars-row dars-srow">
+              <span class="dars-lbl">{{ ax.t }}</span>
+              <div class="dars-slider">
+                <BngSlider :model-value="seatVal(i, ax.i)" :min="ax.min" :max="ax.max" :step="0.01" :debounce="0" :emit-while-dragging="true"
+                  @update:modelValue="v => seatSlide(i, ax.i, v)" @interactionStart="seatDrag[i + ':' + ax.i] = true" @interactionEnd="seatEnd(i, ax.i)" />
+                <span class="dars-val">{{ fmtM(seatVal(i, ax.i)) }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="dars-row dars-gbtns">
+            <BngButton accent="main" @click="seatAct('add')">Add a seat</BngButton>
+          </div>
+        </template>
+        <div v-else class="dars-seat-note">Click Customise to set this car's own passenger seats (number and positions).</div>
+        <div class="dars-seat-note">Positions are metres in the car's own frame: left / right (+ left), back / forward (+ back), up / down (+ up), from the car's reference node. More than 4 places are fine (a bus). Saved with “Save for this car”.</div>
+      </div>
       <div v-for="g in groups" :key="g.t" class="dars-group" :class="{ off: g.k && !cfg[g.k] }">
         <div class="dars-gh" @mouseenter="showTip(g.t, groupTip(g))" @mouseleave="hideTip">
           <span class="dars-gt">{{ g.t }}</span>
@@ -63,6 +98,14 @@ const props = defineProps({ section: { type: String, default: "car" } })
 
 const cfg = reactive({})
 const vals = reactive({})
+const seatDraft = reactive({})
+const seatDrag = reactive({})
+let seatSendTimer = {}
+const AXES = [
+  { i: 1, t: "Left (+) / right (-)", min: -6, max: 6 },
+  { i: 2, t: "Back (+) / forward (-)", min: -6, max: 12 },
+  { i: 3, t: "Up (+) / down (-)", min: -1, max: 4 },
+]
 const st = ref({})
 const loaded = ref(false)
 const dragging = reactive({})
@@ -88,6 +131,8 @@ async function refresh(full) {
   const d = await getState(full)
   if (!d) return
   st.value = d.status || {}
+  // (the Seats page draft: the live values while a slider is dragged, the game's from the status otherwise)
+  syncSeats(st.value)
   if (!d.cfg) return
   for (const k in d.cfg) {
     cfg[k] = d.cfg[k]
@@ -101,6 +146,50 @@ async function refresh(full) {
   }
   if (s.carSeat && !dragging.carSeatMove && typeof s.carSeat.value === "number") vals.carSeatMove = s.carSeat.value
   loaded.value = true
+}
+
+function syncSeats(s) {
+  const list = s && s.seats && s.seats.list
+  if (!Array.isArray(list)) return
+  for (const k in seatDraft) if (Number(k) >= list.length) delete seatDraft[k]
+  list.forEach((row, i) => {
+    const dst = seatDraft[i] || (seatDraft[i] = [row[0], row[1], row[2]])
+    for (let a = 0; a < 3; a++) if (!seatDrag[i + ":" + (a + 1)]) dst[a] = row[a]
+  })
+}
+function seatVal(i, ax) {
+  const row = seatDraft[i]
+  const v = row ? row[ax - 1] : 0
+  return typeof v === "number" && isFinite(v) ? v : 0
+}
+function fmtM(v) {
+  const n = Number(v)
+  if (!isFinite(n)) return ""
+  return (n > 0 ? "+" : "") + n.toFixed(2) + " m"
+}
+function seatSlide(i, ax, v) {
+  const row = seatDraft[i]
+  if (!row) return
+  row[ax - 1] = v
+  const key = i + ":" + ax
+  seatDrag[key] = true
+  if (seatSendTimer[key]) return
+  seatSendTimer[key] = setTimeout(() => {
+    seatSendTimer[key] = null
+    const r = seatDraft[i]
+    if (r) action(`seat:set:${i + 1}:${ax}:${Number(r[ax - 1]).toFixed(3)}`)
+  }, 80)
+}
+function seatEnd(i, ax) {
+  const r = seatDraft[i]
+  const key = i + ":" + ax
+  if (seatSendTimer[key]) { clearTimeout(seatSendTimer[key]); seatSendTimer[key] = null }
+  if (r) action(`seat:set:${i + 1}:${ax}:${Number(r[ax - 1]).toFixed(3)}`)
+  setTimeout(() => { seatDrag[key] = false }, 350)
+}
+function seatAct(cmd) {
+  action("seat:" + cmd)
+  setTimeout(() => refresh(true), 250)
 }
 
 function toggle(g, v) {
@@ -165,6 +254,7 @@ onUnmounted(() => {
   if (timer) clearInterval(timer)
   if (resetTimer) clearTimeout(resetTimer)
   for (const k in sendTimer) if (sendTimer[k]) clearTimeout(sendTimer[k])
+  for (const k in seatSendTimer) if (seatSendTimer[k]) clearTimeout(seatSendTimer[k])
 })
 </script>
 
@@ -195,4 +285,7 @@ onUnmounted(() => {
 .dars-opt:hover { border-color: rgba(255, 176, 102, 0.6); }
 .dars-opt.on { background: #f07d1a; border-color: #f07d1a; color: #14161a; font-weight: 600; }
 .dars-foot { display: flex; justify-content: flex-end; gap: 0.75rem; padding: 1rem 1.25rem; }
+.dars-seat { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 0.4rem; margin: 0.4rem 1.25rem 0.6rem; padding: 0.25rem 0 0.35rem; }
+.dars-seat-head { display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.75rem 0.15rem; }
+.dars-seat-note { padding: 0.35rem 1.25rem; font-size: 0.82rem; line-height: 1.35; opacity: 0.75; }
 </style>

@@ -8,7 +8,8 @@
 -- device (actions run with PLAYER replaced by the player index - core/input/actions.lua _replaceCmd).
 -- These helpers keep every lookup by player in one place; a function called without a player means player 0
 -- (single player behaves exactly as before).
-DARS_MAX_PLAYERS = 4
+DARS_MAX_PLAYERS = 64                    -- (the game's own local multiseat limit; remote MP players are separate)
+DARS_VIEW_SCAN_MAX = 64
 DARS_CUR_PLAYER = 0                      -- the player whose context is being updated right now (set in 10_drivers)
 
 -- active player indices (sorted, 0..3); {0} when not in multiseat
@@ -130,7 +131,7 @@ function darsPlayerViewport(p)
   local base = (okV and vp) or nil
   -- (split screen render views are named splitscreen0..3 in player-list order: matched by their player index; the
   -- composite rect is in the game window's own pixels - the ImGui main viewport's place added)
-  for i = 0, DARS_MAX_PLAYERS - 1 do
+  for i = 0, DARS_VIEW_SCAN_MAX - 1 do
     local ok, rv = pcall(function() return RenderViewManagerInstance and RenderViewManagerInstance:getView('splitscreen' .. tostring(i)) end)
     if ok and rv then
       local okPI, pi = pcall(function() return rv.playerIndex end)

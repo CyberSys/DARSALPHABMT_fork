@@ -189,3 +189,22 @@ controls. Now:
 Verified live with 3 players in seatless cars (separate contexts/skins/cameras, free seats, passenger
 permissions, driver promotion, driver+passenger ejection, no AI hijack, no freeze). tools manifest updated;
 validate.py ALL OK.
+
+PASSENGER-SEAT FIX, SEAT SWITCH, SEATS EDITOR, WALKER CARRY (2026-12-19)
+-----------------------------------------------------------------------
+- Single-player passenger seat bug: DARS picked the car of a local player riding as a passenger for an AI driver
+  (ai01 appeared / flickered in the car, stayed after getting out, re-entering froze). pickAICars now only keeps a
+  passenger's car when it has a real non-player driver (traffic / dummy / hired / remote), and leaving a passenger
+  seat marks a driverless car empty and clears its stale context/props. No RLS conflict (RLS doesn't spawn a cabin NPC).
+- No automatic passenger -> driver promotion: darsSeatlessTick keeps remaining passengers as passengers; the driver's
+  place stays empty until someone explicitly takes the wheel.
+- Explicit seat action: driverArmsSeatKey (keyboard default H) -> driverArms.seatKey(player): DARS-seat cars take the
+  driver's seat (swapping with the driver) or move to a free passenger seat; game-seat cars call the game's switchSeat.
+- Seats editor per car config: new DARS pause-menu "Seats" page edits seatCustom / seatList (number of passenger places
+  and each eye's x/y/z in metres from the car's reference node); saved with Save for this car into settings/DARS/configs
+  (same per-model configs as other DARS settings). Supports more than 4 places (e.g. bus).
+- Walker (unicycle) carry seat: the walking character has a passenger place on its back / shoulders (dars_carry);
+  on foot near another player on foot, H picks him up; H while carried gets off. Rider gets his own view from the
+  carry place; carrier keeps walking.
+- Real multiplayer: local player cap raised to 64; per-walker pose send timer; per-player door ghost for all local
+  on-foot players; remote players were already tracked per vehicle/owner with no 4-player limit.

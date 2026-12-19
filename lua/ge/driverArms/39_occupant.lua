@@ -112,62 +112,27 @@ local function noSeats(so, vid)
   local okS, seats = pcall(function() return so.getSeats and so.getSeats(vid) end)
   return not (okS and type(seats) == 'table' and #seats > 0)
 end
--- the fake passenger slot of a player in a car without a real seat for him (seatless old cars / unseated passenger):
--- the players in that car that are not its driver, in player-index order: 1 -> PAX_FAKE_SEAT, 2 -> dars_rear2 ...
-local function fakeSeatFor(vid, player)
-  local drv = SEATLESS_DRIVER and SEATLESS_DRIVER[vid]
-  local inCar = {}
-  for _, q in ipairs(darsPlayers()) do
-    if darsPlayerVid(q) == vid then inCar[#inCar + 1] = q end
-  end
-  if drv == nil then
-    -- (no tracked driver: the player with driving permission, else the lowest-index player)
-    drv = nil
-    for _, q in ipairs(inCar) do
-      local pr = darsPlayerPresence(q)
-      if pr and pr.permissionMode ~= 'passenger' then drv = q; break end
-    end
-    drv = drv or inCar[1]
-  end
-  if drv == player then return nil end
-  local slot = 1
-  for _, q in ipairs(inCar) do
-    if q ~= player and q ~= drv and q < player then slot = slot + 1 end
-  end
-  return darsFakeSeatForSlot(slot)
+function fakeSeatFor(vid, player)
+  if darsPassengerSeatOf then return darsPassengerSeatOf(vid, player) end
+  return nil
 end
 function passengerSeatOf(vid, player)
-  local pl = tonumber(player) or 0
-  local so = gameplay_seatOccupants
-  if not vid then return nil end
-  if paxFakeFor then local okF, f = pcall(paxFakeFor, vid); if okF and f then return PAX_FAKE_SEAT end end
-  if not (so and so.getPlayerPresence) then return nil end
-  local p = darsPlayerPresence(pl)
-  if not (p and p.vehicleId == vid) then return nil end
-  -- (a real seat: the driver's seat is the driver's context; any other seat is a passenger seat)
-  if p.seatId then
-    local okS, seats = pcall(function() return so.getSeats and so.getSeats(vid) end)
-    for _, s in ipairs(okS and seats or {}) do
-      if s.seatId == p.seatId then
-        if s.isDriver then return nil end
-        return p.seatId, s.cameraName
-      end
-    end
-    if p.permissionMode == 'passenger' then return p.seatId end
-    return nil
-  end
-  -- (no seat id: a seatless old car (the game has no seats there) or an unseated passenger - DARS's own fake seats;
-  -- the tracked driver / the one with driving permission gets the driver's context, the rest passenger places)
-  return fakeSeatFor(vid, pl)
+  if darsPassengerSeatOf then return darsPassengerSeatOf(vid, player) end
+  return nil
 end
 -- that seat's camera: its node (he's seated from it, as the driver from the driver's camera) and its name
 function passengerCamOf(vid, seatId, camName, player)
   local ctxId = darsPlayerCtxId(player or 0)
-  -- (the made-up seats: the driver's camera - moved back and across by whoever uses it (paxFakeLocal); no camera of its own)
-  if darsIsFakeSeat(seatId) then
+  -- (DARS-made seats: the driver's camera - moved to the seat's place by whoever uses it (darsSeatEyeLocal); no camera of its own)
+  if darsIsDarsSeat and darsIsDarsSeat(seatId) then
     local v = scenetree.findObjectById(vid)
     local okD, cid = pcall(function() return v and core_camera.getDriverData(v, ctxId) end)
-    return okD and cid or nil, nil
+    if not (okD and cid) then
+      local vmd = core_vehicle_manager and core_vehicle_manager.getVehicleData(vid)
+      local rn = vmd and vmd.vdata and vmd.vdata.refNodes and vmd.vdata.refNodes[0]
+      cid = rn and rn.ref or nil
+    end
+    return cid, nil
   end
   local okC, cams = pcall(function() return core_camera.getCameraDataById(vid, ctxId) end)
   if not (okC and cams) then return nil end
@@ -178,66 +143,11 @@ function passengerCamOf(vid, seatId, camName, player)
 end
 
 
--- SEATLESS CARS (old mod cars with no seat system: gameplay_seatOccupants.usesSeatSystem false): the game leaves
--- every local player in them 'unrestricted' with no seat, and its own entry cannot choose a place. DARS gives the
--- first player in the car the driver's place (unrestricted controls) and every further player his own made-up
--- passenger place (permission 'passenger' - the game blocks his driving controls - and DARS's fake seat).
--- When the driver leaves (or is ejected), the first remaining player is made the driver.
+-- SEATLESS CARS / custom-seat cars: the per-frame driver / passenger bookkeeping (darsSeatsTick in 45_seats).
+-- The tracked driver keeps the wheel; the other players get their own DARS passenger place and 'passenger'
+-- permission. A passenger is never promoted to driver automatically - he has to take the wheel explicitly.
 function darsSeatlessTick(players)
-  local so = gameplay_seatOccupants
-  if not so then return end
-  local inVid = {}
-  for _, p in ipairs(players) do
-    local vid = darsPlayerVid(p)
-    if vid then
-      local veh = scenetree.findObjectById(vid)
-      local jb = veh and tostring(veh:getJBeamFilename()):lower() or ''
-      local okU, uses = pcall(function() return so.usesSeatSystem and so.usesSeatSystem(vid) end)
-      if okU and uses == false and jb ~= 'unicycle' and veh then
-        inVid[vid] = inVid[vid] or {}
-        inVid[vid][#inVid[vid] + 1] = p
-      end
-    end
-  end
-  -- (a driver no longer in his car: let the next player in it take over)
-  for vid, dp in pairs(SEATLESS_DRIVER) do
-    local list = inVid[vid]
-    local still = false
-    if list then for _, p in ipairs(list) do if p == dp then still = true; break end end end
-    if not still then
-      -- (the ejector walking to the car after pulling its driver out: kept as its driver while he is on his way in)
-      local hold = SEATLESS_DRIVER_HOLD and SEATLESS_DRIVER_HOLD[vid]
-      local entering = false
-      if hold and os.clock() < hold and list and #list > 0 and darsPlayerOnFoot(dp) then
-        local u = darsPlayerUnicycle(dp)
-        local wu = u and walkers and walkers[u:getId()]
-        entering = (wu and wu.car and wu.car.kind == 'enter' and wu.car.S and wu.car.S.vid == vid) and true or false
-      end
-      if not entering then
-        SEATLESS_DRIVER[vid] = nil
-        if SEATLESS_DRIVER_HOLD then SEATLESS_DRIVER_HOLD[vid] = nil end
-      end
-    elseif SEATLESS_DRIVER_HOLD then SEATLESS_DRIVER_HOLD[vid] = nil end
-  end
-  for vid, list in pairs(inVid) do
-    local dp = SEATLESS_DRIVER[vid]
-    if dp == nil then
-      -- (a player already given driving permission keeps it if he is still in the car)
-      for _, p in ipairs(list) do
-        local pr = darsPlayerPresence(p)
-        if pr and pr.vehicleId == vid and pr.permissionMode ~= 'passenger' then dp = p; break end
-      end
-      dp = dp or list[1]
-      SEATLESS_DRIVER[vid] = dp
-    end
-    for _, p in ipairs(list) do
-      local want = (p == dp) and 'unrestricted' or 'passenger'
-      local pr = darsPlayerPresence(p)
-      if pr and pr.vehicleId == vid and pr.permissionMode ~= want and so.setPlayerPermissionMode then
-        pcall(so.setPlayerPermissionMode, p, want)
-      end
-    end
-  end
+  if darsSeatsTick then return darsSeatsTick(players) end
 end
 
 -- WHERE A FAKE-SEAT PASSENGER'S EYE IS, relative to where the car's driver camera puts it (world vector): the
@@ -246,12 +156,15 @@ end
 function M.getPaxSeatOffset(vid, player)
   local pl = tonumber(player) or 0
   local pr = passengerSeatOf(vid, pl)
-  if not darsIsFakeSeat(pr) then return nil end
+  if not (pr and darsIsDarsSeat and darsIsDarsSeat(pr)) then return nil end
   local veh = vid and scenetree.findObjectById(vid)
   if not veh then return nil end
   local vmd = core_vehicle_manager and core_vehicle_manager.getVehicleData(vid)
   local rn = vmd and vmd.vdata and vmd.vdata.refNodes and vmd.vdata.refNodes[0]
   if not rn then return nil end
+  local target
+  if darsSeatEyeLocal then target = darsSeatEyeLocal(vid, pr, pl) end
+  if not target then return nil end
   local camId = core_camera.getDriverData(veh, darsPlayerCtxId(pl)) or rn.ref
   local vp = vec3(veh:getPositionXYZ())
   local ref = vp + vec3(veh:getNodePositionXYZ(rn.ref))
@@ -261,7 +174,6 @@ function M.getPaxSeatOffset(vid, player)
   local camW = vp + vec3(veh:getNodePositionXYZ(camId))
   local c = camW - ref
   local cl = vec3(c:dot(L), c:dot(B), c:dot(U))
-  local fake = paxFakeLocal(cl, pr)
-  local d = fake - cl
+  local d = vec3(target.x, target.y, target.z) - cl
   return L * d.x + B * d.y + U * d.z
 end

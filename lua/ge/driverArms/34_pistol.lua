@@ -248,6 +248,7 @@ end
 ---------------------------------------------------------------- the weapon's state, per walker
 local function playerWalker(player)
   local p = tonumber(player) or 0
+  if darsPlayerIsRider and darsPlayerIsRider(p) then return nil end
   local okV, v = pcall(darsPlayerVeh, p)
   if not (okV and v) then return nil, nil end
   if not (walkerKind and walkerKind(v) == 'driver') then return nil, v end

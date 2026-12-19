@@ -131,6 +131,12 @@ DEFAULTS = {
   ragHurt = true,             -- ... after a hard hit / landing: hurt on the ground a while (rolling, holding it, trying to push up)
   ragCarPush = true,          -- ... a slow car creeping into him: hands on it, pushed back step by step
   ragLimp = true,             -- ... up again after a hard hit: he limps for a while
+  -- DARS's own extra seats (passenger places beyond the game's seats; and the walker carrying someone on his back):
+  -- per car config. seatCustom false = automatic places (old cars without seats: 3 behind / across the driver;
+  -- the walker: 1 on his back; cars with game seats: none); seatCustom true = seatList: each {x, y, z} is the
+  -- eye's place in the vehicle's own frame (metres: x left, y back, z up from the vehicle's reference node)
+  seatCustom = false,
+  seatList = {},
   health = true,              -- health: bullets, car hits and hard landings hurt; at none he's down till a reset (35_health)
   healthBars = true,          -- ... the health bars (yours at the bottom, anyone else's on foot over his head)
   ragBrace = true,            -- ... walking into a car: hands out on to it
@@ -331,9 +337,25 @@ FOOT_STATES = { 'throttle', 'brake', 'heeltoe', 'clutch', 'footrest', 'lbrake', 
 FOOT_DOFS = { 'fwd', 'side', 'up', 'pitch', 'yaw', 'roll' }
 for _, st in ipairs(FOOT_STATES) do for _, d in ipairs(FOOT_DOFS) do DEFAULTS['fs_' .. st .. '_' .. d] = 0 end end
 
+-- deep copy of a settings value (tables: colours, the seat list)
+function cfgDeep(v)
+  if type(v) ~= 'table' then return v end
+  local o = {}
+  for k, x in pairs(v) do o[k] = cfgDeep(x) end
+  return o
+end
+function cfgSame(a, b)
+  if a == b then return true end
+  if type(a) ~= type(b) then return false end
+  if type(a) == 'number' then return abs(a - b) <= 1e-6 end
+  if type(a) ~= 'table' then return false end
+  for k, v in pairs(a) do if not cfgSame(v, b[k]) then return false end end
+  for k in pairs(b) do if a[k] == nil then return false end end
+  return true
+end
 function copyDefaults()
   local c = {}
-  for k, v in pairs(DEFAULTS) do c[k] = type(v) == 'table' and {v[1], v[2], v[3], v[4]} or v end
+  for k, v in pairs(DEFAULTS) do c[k] = cfgDeep(v) end
   return c
 end
 cfg = copyDefaults()
@@ -341,7 +363,10 @@ cfg = copyDefaults()
 function mergeInto(dst, src)
   if type(src) ~= 'table' then return end
   for k, v in pairs(src) do
-    if DEFAULTS[k] ~= nil and type(v) == type(DEFAULTS[k]) then dst[k] = v end
+    if DEFAULTS[k] ~= nil then
+      if k == 'seatList' and type(v) == 'table' then dst[k] = cfgDeep(v)
+      elseif type(v) == type(DEFAULTS[k]) then dst[k] = cfgDeep(v) end
+    end
   end
   dst.useACAnim = true                    -- (the old tube arms are gone: always the steering animation)
 end

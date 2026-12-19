@@ -151,7 +151,10 @@ function onPreRender(dtReal, dtSim, veh)
     if not (okW0 and wf0) then return end
     state.camLocal = wf0.wc - vec3(cfg.wheelSide, -cfg.wheelFwd, -cfg.wheelDown)
     state.rhd = wf0.wc.x < -0.1                                  -- wheel on the car's right
-    if darsIsFakeSeat(state.passenger) then state.camLocal, state.rhd = paxFakeLocal(state.camLocal, state.passenger), false end
+    if state.passenger and darsSeatEyeLocal then
+      local eyeL = darsSeatEyeLocal(state.vid, state.passenger, state.player or 0)
+      if eyeL then state.camLocal, state.rhd = vec3(eyeL.x, eyeL.y, eyeL.z), false end
+    end
     state.wRef, state.propIdx = nil, nil
   end
   state.camBasis = { vid = state.vid, L = L, B = B, U = U, t = state.time }
@@ -870,7 +873,8 @@ function onPreRender(dtReal, dtSim, veh)
   -- (a passenger: his own seat's camera is his first-person view - his head kept out of it)
   if state.passenger and not state.isAI then
     local an = core_camera and core_camera.getActiveCamName and core_camera.getActiveCamName(state.player or 0)
-    driverCam = (an ~= nil and an == state.passengerCam) or (darsIsFakeSeat(state.passenger) and an == FBD_CAM)
+    local darsSeat = darsIsDarsSeat and darsIsDarsSeat(state.passenger) or false
+    driverCam = (an ~= nil and an == state.passengerCam) or (darsSeat and (an == FBD_CAM or (state.passenger == PAX_CARRY_SEAT and an == 'unicycle')))
   end
   local visible = cfg.enabled and (cfg.showInAllCameras or driverCam)
   if state.isAI then visible = cfg.enabled and (wantProps or skinOn); driverCam = false

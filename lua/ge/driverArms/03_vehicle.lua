@@ -175,6 +175,29 @@ function setupVehicle(veh)
   local vdata = vmd and vmd.vdata
   if not vdata or not vdata.refNodes or not vdata.refNodes[0] then return end
   local rn = (vdata.cameraRefNodes and vdata.cameraRefNodes['onboard.driver']) or vdata.refNodes[0]
+  -- (a player carried on another player's walker: seated from the carry place of the unicycle's own frame - no
+  -- wheel, pedals, levers or driver camera; 45_seats)
+  if not state.isAI and passengerSeatOf and tostring(state.model):lower() == 'unicycle' then
+    local ps = passengerSeatOf(state.vid, state.player or 0)
+    if ps == PAX_CARRY_SEAT then
+      local eyeL = darsSeatEyeLocal and darsSeatEyeLocal(state.vid, PAX_CARRY_SEAT, state.player or 0)
+      local rn0 = vdata.refNodes and vdata.refNodes[0]
+      if eyeL and rn0 then
+        state.refId, state.leftId, state.backId, state.camId, state.rhd = rn0.ref, rn0.left, rn0.back, rn0.ref, false
+        state.camLocal = vec3(eyeL.x, eyeL.y, eyeL.z)
+        state.passenger, state.passengerCam, state.seatKey, state.ok = PAX_CARRY_SEAT, nil, PAX_CARRY_SEAT, true
+        state.vehDir = tostring(vdata.vehicleDirectory or ('/vehicles/' .. tostring(state.model) .. '/'))
+        state.propStatus, state.knobStatus, state.hbStatus, state.pedalStatus = 'not found', 'not found', 'not found', 'none'
+        state.hasPaddles, state.wRef, state.wUpLocal, state.pedalRest, state.knobLocal = false, nil, nil, nil, nil
+        state.steerProps, state.propIdx, state.hbCandidates, state.hb = {}, nil, {}, nil
+        state.knobNode, state.knobProp, state.splitNode, state.barCand = nil, nil, nil, nil
+        state.pedalCandidates, state.barFloor, state.neutralSh = {}, false, nil
+        requestSender(veh)
+        log('I', logTag, 'Set up ' .. tostring(state.model) .. ': you as a passenger (seat ' .. tostring(state.passenger) .. ')')
+        return
+      end
+    end
+  end
   -- steering wheel props (func = "steering") so we can read the real wheel every frame
   state.steerProps, state.propIdx, state.wRef, state.wUpLocal = {}, nil, nil, nil
   state.propStatus = 'not found'
@@ -409,12 +432,27 @@ function setupVehicle(veh)
     if node then
       camId, rhd = node, false
       state.passenger, state.passengerCam = ps, name
-    elseif darsIsFakeSeat(ps) then
-      state.passenger = ps                                           -- (made up, no driver camera either: from the steering wheel - 08_frame)
+    elseif darsIsDarsSeat and darsIsDarsSeat(ps) then
+      state.passenger = ps                                           -- (made up / configured / carried: no camera of its own - 45_seats, 08_frame)
     end
     state.seatKey = state.passenger or ''
   end
   state.noDriver, state.camFromWheel = false, false
+  -- (a DARS seat in a vehicle with no driver camera: still seated from the seat's own place in the frame)
+  if not camId and state.passenger and darsIsDarsSeat and darsIsDarsSeat(state.passenger) then
+    local eyeL = darsSeatEyeLocal and darsSeatEyeLocal(state.vid, state.passenger, state.player or 0)
+    local rn0 = vdata.refNodes and vdata.refNodes[0]
+    if eyeL and rn0 then
+      state.refId, state.leftId, state.backId, state.camId, state.rhd = rn0.ref, rn0.left, rn0.back, rn0.ref, false
+      state.camLocal, state.passengerCam, state.ok = vec3(eyeL.x, eyeL.y, eyeL.z), nil, true
+      state.steerProps, state.propIdx, state.hbCandidates, state.hb = {}, nil, {}, nil
+      state.knobNode, state.knobProp, state.splitNode, state.barCand = nil, nil, nil, nil
+      state.pedalCandidates, state.barFloor, state.neutralSh = {}, false, nil
+      requestSender(veh)
+      log('I', logTag, 'Set up ' .. tostring(state.model) .. ': you as a passenger (seat ' .. tostring(state.passenger) .. ')')
+      return
+    end
+  end
   if not camId then
     if #state.steerProps > 0 then
       -- no driver camera (simplified traffic cars...): seat the driver behind the steering wheel
@@ -438,7 +476,10 @@ function setupVehicle(veh)
   local L, B, U = basisFrom(iRef, iLeft, iBack)
   local d = iCam - iRef
   state.camLocal = vec3(d:dot(L), d:dot(B), d:dot(U))
-  if darsIsFakeSeat(state.passenger) then state.camLocal = paxFakeLocal(state.camLocal, state.passenger) end   -- (39_occupant)
+  if state.passenger and darsSeatEyeLocal then
+    local eyeL = darsSeatEyeLocal(state.vid, state.passenger, state.player or 0)
+    if eyeL then state.camLocal = vec3(eyeL.x, eyeL.y, eyeL.z) end   -- (any DARS seat: 45_seats)
+  end
   -- (a throttle and brake up on a handlebar's grips, not pedals down by the floor - 36_handlebar)
   if barDetect then
     local okB, eB = pcall(barDetect, veh, vdata, iRef, L, B, U, iCam)

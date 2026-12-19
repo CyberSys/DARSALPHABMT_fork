@@ -59,7 +59,8 @@ function paxLeave(player)
   if p == 0 then PAX_VID = nil end
   if not c then return end
   local v = vid and scenetree and scenetree.findObjectById and scenetree.findObjectById(vid)
-  if v then
+  local jb = v and tostring(v:getJBeamFilename()):lower() or ''
+  if v and jb ~= 'unicycle' then
     saveCtx(current); useCtx(c)
     pcall(occupantRestore, v)
     saveCtx(c)
@@ -89,6 +90,28 @@ function isParked(v, vid)
   if gameplay_parking and gameplay_parking.getParkedCarsData then
     local okD, d = pcall(gameplay_parking.getParkedCarsData)
     if okD and type(d) == 'table' and d[vid] then return true end
+  end
+  return false
+end
+
+-- a car with a driver that is NOT a local player: an AI / traffic / hired / dummy driver. A car a local player only
+-- rides in as a passenger (its driver's seat empty) has none - DARS must never put an AI driver in it.
+function carHasNonPlayerDriver(vid)
+  if not vid then return false end
+  local tr = gameplay_traffic
+  local okT, d = pcall(function() return tr and tr.getTrafficData and tr.getTrafficData() end)
+  if okT and type(d) == 'table' and d[vid] then return true end
+  local so = gameplay_seatOccupants
+  if so and so.getSeats then
+    local okS, seats = pcall(so.getSeats, vid)
+    for _, st in ipairs(okS and type(seats) == 'table' and seats or {}) do
+      if st.isDriver and st.player == nil and (st.occupied or st.occupantType == 'dummy') then return true end
+    end
+  end
+  local br = rawget(_G, 'darsRlsBridge')
+  if br and br.isHired then
+    local okH, h = pcall(br.isHired, vid)
+    if okH and h then return true end
   end
   return false
 end
@@ -130,6 +153,15 @@ function pickAICars(pid, pc)
     -- (a seatless car with local players in it is DARS's own driver / passenger places - never an AI driver's, even
     -- while its driver is on foot about to get in)
     if not skip and pv ~= nil and SEATLESS_DRIVER and SEATLESS_DRIVER[vid] ~= nil then skip = true end
+    -- (the car a local player rides in as a passenger without any driver of its own: never given an AI driver -
+    -- he's just sitting in it; only a real AI / traffic / hired driver's car keeps one while he rides along)
+    local paxNoDriver = false
+    if not skip and pv ~= nil and PAX_VIDS[vid] then
+      if not (mpRemotePlayerCar and mpRemotePlayerCar(vid) and not (mpCarEmpty and mpCarEmpty(vid))) and not carHasNonPlayerDriver(vid) then
+        paxNoDriver = true
+      end
+    end
+    if paxNoDriver then skip = true end
     if okI and vid and not skip then
       local active = true
       pcall(function() active = v:getActive() ~= false end)
@@ -147,7 +179,7 @@ function pickAICars(pid, pc)
         local okJ, jb = pcall(function() return v:getJBeamFilename() end)
         if okJ and tostring(jb):lower() == 'unicycle' then useless = true end
       end
-      if active and not useless and (mpDriven or PAX_VIDS[vid] or WAIT_VIDS[vid] or not isParked(v, vid) or (driverSeatTaken and driverSeatTaken(vid))) then
+      if active and not useless and (mpDriven or WAIT_VIDS[vid] or not isParked(v, vid) or (driverSeatTaken and driverSeatTaken(vid))) then
         local vp = vec3(v:getPositionXYZ())
         local d = camPos and (vp - camPos):length() or 0
         local behind = camPos and camFwd and (vp - camPos):dot(camFwd) < -6 or false
@@ -220,6 +252,7 @@ function preRenderAll(dtReal, dtSim)
       local pcPrev = playerCtxs[p]
       local onFoot = false
       pcall(function() onFoot = pveh and tostring(pveh:getJBeamFilename()):lower():find('unicycle') ~= nil end)
+      local wasPaxVid = PAX_BY[p] and PAX_BY[p].vid
       if PAX_BY[p] and PAX_BY[p].vid ~= pvid then paxLeave(p) end
       if oldVid then
         local oc = ctxs[oldVid]
@@ -227,6 +260,27 @@ function preRenderAll(dtReal, dtSim)
         local otherDrives = false
         for _, q in ipairs(players) do
           if q ~= p and darsPlayerVid(q) == oldVid then otherDrives = true; break end
+        end
+        -- (he was a passenger in oldVid and left it: no local player is in it now and it has no real driver of its own -
+        -- it must be left empty: no stale driver context, the car marked empty so an AI driver never takes it)
+        if wasPaxVid and wasPaxVid == oldVid and not otherDrives then
+          local model = darsModelOfVid and darsModelOfVid(oldVid) or ''
+          if model ~= 'unicycle' and not carHasNonPlayerDriver(oldVid) then
+            if ov then
+              SHARED.emptyCars[oldVid] = true
+              pcall(function() ov:setField('darsEmptyCar', 0, '1') end)
+            end
+            if oc and not darsIsPlayerCtx(oc) then
+              saveCtx(current); useCtx(oc)
+              pcall(propsSendVisible, ov, false)
+              pcall(propsSendHead, ov, false)
+              oc.shown = false
+              local st_ = oc.state
+              if st_ then st_.isAI, st_.ok, st_.vid = false, false, nil end
+              saveCtx(oc)
+              if playerCtx then useCtx(playerCtx) end
+            end
+          end
         end
         -- (only the car he drove himself - not another player's car he was only a passenger in)
         if oc and ov and pcPrev == oc and not otherDrives then
@@ -261,10 +315,10 @@ function preRenderAll(dtReal, dtSim)
     local pveh = darsPlayerVeh(p)
     local pvid = pveh and pveh:getId()
     local pc
+    local paxSeat
     if pvid then
       -- (you a passenger - a taxi's back seat: you get a driver context of your own, and the car's own one stays its
       -- AI driver's, at the wheel - drawn with the AI drivers below. Back at the wheel / out: as before)
-      local paxSeat
       if passengerSeatOf then
         local okPS, ps = pcall(passengerSeatOf, pvid, p)
         paxSeat = okPS and ps or nil
@@ -275,7 +329,7 @@ function preRenderAll(dtReal, dtSim)
       local waitSeat = false
       if not paxSeat and clock - (paxEnterT[p] or -99) < PAX_WAIT then
         local ac = ctxs[pvid]
-        if ac and ac.state and ac.state.isAI then
+        if ac and ac.state and ac.state.isAI and carHasNonPlayerDriver(pvid) then
           local so = gameplay_seatOccupants
           local okP, pr = pcall(function() return so and so.getPlayerPresence and so.getPlayerPresence(p) end)
           local okU, uses = pcall(function() return so and so.usesSeatSystem and so.usesSeatSystem(pvid) end)
@@ -286,9 +340,14 @@ function preRenderAll(dtReal, dtSim)
         pc = paxCtxs[p]
         if not pc then
           pc = newCtx(); paxCtxs[p] = pc
-          -- (the car's own context made yours a moment ago: set up again as its AI driver's)
-          local ac = ctxs[pvid]
-          if ac and ac.state and not ac.state.isAI then ac.state.vid = nil end
+          -- (the car's own context made yours a moment ago: set up again as its AI driver's; never a walker - its
+          -- context is the carrier's own walking character)
+          if darsModelOfVid and darsModelOfVid(pvid) ~= 'unicycle' then
+            local ac = ctxs[pvid]
+            local otherUses = false
+            for q, cq in pairs(playerCtxs or {}) do if q ~= p and cq == ac then otherUses = true; break end end
+            if ac and ac.state and not ac.state.isAI and not otherUses then ac.state.vid = nil end
+          end
         end
         PAX_BY[p] = { vid = pvid, ctx = pc }
         if p == 0 then PAX_VID = pvid end
@@ -313,12 +372,13 @@ function preRenderAll(dtReal, dtSim)
       PAX_BY[p] = { vid = pvid, ctx = pv2 }
       if not PLAYER_VIDS[pvid] then PLAYER_VIDS[pvid] = p; PAX_VIDS[pvid] = true end
       pc = pv2
+      paxSeat = paxSeat or passengerSeatOf and select(1, passengerSeatOf(pvid, p)) or true
     end
     if pc then usedCtx[pc] = p end
     if pc then
       playerCtxs[p] = pc
       if p == 0 then playerCtx = pc end
-      playersCtx[#playersCtx + 1] = { p = p, pc = pc, veh = pveh, vid = pvid }
+      playersCtx[#playersCtx + 1] = { p = p, pc = pc, veh = pveh, vid = pvid, pax = paxSeat }
     else
       playerCtxs[p] = nil
       if p == 0 then playerCtx = nil end
@@ -334,7 +394,7 @@ function preRenderAll(dtReal, dtSim)
     state.lod = 0
     local wk = walkerKind and walkerKind(pveh)
     if wk == 'driver' then pcall(walkCamHook, pveh, p) end    -- third-person camera on foot (app / change-camera key) - the character only
-    if wk == 'driver' then
+    if wk == 'driver' and not e.pax then
       -- on foot: the walking character
       local tH = perfT(); walkerHideSnowman(pveh); perfAdd('hiding the walker mesh', tH)
       -- (the garbage it makes: Lua's collector has to clear it later - a stutter when it does)
@@ -343,7 +403,7 @@ function preRenderAll(dtReal, dtSim)
       local kb = collectgarbage('count') - kb0
       if kb > 0 then perf.kb = (perf.kb or 0) + kb; perf.kbN = (perf.kbN or 0) + 1 end
       if not okW then log('E', logTag, 'Walking character: ' .. tostring(errW)) end
-    elseif wk == 'snowman' then
+    elseif wk == 'snowman' and not e.pax then
       if props.vid == pvid then pcall(propsSendVisible, pveh, false) end
     else
       local ok, err = pcall(onPreRender, dtReal, dtSim, pveh)
@@ -636,7 +696,7 @@ function fbdTick()
         -- (you in another seat - a passenger: the full-body camera is the driver's seat's; that seat's own camera kept)
         local ps, pcn
         if passengerSeatOf then local okPS; okPS, ps, pcn = pcall(passengerSeatOf, vid, p); if not okPS then ps = nil end end
-        local fakeSeat = darsIsFakeSeat and darsIsFakeSeat(ps) or false
+        local fakeSeat = darsIsDarsSeat and darsIsDarsSeat(ps) or false
         -- (a passenger in a real seat: the seat's own occupant camera (the game's); in one of DARS's made-up seats
         -- (seatless old cars): our full-body camera, shifted to that seat by getPaxSeatOffset)
         if ps and not fakeSeat then on = false end

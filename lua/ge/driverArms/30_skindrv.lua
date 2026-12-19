@@ -77,17 +77,17 @@ function darsCharForPlayer(p)
 end
 local function keyPlayer(key)
   local k = tostring(key or '')
-  local p = k:match('^drv(%d)$') or k:match('^walk(%d)$')
+  local p = k:match('^drv(%d+)$') or k:match('^walk(%d+)$')
   return tonumber(p) or 0
 end
 local function keyBase(key)
   local k = tostring(key or '')
-  if k == 'walk' or k:match('^walk%d$') then return 'walk' end
-  if k == 'drv' or k:match('^drv%d$') then return 'drv' end
+  if k == 'walk' or k:match('^walk%d+$') then return 'walk' end
+  if k == 'drv' or k:match('^drv%d+$') then return 'drv' end
   return k
 end
 local function skSrcFor(key)
-  local exact = (key == 'drv' or (type(key) == 'string' and key:match('^drv%d$') ~= nil)) and carExactOn and carExactOn()
+  local exact = (key == 'drv' or (type(key) == 'string' and key:match('^drv%d+$') ~= nil)) and carExactOn and carExactOn()
   -- (yours only - on foot and in the car; the AI drivers are the driver): the racer, or one of the Mixamo
   -- characters (29_skins)
   if type(key) == 'string' and not key:match('^ai%d%d$') and charSelected then

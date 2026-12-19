@@ -124,5 +124,13 @@
     "onDown": "if driverArms and driverArms.ejectKey then driverArms.ejectKey(PLAYER) end",
     "title": "DARS: pull a player out of a car and take his place (on foot)",
     "desc": "Walking mode near an occupied car: pulls the other player (the driver first) out of his seat and gets in - GTA style. Nobody else inside: gets in normally"
+  },
+  "driverArmsSeatKey": {
+    "cat": "vehicle",
+    "order": 217,
+    "ctx": "elua",
+    "onDown": "if driverArms and driverArms.seatKey then driverArms.seatKey(PLAYER) end",
+    "title": "DARS: switch seat / take the wheel / carry someone on foot",
+    "desc": "In a car: explicitly take the driver's seat (swapping with the driver) or move to a free passenger seat; in a game-seat car: next seat. On foot near another player on foot: pick him up on your back; carried: get off"
   }
 }

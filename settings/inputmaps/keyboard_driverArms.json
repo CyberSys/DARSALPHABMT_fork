@@ -9,6 +9,10 @@
     {
       "action": "driverArmsEject",
       "control": "y"
+    },
+    {
+      "action": "driverArmsSeatKey",
+      "control": "h"
     }
   ]
 }

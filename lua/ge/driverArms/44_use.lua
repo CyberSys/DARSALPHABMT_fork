@@ -33,6 +33,7 @@ local function upOf(w) return w.U or vec3(0, 0, 1) end
 local function fwdWorld(w, by) return w.L * sin(by) - w.B * cos(by) end
 local function walkerOn(player)
   local p = tonumber(player) or 0
+  if darsPlayerIsRider and darsPlayerIsRider(p) then return nil end
   local pv = darsPlayerUnicycle(p)
   if not pv then
     local okW, walking = pcall(function() return gameplay_walk and gameplay_walk.isWalking(p) end)

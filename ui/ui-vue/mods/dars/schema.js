@@ -9,6 +9,7 @@ export const SECTIONS = [
   { id: "driving", label: "Driving", icon: "car" },
   { id: "camera", label: "Camera", icon: "camera" },
   { id: "onfoot", label: "On foot", icon: "person" },
+  { id: "seats", label: "Seats", icon: "seatArrowInLeft" },
   { id: "ai", label: "Other drivers", icon: "peopleOutline" },
 ]
 
@@ -105,6 +106,7 @@ export const GROUPS = {
       ],
       sliders: [S("ragLaunch", "Thrown upward by car hits", 0, 2, 0.05, 1)] },
   ],
+  seats: [],
   ai: [
     { t: "Drivers in other cars", k: "aiDrivers", tipKey: "aiDrivers",
       checks: [{ k: "aiHelmet", t: "Helmets on" }],
@@ -124,6 +126,7 @@ export const GROUPS = {
 
 // every key a page sets (its "Reset this page")
 export function sectionKeys(id) {
+  if (id === "seats") return ["seatCustom", "seatList"]
   const keys = []
   for (const g of GROUPS[id] || []) {
     if (g.k) keys.push(g.k)

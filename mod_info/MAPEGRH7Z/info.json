@@ -37,7 +37,7 @@
         ],
         [
             "CHANGES-skins-weapons.txt",
-            "25fc0d244c2643d6"
+            "92df5d8bcaefab8d"
         ],
         [
             "CREDITS-gear.txt",
@@ -57,11 +57,11 @@
         ],
         [
             "MODLOG.md",
-            "34da16c86ebac9bc"
+            "9c2789e5fb565089"
         ],
         [
             "README.txt",
-            "a07771f06d1da8a6"
+            "820e4739b07b4c29"
         ],
         [
             "art/driverArms/camfx_vignette.png",
@@ -733,11 +733,11 @@
         ],
         [
             "lua/ge/driverArms/00_multiseat.lua",
-            "3046cda8ee1a1b0b"
+            "ba41bcad01606119"
         ],
         [
             "lua/ge/driverArms/01_config.lua",
-            "9042e0617c712703"
+            "6eb9a01876c5f3d4"
         ],
         [
             "lua/ge/driverArms/02_math.lua",
@@ -745,7 +745,7 @@
         ],
         [
             "lua/ge/driverArms/03_vehicle.lua",
-            "adb767badb04ceda"
+            "4e143cc0ecf18868"
         ],
         [
             "lua/ge/driverArms/04_pieces.lua",
@@ -765,15 +765,15 @@
         ],
         [
             "lua/ge/driverArms/08_frame.lua",
-            "e4b40a5159f59d84"
+            "c45f496f4c022142"
         ],
         [
             "lua/ge/driverArms/09_ui.lua",
-            "9483c9ecd5c0ed56"
+            "8f4400f155a4cb80"
         ],
         [
             "lua/ge/driverArms/10_drivers.lua",
-            "d0439a6340f28122"
+            "02f1b0665cbfdbbc"
         ],
         [
             "lua/ge/driverArms/11_aggro.lua",
@@ -781,7 +781,7 @@
         ],
         [
             "lua/ge/driverArms/12_walker.lua",
-            "dccabd8e4a1ddfae"
+            "14aaa5c3075a5af0"
         ],
         [
             "lua/ge/driverArms/13_bot.lua",
@@ -809,7 +809,7 @@
         ],
         [
             "lua/ge/driverArms/19_car.lua",
-            "b40c783b6e497752"
+            "88483c33492ea71f"
         ],
         [
             "lua/ge/driverArms/20_physrag.lua",
@@ -829,7 +829,7 @@
         ],
         [
             "lua/ge/driverArms/24_mp.lua",
-            "dadb65997bec872e"
+            "3c7ff3d54c7bc15e"
         ],
         [
             "lua/ge/driverArms/25_sdive.lua",
@@ -853,7 +853,7 @@
         ],
         [
             "lua/ge/driverArms/30_skindrv.lua",
-            "b8496f860b3b401f"
+            "4dce7688ea7b5ff2"
         ],
         [
             "lua/ge/driverArms/31_seatmove.lua",
@@ -869,7 +869,7 @@
         ],
         [
             "lua/ge/driverArms/34_pistol.lua",
-            "1a4c502d0b30efcf"
+            "4c93c368454250f8"
         ],
         [
             "lua/ge/driverArms/35_health.lua",
@@ -889,7 +889,7 @@
         ],
         [
             "lua/ge/driverArms/39_occupant.lua",
-            "06d633235db03b2e"
+            "921f796508c2fe18"
         ],
         [
             "lua/ge/driverArms/40_bigwheel.lua",
@@ -905,7 +905,11 @@
         ],
         [
             "lua/ge/driverArms/44_use.lua",
-            "4917bdc83aedf3cf"
+            "ddd1ec0d28bd4d9c"
+        ],
+        [
+            "lua/ge/driverArms/45_seats.lua",
+            "5d9778d9cd0a2955"
         ],
         [
             "lua/ge/driverArms/luarag.lua",
@@ -929,11 +933,11 @@
         ],
         [
             "lua/ge/extensions/core/input/actions/driverArms.json",
-            "2f4547d53448bd41"
+            "597ceac3b34fcefd"
         ],
         [
             "lua/ge/extensions/driverArms.lua",
-            "77c32f543848d5eb"
+            "3d3962d3fc993346"
         ],
         [
             "lua/vehicle/extensions/driverArmsSender.lua",
@@ -945,7 +949,7 @@
         ],
         [
             "settings/inputmaps/keyboard_driverArms.json",
-            "1bbbfe067aa86054"
+            "66ffe8b198b90a66"
         ],
         [
             "settings/inputmaps/mouse_driverArms.json",
@@ -1089,7 +1093,7 @@
         ],
         [
             "ui/ui-vue/mods/dars/SettingsCard.vue",
-            "405a130c28144072"
+            "9a1aa1ea6d2a882c"
         ],
         [
             "ui/ui-vue/mods/dars/SideCard.vue",
@@ -1105,7 +1109,7 @@
         ],
         [
             "ui/ui-vue/mods/dars/schema.js",
-            "cb31db2e43844da0"
+            "195bbe92c1adc88c"
         ],
         [
             "ui/ui-vue/mods/dars/tips.json",

@@ -727,6 +727,19 @@ function walkerFrame(dt, veh, firstPerson, player)
   if state.vid ~= vid or not state.walker then
     state.vid, state.ok, state.walker = vid, false, true
     state.model = 'unicycle'
+    -- (this walker's owner: the player walking on it - a passenger riding it is not the owner; 45_seats)
+    DARS_WALK_OWNER = DARS_WALK_OWNER or {}
+    DARS_WALK_OWNER[vid] = pl
+    -- (the walker's own config (model 'unicycle'): its seat list / carry places and on-foot settings)
+    if loadConfigFor then
+      local okC, cU, hasU, nameU = pcall(loadConfigFor, 'unicycle')
+      if okC and type(cU) == 'table' then
+        for k in pairs(cfg) do if cU[k] == nil then cfg[k] = nil end end
+        for k, v in pairs(cU) do cfg[k] = v end
+        state.hasConfig, state.configName = hasU, nameU
+        state.cfgSaved = cfgCopy and cfgCopy() or nil
+      end
+    end
     local vmd = core_vehicle_manager and core_vehicle_manager.getVehicleData(vid)
     local rn = vmd and vmd.vdata and vmd.vdata.refNodes and vmd.vdata.refNodes[0]
     if not rn then return end
@@ -1454,10 +1467,14 @@ end
 
 -- is the player on foot (the walker)?
 function walkerOnFoot(player)
-  local okV, v = pcall(darsPlayerVeh, tonumber(player) or 0)
+  local pl = tonumber(player) or 0
+  local okV, v = pcall(darsPlayerVeh, pl)
   if not (okV and v) then return false end
   local okJ, jb = pcall(function() return v:getJBeamFilename() end)
-  return okJ and tostring(jb):lower() == 'unicycle', v
+  if not (okJ and tostring(jb):lower() == 'unicycle') then return false, v end
+  -- (a rider carried on someone else's walker is a passenger, not the walker's owner on foot)
+  if darsIsCarryRider and darsIsCarryRider(v:getId(), pl) then return false, v end
+  return true, v
 end
 -- first / third person choice per player (multiseat: each his own); defaults to the kept setting
 function walkCamThird(player)
@@ -1745,6 +1762,24 @@ local function walkCamApply(cam, data)
     w.camPitch = math.asin(math.max(-1, math.min(1, f.z / math.max(1e-6, f:length()))))
   end
   if M._unloading or cfgP.enabled == false then cam._daDist, cam._daEye = nil, nil; return end
+  -- (a rider carried on another player's walker: his eye at the carry place on the carrier's back / shoulders -
+  -- the view turns with the mouse as the walker's camera does)
+  if data and data.veh and darsIsCarryRider and darsIsCarryRider(data.veh:getId(), pl) then
+    local vid = data.veh:getId()
+    local eyeL = darsSeatEyeLocal and darsSeatEyeLocal(vid, PAX_CARRY_SEAT, pl)
+    local vmd = core_vehicle_manager and core_vehicle_manager.getVehicleData(vid)
+    local rn = vmd and vmd.vdata and vmd.vdata.refNodes and vmd.vdata.refNodes[0]
+    if eyeL and rn then
+      local vp = vec3(data.veh:getPositionXYZ())
+      local ref = vp + vec3(data.veh:getNodePositionXYZ(rn.ref))
+      local left = vp + vec3(data.veh:getNodePositionXYZ(rn.left))
+      local back = vp + vec3(data.veh:getNodePositionXYZ(rn.back))
+      local L, B, U = basisFrom(ref, left, back)
+      res.pos = ref + L * eyeL.x + B * eyeL.y + U * eyeL.z
+      cam._daDist, cam._daEye = nil, nil
+      return
+    end
+  end
   -- (the pistol's kick - 34_pistol: each shot the view thrown up and a little aside, settling back - quick shots
   -- climb; aim on through it)
   if okW and w and pistolViewKick and quatFromDir then
@@ -2010,7 +2045,10 @@ M.trackCamMode = function()
   if M._unloading then return end
   pcall(darsWrapCameraSwitch)
   local p = DARS_LAST_CAM_PLAYER
-  if p and walkerOnFoot(p) then walkCamSet('toggle', nil, p); return end
+  if p then
+    if walkerOnFoot(p) then walkCamSet('toggle', nil, p) end
+    return
+  end
   for _, pl in ipairs(darsPlayers()) do if walkerOnFoot(pl) then walkCamSet('toggle', nil, pl); return end end
 end
 

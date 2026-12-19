@@ -15,7 +15,9 @@ configList, configListAt = nil, -100    -- named configs on disk
 
 function cfgCopy()
   local out = {}
-  for k, v in pairs(cfg) do if DEFAULTS[k] ~= nil then out[k] = v end end
+  for k, v in pairs(cfg) do
+    if DEFAULTS[k] ~= nil then out[k] = (cfgDeep and cfgDeep(v)) or v end
+  end
   return out
 end
 -- UNSAVED CHANGES: the settings against how they were when last loaded / saved (state.cfgSaved)
@@ -23,11 +25,15 @@ function cfgDirty()
   local S = state.cfgSaved
   if not S then return false end
   for k, d in pairs(DEFAULTS) do
-    if type(d) ~= 'table' and k ~= 'useACAnim' then
+    if k ~= 'useACAnim' then
       local a, b = cfg[k], S[k]
-      if type(a) == 'number' and type(b) == 'number' then
-        if abs(a - b) > 1e-6 then return true end
-      elseif a ~= b then return true end
+      if cfgSame then
+        if not cfgSame(a, b) then return true end
+      elseif type(d) ~= 'table' then
+        if type(a) == 'number' and type(b) == 'number' then
+          if abs(a - b) > 1e-6 then return true end
+        elseif a ~= b then return true end
+      end
     end
   end
   return false
@@ -36,7 +42,8 @@ function cfgMarkSaved() state.cfgSaved = cfgCopy() end
 -- back to how they were saved (the config this car uses, else its preset / the built-in settings)
 function cfgDiscard()
   local nc, has, name = loadConfigFor(state.model)
-  for k, v in pairs(nc) do cfg[k] = v end
+  for k in pairs(cfg) do if nc[k] == nil then cfg[k] = nil end end
+  for k, v in pairs(nc) do cfg[k] = (cfgDeep and cfgDeep(v)) or v end
   state.hasConfig, state.configName = has, name
   resetHands(state.hands, cfg.gripAngle)
   cfgMarkSaved()
@@ -113,7 +120,12 @@ function resetKeys(keys)
   local base = defaultsFor and defaultsFor(state.model) or DEFAULTS       -- (this car's preset, if it has one)
   for _, k in ipairs(keys) do
     local d = base[k]
-    if d ~= nil then cfg[k] = type(d) == 'table' and { d[1], d[2], d[3], d[4] } or d end
+    if d ~= nil then cfg[k] = type(d) == 'table' and ((cfgDeep and cfgDeep(d)) or d) or d end
+  end
+  if darsSeatApplyToModel and state.model then
+    local wantKeys = false
+    for _, k in ipairs(keys) do if k == 'seatCustom' or k == 'seatList' then wantKeys = true end end
+    if wantKeys then pcall(darsSeatApplyToModel, state.model, cfg.seatCustom, cfg.seatList) end
   end
   resetHands(state.hands, cfg.gripAngle)
   -- (the seat's settings back to the car's own: fitted to its seat again - hips and back against the seat back)
@@ -582,6 +594,7 @@ function uiGetState_(full)
       aiStatus = tostring(M._aiStatus or 'none yet'),
       perf = tostring(M._perf or ''),
       carSeat = seatMoveStatus and seatMoveStatus() or nil,
+      seats = darsSeatUIInfo and darsSeatUIInfo() or nil,
       wheelFit = (state.wheelMesh and wheelFitOf) and (function()
         local f = wheelFitOf(state.wheelMesh); local m = state.wheelMeasured
         return { r = f.r, d = f.d, measured = m ~= nil, R = m and m.R or nil, tube = m and m.tube or nil }
@@ -706,6 +719,7 @@ function M.uiAction(name)
   elseif name == 'poseEdit' then M.poseEditToggle()
   elseif name:sub(1, 11) == 'poseAnswer:' then poseEditStop(name:sub(12))
   elseif name:sub(1, 8) == 'poseAct:' then poseEditSetAct(name:sub(9))
+  elseif name:sub(1, 5) == 'seat:' then if M.uiSeatAction then M.uiSeatAction(name:sub(6)) end
   elseif name == 'discard' then cfgDiscard()
   elseif name:sub(1, 11) == 'leftAnswer:' then
     local L_ = leftDirty
