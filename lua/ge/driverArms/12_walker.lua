@@ -1994,6 +1994,28 @@ local function walkCamApply(cam, data)
   res.pos = pivot + dir * cur
 end
 
+-- a carried rider's camera shares the carrier's unicycle: its view still turns with his mouse, but it must NOT
+-- send its camera direction to the unicycle's playerController (that would steer the carrier's walk wherever the
+-- rider looks). A thin proxy around data.veh for the camera update drops only that one command.
+local function carryVehProxy(veh)
+  return setmetatable({}, { __index = function(_, k)
+    if k == 'queueLuaCommand' then
+      return function(_, cmd)
+        if type(cmd) == 'string' and cmd:find('setCameraControlData', 1, true) then return end
+        return veh:queueLuaCommand(cmd)
+      end
+    end
+    if k == 'getId' then return function() return veh:getId() end end
+    if k == 'getPositionXYZ' then return function() return veh:getPositionXYZ() end end
+    if k == 'getNodePositionXYZ' then return function(_, n) return veh:getNodePositionXYZ(n) end end
+    if k == 'getPosition' then return function() return veh:getPosition() end end
+    if k == 'getVelocity' then return function() return veh:getVelocity() end end
+    local v = veh[k]
+    if type(v) == 'function' then return function(_, ...) return v(veh, ...) end end
+    return function(_, ...) return veh[k](veh, ...) end
+  end })
+end
+
 -- wraps the walker's camera (once per camera object - in multiseat each player's own context has its own)
 function walkCamHook(veh, player)
   if M._unloading then return end
@@ -2007,12 +2029,22 @@ function walkCamHook(veh, player)
   cam._daPlayer = pl
   cam.update = function(self, data)
     local dp = (data and data.player) or pl
+    local darg = data
+    if data and data.veh and darsIsCarryRider then
+      local okI, vid = pcall(function() return data.veh:getId() end)
+      if okI and vid and darsIsCarryRider(vid, dp) then
+        local d2 = {}
+        for k, v in pairs(data) do d2[k] = v end
+        d2.veh = carryVehProxy(data.veh)
+        darg = d2
+      end
+    end
     -- (the emote wheel open: the camera's turn becomes its pointer, the camera held still)
     local emSaved = (emoteCamPre and not M._unloading) and emoteCamPre(self, dp) or nil
-    local r = orig(self, data)
-    if emSaved and emoteCamPost then pcall(emoteCamPost, self, data, emSaved, dp) end
+    local r = orig(self, darg)
+    if emSaved and emoteCamPost then pcall(emoteCamPost, self, darg, emSaved, dp) end
     if not M._unloading then
-      local okA, eA = pcall(walkCamApply, self, data)
+      local okA, eA = pcall(walkCamApply, self, darg)
       if not okA and not walkCamErr then walkCamErr = eA; log('W', logTag, 'Walking camera: ' .. tostring(eA)) end
     end
     return r

@@ -208,3 +208,10 @@ PASSENGER-SEAT FIX, SEAT SWITCH, SEATS EDITOR, WALKER CARRY (2026-12-19)
   carry place; carrier keeps walking.
 - Real multiplayer: local player cap raised to 64; per-walker pose send timer; per-player door ghost for all local
   on-foot players; remote players were already tracked per vehicle/owner with no 4-player limit.
+
+CARRY FIX (2026-12-23)
+----------------------
+- Carried rider on a DARS walker (unicycle) no longer controls the carrier: his VehicleCommon / VehicleSpecific
+  vehicle-input action map player bits are masked while he rides (DARS actions like H stay in Normal action map),
+  and his unicycle camera no longer sends setCameraControlData to the carrier's unicycle (camera proxy in walkCamHook).
+- The carrier can put the carried player down with H too (as well as the rider getting himself off with H).

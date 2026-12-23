@@ -18,6 +18,8 @@ DARS_CARRY_EYE = { 0, 0.24, 1.02 }       -- (the walker carrying someone: the ri
 DARS_PAX_SLOT = DARS_PAX_SLOT or {}      -- vid -> { player = slot } (who sits in which DARS-made passenger seat)
 DARS_PENDING_SEAT = DARS_PENDING_SEAT or {}   -- player -> { vid, slot, t } (climbing in: the seat reserved for him)
 DARS_SEAT_PREV = DARS_SEAT_PREV or {}    -- vid -> { [player] = true } (previous frame's local players in the vehicle)
+DARS_CARRY_BLOCK = DARS_CARRY_BLOCK or {} -- player -> true while carried on a walker: his vehicle input action maps are masked
+DARS_CARRY_MAPS = { 'VehicleCommon', 'VehicleSpecific' }  -- (the action maps a carried rider must not drive his carrier with)
 
 function darsCustomSeatForSlot(slot) return 'dars_seat' .. tostring(slot) end
 function darsCustomSlot(seatId)
@@ -604,6 +606,47 @@ function darsPlayerIsRider(p)
   local u = darsPlayerUnicycle(pl)
   return u ~= nil and darsIsCarryRider(u:getId(), pl)
 end
+-- the player carried on this walker (nil: nobody / not a walker)
+function darsCarryRiderOf(vid)
+  if darsModelOfVid(vid) ~= 'unicycle' then return nil end
+  for _, p in ipairs(darsVehPlayers(vid)) do
+    if darsIsCarryRider(vid, p) then return p end
+  end
+  return nil
+end
+-- a rider carried on another player's walker shares the carrier's unicycle vehicle: the game would feed BOTH players'
+-- input into that one vehicle (and his unicycle camera would overwrite the carrier's camera direction). For the
+-- unicycle only, mask the carried player's vehicle-input action maps while he rides (our own actions - seat key,
+-- camera, UI - live in the Normal action map and keep working). Cleared again on getting down.
+function darsCarryInputTick()
+  local af = core_input_actionFilter
+  if not (af and af.setActionMapPlayerBlocked) then return end
+  local want = {}
+  if darsPlayerIsRider then
+    for _, p in ipairs(darsPlayers()) do
+      local ok, rider = pcall(darsPlayerIsRider, p)
+      if ok and rider then want[p] = true end
+    end
+  end
+  for p in pairs(DARS_CARRY_BLOCK) do
+    if not want[p] then
+      for _, m in ipairs(DARS_CARRY_MAPS) do pcall(af.setActionMapPlayerBlocked, 'darsCarryRider', m, p, false) end
+      DARS_CARRY_BLOCK[p] = nil
+    end
+  end
+  for p in pairs(want) do
+    if not DARS_CARRY_BLOCK[p] then
+      for _, m in ipairs(DARS_CARRY_MAPS) do pcall(af.setActionMapPlayerBlocked, 'darsCarryRider', m, p, true) end
+      DARS_CARRY_BLOCK[p] = true
+    end
+  end
+end
+function darsCarryInputClear()
+  local af = core_input_actionFilter
+  if af and af.clearActionMapPlayerMasks then pcall(af.clearActionMapPlayerMasks, 'darsCarryRider') end
+  DARS_CARRY_BLOCK = {}
+end
+
 -- explicit seat switch / take the driver's seat / get off someone's back
 function darsSeatKey(player)
   local p = tonumber(player) or 0
@@ -645,6 +688,15 @@ M.seatKey = function(player)
     if owner and owner ~= p then
       if darsSeatDismount(p) then
         if ui_message then pcall(ui_message, 'DARS: off his back', 2, 'driverArms') end
+        return true
+      end
+      return false
+    end
+    -- the carrier: put the carried player back down (if he is carrying someone)
+    local carried = darsCarryRiderOf(vid)
+    if carried then
+      if darsSeatDismount(carried) then
+        if ui_message then pcall(ui_message, 'DARS: put him down', 2, 'driverArms') end
         return true
       end
       return false
@@ -692,6 +744,7 @@ function darsSeatMount(rider, uni, seatId)
   if not ok or be:getPlayerVehicleID(rider) ~= vid then return false end
   local so = gameplay_seatOccupants
   if so and so.setPlayerPermissionMode then pcall(so.setPlayerPermissionMode, rider, 'passenger') end
+  if darsCarryInputTick then pcall(darsCarryInputTick) end
   return true
 end
 -- take a rider off another player's walker: back on his own walking character beside it
@@ -738,6 +791,7 @@ function darsSeatDismount(rider)
   local ok = pcall(function() be:enterVehicle(rider, own) end)
   if not ok or be:getPlayerVehicleID(rider) ~= own:getId() then return false end
   DARS_WALK_OWNER[own:getId()] = rider
+  if darsCarryInputTick then pcall(darsCarryInputTick) end
   return true
 end
 -- nearest other player on foot (not already carried) within r of player's walker
@@ -931,4 +985,17 @@ function darsSeatUIInfo()
            model = model or '', id = (state and state.configName) or '',
            canEdit = (state and (state.ok == true or state.model == 'unicycle')) or false,
            count = #list }
+end
+
+-- unloaded / mission ended while someone is carried: the rider's vehicle input must be unmasked again
+do
+  local prevUnload, prevEnd = M.onExtensionUnloaded, M.onClientEndMission
+  M.onExtensionUnloaded = function(...)
+    pcall(darsCarryInputClear)
+    if prevUnload then return prevUnload(...) end
+  end
+  M.onClientEndMission = function(...)
+    pcall(darsCarryInputClear)
+    if prevEnd then return prevEnd(...) end
+  end
 end

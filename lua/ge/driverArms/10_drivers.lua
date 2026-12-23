@@ -237,6 +237,8 @@ function preRenderAll(dtReal, dtSim)
   -- (seatless old cars: the first player in one drives it, the others get their own made-up passenger places - before
   -- the player contexts are picked this frame)
   if darsSeatlessTick then pcall(darsSeatlessTick, players) end
+  -- (a carried rider must not drive the carrier's walker with his own device input)
+  if darsCarryInputTick then pcall(darsCarryInputTick) end
   -- (multiseat: every active player's vehicle change - the car he left must not keep a frozen driver: hide it now
   -- (an AI / traffic car gets its driver back below if it's picked); left on foot: that car is empty, no driver in
   -- it at all until he gets back in)

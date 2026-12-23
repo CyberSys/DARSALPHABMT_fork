@@ -330,3 +330,21 @@ input"); visual checks rely on the user looking at the game/Blender and on numer
 - Static verification: Lua parser clean for all edited parts; validate.py ALL OK; JSON action/binding files valid.
 - In-game verification: pending (game closed; user to launch and test the passenger-seat scenario, explicit seat
   switch / seats editor, walker carry, and real multiplayer with >4 players).
+
+### 2026-12-23 — carried rider no longer controls the carrier's unicycle; carrier can put him down
+- Report (local multiseat): after picking up another player on foot (H), the carried player's movement direction input
+  also drove the carrier's character (unicycle), and the carrier (the one who picked him up) could not put him down.
+- Cause: both players share the same unicycle vehicle. The game feeds both players' vehicle input into that one vehicle,
+  and the rider's unicycle camera called `playerController.setCameraControlData(...)` on the same unicycle, so his
+  camera direction rotated the carrier's walking direction too.
+- Fix (unicycle only - cars untouched):
+  * 45_seats: `darsCarryRiderOf(vid)`; carrier's H (`M.seatKey`) now puts the carried player back down
+    (`darsSeatDismount(rider)`), rider's H still gets himself off.
+  * `darsCarryInputTick()` (called every frame from 10_drivers, and on mount/dismount): masks the carried rider's
+    `VehicleCommon` / `VehicleSpecific` action-map player bits through `core_input_actionFilter.setActionMapPlayerBlocked`
+    (same mechanism DARS/game uses for car passengers); DARS actions (H in Normal action map, camera, UI) keep working.
+    Masks are cleared on dismount, unload and mission end (`darsCarryInputClear`).
+  * 12_walker `walkCamHook`: for a carried rider's unicycle camera the update runs through a thin `data.veh` proxy
+    that drops only the `setCameraControlData` queue command - the rider's view still turns with his mouse, but the
+    carrier's unicycle direction is no longer overwritten by it.
+- Static verification: luaparser clean, validate.py ALL OK, manifest rewritten. In-game check pending user launch.
